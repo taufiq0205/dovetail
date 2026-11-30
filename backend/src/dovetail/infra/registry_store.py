@@ -1,4 +1,5 @@
 """SQLite organ table and joblib artifact files for the Model_Registry."""
+
 import json
 import sqlite3
 from pathlib import Path
@@ -73,7 +74,9 @@ class RegistryStore:
             path = self.data_dir / location
             path.parent.mkdir(parents=True, exist_ok=True)
             joblib.dump(estimator, path)
-            stored = meta.model_copy(update={"version": version, "artifact_location": location})
+            stored = meta.model_copy(
+                update={"version": version, "artifact_location": location}
+            )
             con.execute(
                 f"INSERT INTO organs ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (

@@ -1,4 +1,5 @@
 """Organ metadata and registry errors (R2, R8.2-8.3)."""
+
 from typing import Literal
 
 from pydantic import BaseModel
@@ -16,7 +17,9 @@ class ArtifactUnavailableError(Exception):
 class OrganMetadata(BaseModel):
     organ_id: str
     version: int
-    model_family: str  # logistic_regression | random_forest | hist_gradient_boosting | ...
+    model_family: (
+        str  # logistic_regression | random_forest | hist_gradient_boosting | ...
+    )
     feature_schema: list[str]  # ordered feature names
     class_ordering: list[str]  # ordered class labels
     artifact_location: str  # relative to the data dir

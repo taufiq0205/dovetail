@@ -1,4 +1,5 @@
 """Model_Registry: versioned organ metadata plus joblib artifacts (R2.2, R2.3, R8.3)."""
+
 from pathlib import Path
 
 from dovetail.domain.organs import ArtifactUnavailableError, OrganMetadata
