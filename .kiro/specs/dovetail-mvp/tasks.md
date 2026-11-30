@@ -101,66 +101,66 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 2.6_
     - _Skills: python-testing, scikit-learn_
 
-- [ ] 4. Implement the Graph_Spec model, parser, and printer
-  - [ ] 4.1 Implement `GraphSpec`, `parse_graph_spec`, and `print_graph_spec`
+- [x] 4. Implement the Graph_Spec model, parser, and printer
+  - [x] 4.1 Implement `GraphSpec`, `parse_graph_spec`, and `print_graph_spec`
     - In `backend/src/dovetail/domain/graph.py`: `PortType`, `NodeKind`, `Port`, `NodeContract` (with `organ_id`/`organ_version`), `EdgeSpec`, `GraphSpec` (`extra="forbid"`)
     - `parse_graph_spec(doc)` wraps `model_validate` and raises `GraphSpecError` whose violations carry JSON paths built from Pydantic error `loc` tuples (for example `$.nodes[2].kind`)
     - `print_graph_spec(spec)` emits canonical JSON: nodes sorted by `node_id`, edges by `edge_id`, sorted keys
     - _Requirements: 3.1, 3.2, 3.3, 3.5_
     - _Skills: python, clean-architecture_
 
-  - [ ]* 4.2 Write property test for Graph_Spec round-trip
+  - [x] 4.2 Write property test for Graph_Spec round-trip
     - **Property 8: Graph spec round-trip**
     - **Validates: Requirements 3.1, 3.3, 3.4**
     - _Skills: python-testing_
 
-  - [ ]* 4.3 Write property test for parse-error JSON paths
+  - [x] 4.3 Write property test for parse-error JSON paths
     - **Property 9: Parse errors report JSON paths**
     - Inject violations (wrong type, unknown key, invalid enum value) at generated paths and assert each path is reported
     - **Validates: Requirements 3.2**
     - _Skills: python-testing_
 
-- [ ] 5. Implement the Graph_Validator
-  - [ ] 5.1 Implement `validate_graph`
+- [x] 5. Implement the Graph_Validator
+  - [x] 5.1 Implement `validate_graph`
     - In `backend/src/dovetail/domain/validation.py`: `ValidationError`, `ValidationResult`, and a `RegistrySnapshot` protocol (lookup by organ id + version returning `feature_schema` and `class_ordering`)
     - Run checks in the fixed design order: `BAD_CONTRACT`, `UNCONNECTED_PORT`, `PORT_TYPE_MISMATCH`, `MISSING_ORGAN`, `FEATURE_SCHEMA_MISMATCH`, `CYCLE` (`networkx.is_directed_acyclic_graph` and `networkx.find_cycle`); sort errors deterministically within each check
     - The Preprocessor's emitted Feature_Schema is the Scenario feature column list, passed in as an argument
     - _Requirements: 4.1, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8_
     - _Skills: networkx, clean-architecture_
 
-  - [ ]* 5.2 Write shared graph strategies and fakes
+  - [x] 5.2 Write shared graph strategies and fakes
     - In `backend/tests/strategies.py`: `graph_specs()` generating valid Data_Source → Preprocessor → N Organ_Nodes → Combiner → Output graphs, and one mutator per defect (type-mismatched edge, back edge, missing organ ref, schema mismatch, dropped required edge)
     - In `backend/tests/fakes.py`: `FakeRegistry` implementing `RegistrySnapshot` in memory
     - Required by tasks 5.3–5.8 and 6.10–6.12
     - _Requirements: 4.3, 4.4, 4.5, 4.6, 4.7_
     - _Skills: python-testing, networkx_
 
-  - [ ]* 5.3 Write property test for port-type mismatches
+  - [x] 5.3 Write property test for port-type mismatches
     - **Property 10: Port-type-mismatched edges are rejected**
     - **Validates: Requirements 4.3**
     - _Skills: python-testing_
 
-  - [ ]* 5.4 Write property test for cycles
+  - [x] 5.4 Write property test for cycles
     - **Property 11: Cyclic graphs are rejected**
     - **Validates: Requirements 4.4**
     - _Skills: python-testing, networkx_
 
-  - [ ]* 5.5 Write property test for missing organ references
+  - [x] 5.5 Write property test for missing organ references
     - **Property 12: Missing organ references are rejected**
     - **Validates: Requirements 4.5**
     - _Skills: python-testing_
 
-  - [ ]* 5.6 Write property test for feature-schema mismatches
+  - [x] 5.6 Write property test for feature-schema mismatches
     - **Property 13: Feature-schema mismatches are rejected**
     - **Validates: Requirements 4.6**
     - _Skills: python-testing_
 
-  - [ ]* 5.7 Write property test for unconnected required ports
+  - [x] 5.7 Write property test for unconnected required ports
     - **Property 14: Unconnected required ports are rejected**
     - **Validates: Requirements 4.7**
     - _Skills: python-testing_
 
-  - [ ]* 5.8 Write property test for validation idempotence
+  - [x] 5.8 Write property test for validation idempotence
     - **Property 15: Validation is idempotent**
     - Generate both valid and mutated graphs
     - **Validates: Requirements 4.8**
@@ -172,7 +172,7 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 5.4_
     - _Skills: numpy_
 
-  - [ ]* 6.2 Write property test for the combiner mean
+  - [ ] 6.2 Write property test for the combiner mean
     - **Property 17: Combiner computes the aligned mean**
     - **Validates: Requirements 5.4**
     - _Skills: python-testing, numpy_
@@ -182,12 +182,12 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 6.2, 6.3_
     - _Skills: scikit-learn, numpy_
 
-  - [ ]* 6.4 Write property test for the primary metric
+  - [ ] 6.4 Write property test for the primary metric
     - **Property 20: Primary metric is well-formed**
     - **Validates: Requirements 6.2**
     - _Skills: python-testing, scikit-learn_
 
-  - [ ]* 6.5 Write property test for the majority-class baseline
+  - [ ] 6.5 Write property test for the majority-class baseline
     - **Property 21: Majority-class baseline matches the training-majority frequency**
     - **Validates: Requirements 6.3**
     - _Skills: python-testing, scikit-learn_
@@ -198,13 +198,13 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 7.1, 7.2, 7.3, 7.5_
     - _Skills: python, clean-architecture_
 
-  - [ ]* 6.7 Write property test for history storage round-trip
+  - [ ] 6.7 Write property test for history storage round-trip
     - **Property 22: Inference history storage round-trip**
     - Use `:memory:` SQLite; generate records with and without probability vectors
     - **Validates: Requirements 7.1, 7.2, 7.3**
     - _Skills: python-testing_
 
-  - [ ]* 6.8 Write integration test for history durability
+  - [ ] 6.8 Write integration test for history durability
     - Write records, close the connection, reopen the same SQLite file, and assert the records are unchanged
     - _Requirements: 7.5_
     - _Skills: python-testing_
@@ -217,28 +217,28 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 1.6, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.8, 6.1, 6.2, 7.1, 7.2, 7.4_
     - _Skills: networkx, clean-architecture, pandas-performance, numpy_
 
-  - [ ]* 6.10 Write property test for topological execution order
+  - [ ] 6.10 Write property test for topological execution order
     - **Property 16: Execution respects topological order**
     - Use generated graphs with fake organ estimators
     - **Validates: Requirements 5.1**
     - _Skills: python-testing, networkx_
 
-  - [ ]* 6.11 Write property test for the row-count invariant
+  - [ ] 6.11 Write property test for the row-count invariant
     - **Property 18: One prediction per input row**
     - **Validates: Requirements 5.5**
     - _Skills: python-testing_
 
-  - [ ]* 6.12 Write property test for execution determinism
+  - [ ] 6.12 Write property test for execution determinism
     - **Property 19: Execution is deterministic**
     - **Validates: Requirements 5.6**
     - _Skills: python-testing_
 
-  - [ ]* 6.13 Write property test for the history record count
+  - [ ] 6.13 Write property test for the history record count
     - **Property 23: History record-count invariant**
     - **Validates: Requirements 7.4**
     - _Skills: python-testing_
 
-  - [ ]* 6.14 Write unit tests for executor bookkeeping
+  - [ ] 6.14 Write unit tests for executor bookkeeping
     - Assert `executed_node_ids` equals the set of reached nodes; assert a run keeps its bound revision when a different revision is activated mid-run
     - _Requirements: 5.2, 5.3, 5.8_
     - _Skills: python-testing_
@@ -249,7 +249,7 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 4.2, 10.3, 20.6_
     - _Skills: python, clean-architecture_
 
-  - [ ]* 7.2 Write property test for revision retention
+  - [ ] 7.2 Write property test for revision retention
     - **Property 29: All accepted revisions are retained**
     - **Validates: Requirements 10.3**
     - _Skills: python-testing_
@@ -268,18 +268,18 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 1.5, 2.7, 4.1, 4.2, 4.9, 5.2, 6.1, 6.3, 6.4, 10.1, 15.1, 15.2, 16.1, 16.2, 20.3_
     - _Skills: fastapi-python, clean-architecture, logging-best-practices_
 
-  - [ ]* 7.5 Write property test for Last_Working_Revision tracking
+  - [ ] 7.5 Write property test for Last_Working_Revision tracking
     - **Property 28: Last working revision tracks only clean runs**
     - Generate sequences of clean, degraded, and failed run results against `next_last_working`
     - **Validates: Requirements 10.1**
     - _Skills: python-testing_
 
-  - [ ]* 7.6 Write baseline integration tests
+  - [ ] 7.6 Write baseline integration tests
     - Through FastAPI `TestClient`: load scenario, train base organs, submit and activate the three-organ graph, run the Test_Split; assert one prediction per row, Vital_Signs present, `beats_majority` true, and the run finishes within 10 seconds
     - _Requirements: 5.5, 5.7, 6.1, 6.4_
     - _Skills: python-testing, fastapi-python_
 
-  - [ ]* 7.7 Write unit tests for graph routes
+  - [ ] 7.7 Write unit tests for graph routes
     - Accepted spec returns a revision id (201); invalid spec returns ordered errors (422); activation sets the Active_Revision and emits `active_revision_changed`
     - _Requirements: 4.2, 4.9, 16.1_
     - _Skills: python-testing, fastapi-python_
@@ -359,17 +359,17 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 18.1, 18.2, 16.3_
     - _Skills: react-flow, vercel-react-best-practices, vercel-composition-patterns_
 
-  - [ ]* 9.13 Write component tests for nodes and connections
+  - [ ] 9.13 Write component tests for nodes and connections
     - Port labels show port types; `isValidConnection` refuses mismatched types and shows both; each Node_State renders a distinct label and icon
     - _Requirements: 17.2, 17.3, 18.3, 18.4_
     - _Skills: react-flow_
 
-  - [ ]* 9.14 Write component tests for panels
+  - [ ] 9.14 Write component tests for panels
     - Top_Bar shows every Vital_Signs field; Inspector shows contract and organ metadata; Event_Panel renders comparison rows, the chart, and numeric values
     - _Requirements: 6.5, 15.2, 15.3, 15.4, 16.6, 17.6_
     - _Skills: shadcn_
 
-  - [ ]* 9.15 Write a contrast test for the theme
+  - [ ] 9.15 Write a contrast test for the theme
     - Compute WCAG contrast ratios for the body text and background tokens and assert each is at least 4.5:1
     - _Requirements: 18.6_
     - _Skills: tailwind-design-system_
@@ -391,18 +391,18 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.7_
     - _Skills: clean-architecture, logging-best-practices, numpy_
 
-  - [ ]* 11.3 Write property test for failure detection
+  - [ ] 11.3 Write property test for failure detection
     - **Property 24: Failure detection sets Failed and emits a Health_Event**
     - Generate the failure cause (disabled, raised error, unavailable artifact) and the failing node
     - **Validates: Requirements 8.1, 9.1**
     - _Skills: python-testing_
 
-  - [ ]* 11.4 Write property test for fallback coverage
+  - [ ] 11.4 Write property test for fallback coverage
     - **Property 26: Fallback uses only surviving organs and still covers every row**
     - **Validates: Requirements 9.2, 9.4**
     - _Skills: python-testing_
 
-  - [ ]* 11.5 Write property test for total organ loss
+  - [ ] 11.5 Write property test for total organ loss
     - **Property 27: All organs failing ends the run with a no-surviving-organ error**
     - **Validates: Requirements 9.5**
     - _Skills: python-testing_
@@ -414,7 +414,7 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 8.1, 8.2, 8.4, 9.6, 10.2, 15.2_
     - _Skills: fastapi-python_
 
-  - [ ]* 11.7 Write unit tests for failure and rollback behavior
+  - [ ] 11.7 Write unit tests for failure and rollback behavior
     - Injection event names the node and organ; Combiner and Output are Degraded under fallback; degraded-vs-baseline difference is reported; rollback activates the Last_Working_Revision and emits an event
     - _Requirements: 8.4, 9.3, 9.6, 9.7, 10.2_
     - _Skills: python-testing, fastapi-python_
@@ -426,7 +426,7 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 8.5, 9.3, 10.2, 18.5_
     - _Skills: react-flow, shadcn, typescript-advanced-types_
 
-  - [ ]* 11.9 Write component tests for failure controls
+  - [ ] 11.9 Write component tests for failure controls
     - Inspector failure controls call the right routes; a Failed node renders ✕ with the "Failed" label; failed-route edges render dashed with a marker
     - _Requirements: 8.5, 18.3, 18.5_
     - _Skills: react-flow_
@@ -441,12 +441,12 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 11.2, 11.3, 11.4, 11.5_
     - _Skills: numpy, clean-architecture_
 
-  - [ ]* 13.2 Write property test for adapter alignment
+  - [ ] 13.2 Write property test for adapter alignment
     - **Property 30: Adapter aligns candidate probabilities to the target ordering**
     - **Validates: Requirements 11.2, 11.4**
     - _Skills: python-testing, numpy_
 
-  - [ ]* 13.3 Write property test for adapter round-trip
+  - [ ] 13.3 Write property test for adapter round-trip
     - **Property 31: Adapter class reordering round-trip**
     - **Validates: Requirements 11.5**
     - _Skills: python-testing, numpy_
@@ -464,12 +464,12 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 11.1, 11.2, 11.3, 12.1, 12.2, 12.3, 16.1_
     - _Skills: scikit-learn, clean-architecture_
 
-  - [ ]* 13.6 Write property test for incompatible candidates
+  - [ ] 13.6 Write property test for incompatible candidates
     - **Property 32: Incompatible candidates are rejected**
     - **Validates: Requirements 11.3**
     - _Skills: python-testing_
 
-  - [ ]* 13.7 Write property test for threshold-gated activation
+  - [ ] 13.7 Write property test for threshold-gated activation
     - **Property 33: Transplant activation follows the threshold**
     - **Validates: Requirements 12.2, 12.3**
     - _Skills: python-testing_
@@ -480,12 +480,12 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 11.1, 11.3, 12.1, 12.2, 12.3, 12.4, 12.5, 15.2_
     - _Skills: fastapi-python_
 
-  - [ ]* 13.9 Write unit tests for transplant behavior
+  - [ ] 13.9 Write unit tests for transplant behavior
     - Recovering → Healthy transition; transplanted-vs-degraded difference is reported; candidate model family or configuration differs from the failed organ
     - _Requirements: 11.6, 12.4, 12.5_
     - _Skills: python-testing_
 
-  - [ ]* 13.10 Write transplant integration test
+  - [ ] 13.10 Write transplant integration test
     - Through `TestClient`: baseline → disable organ → degraded run → train candidate → check (adapter built) → evaluate → activate → Test_Split run improves on degraded
     - _Requirements: 11.1, 11.2, 12.1, 12.2, 12.5_
     - _Skills: python-testing, fastapi-python_
@@ -496,7 +496,7 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 12.4, 12.6_
     - _Skills: react-flow, shadcn, typescript-advanced-types_
 
-  - [ ]* 13.12 Write component tests for the transplant section
+  - [ ] 13.12 Write component tests for the transplant section
     - Inspector shows compatibility, adapter mapping, score, and control; Recovering renders ↻ with its label
     - _Requirements: 12.6, 18.4_
     - _Skills: react-flow_
@@ -511,22 +511,22 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 13.3, 13.4, 14.1, 14.2, 14.3, 14.5, 14.6, 14.7_
     - _Skills: numpy, clean-architecture_
 
-  - [ ]* 15.2 Write property test for the history partition
+  - [ ] 15.2 Write property test for the history partition
     - **Property 37: Student training/holdout partition is disjoint and deterministic**
     - **Validates: Requirements 13.3, 13.4**
     - _Skills: python-testing_
 
-  - [ ]* 15.3 Write property test for agreement metrics
+  - [ ] 15.3 Write property test for agreement metrics
     - **Property 39: Agreement metrics are well-formed**
     - **Validates: Requirements 14.1**
     - _Skills: python-testing_
 
-  - [ ]* 15.4 Write property test for student eligibility
+  - [ ] 15.4 Write property test for student eligibility
     - **Property 40: Student eligibility follows agreement comparison**
     - **Validates: Requirements 14.2, 14.3**
     - _Skills: python-testing_
 
-  - [ ]* 15.5 Write property test for gap recovery
+  - [ ] 15.5 Write property test for gap recovery
     - **Property 41: Gap recovery formula with undefined guard**
     - **Validates: Requirements 14.5, 14.6**
     - _Skills: python-testing_
@@ -538,28 +538,28 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 1.6, 13.1, 13.2, 13.3, 13.5, 13.6, 13.7, 13.8, 13.9, 14.1, 14.2, 14.3, 16.1_
     - _Skills: scikit-learn, numpy, clean-architecture_
 
-  - [ ]* 15.7 Write property test for history scoping
+  - [ ] 15.7 Write property test for history scoping
     - **Property 34: Reconstruction trains only on the failed organ's own history**
     - **Validates: Requirements 13.1**
     - _Skills: python-testing_
 
-  - [ ]* 15.8 Write property test for the availability precondition
+  - [ ] 15.8 Write property test for the availability precondition
     - **Property 35: Reconstruction requires an unavailable artifact**
     - **Validates: Requirements 13.2**
     - _Skills: python-testing_
 
-  - [ ]* 15.9 Write property test for the record-count precondition
+  - [ ] 15.9 Write property test for the record-count precondition
     - **Property 36: Reconstruction requires enough records**
     - **Validates: Requirements 13.8**
     - _Skills: python-testing_
 
-  - [ ]* 15.10 Write property test for label exclusion
+  - [ ] 15.10 Write property test for label exclusion
     - **Property 38: Student training excludes scenario labels**
     - Spy on the student's fit inputs and assert targets come only from recorded outputs
     - **Validates: Requirements 13.7**
     - _Skills: python-testing, scikit-learn_
 
-  - [ ]* 15.11 Write unit tests for the Reconstruction_Trainer
+  - [ ] 15.11 Write unit tests for the Reconstruction_Trainer
     - Probability-present and classes-only distillation branches; student metadata (family `student`, schema, ordering); timed test asserting student training on real history finishes within 120 seconds
     - _Requirements: 13.5, 13.6, 13.9, 13.10_
     - _Skills: python-testing, scikit-learn_
@@ -570,18 +570,18 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 14.4, 14.5, 14.6, 14.7, 15.1, 15.2, 15.3_
     - _Skills: fastapi-python_
 
-  - [ ]* 15.13 Write property test for Test_Split isolation
+  - [ ] 15.13 Write property test for Test_Split isolation
     - **Property 4: Test split is isolated from training and student history**
     - Instrument trainer, candidate evaluation, and reconstruction inputs on small generated scenarios and assert no Test_Split row index appears
     - **Validates: Requirements 1.6**
     - _Skills: python-testing, scikit-learn_
 
-  - [ ]* 15.14 Write property test for identical comparison rows
+  - [ ] 15.14 Write property test for identical comparison rows
     - **Property 42: Run comparison uses identical test rows**
     - **Validates: Requirements 15.1**
     - _Skills: python-testing_
 
-  - [ ]* 15.15 Write reconstruction unit and integration tests
+  - [ ] 15.15 Write reconstruction unit and integration tests
     - Activation derives from the transplant's degraded starting point; recovery-threshold report; full path through `TestClient`: history run → make artifact unavailable → reconstruct → eligible → activate → Test_Split run with Gap_Recovery
     - _Requirements: 13.1, 14.4, 14.5, 14.7_
     - _Skills: python-testing, fastapi-python_
@@ -593,7 +593,7 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 14.2, 14.3, 14.4, 15.3_
     - _Skills: shadcn, vercel-composition-patterns, typescript-advanced-types_
 
-  - [ ]* 15.17 Write component tests for reconstruction UI
+  - [ ] 15.17 Write component tests for reconstruction UI
     - Inspector reconstruction section states; Event_Panel shows the three reconstruction values and the undefined Gap_Recovery message
     - _Requirements: 14.6, 15.3_
     - _Skills: shadcn_
@@ -619,12 +619,12 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 19.2, 19.3_
     - _Skills: shadcn, typescript-advanced-types_
 
-  - [ ]* 17.4 Write Demo_Sequence integration tests
+  - [ ] 17.4 Write Demo_Sequence integration tests
     - Step order; stop on a forced failing check; reset then rerun; two runs from reset produce identical per-step Primary_Metric values
     - _Requirements: 19.1, 19.2, 19.3, 19.4, 19.5_
     - _Skills: python-testing, fastapi-python_
 
-  - [ ]* 17.5 Write property test for Run_Event fields
+  - [ ] 17.5 Write property test for Run_Event fields
     - **Property 43: Every Run_Event carries its required fields**
     - Generate operation sequences (activate, run, inject, transplant step, reconstruction step) on a small scenario with a capturing emitter and check every captured event
     - **Validates: Requirements 16.1, 16.2**
@@ -636,7 +636,7 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5, 20.6_
     - _Skills: python-testing, fastapi-python, python-uv, pnpm_
 
-  - [ ]* 17.7 Write Playwright end-to-end tests
+  - [ ] 17.7 Write Playwright end-to-end tests
     - Against a backend started with a temporary data directory: drag a node from the library onto the canvas; submit an invalid graph and see highlights; canvas node state updates within 1 second of a RunEvent; revision re-sync when an event names a different revision; disconnect indicator and resync after the backend WebSocket restarts
     - _Requirements: 16.3, 16.4, 16.5, 17.1, 17.4, 17.5_
     - _Skills: webapp-testing, react-flow, websocket-development_
