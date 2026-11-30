@@ -7,6 +7,9 @@ Dovetail is a local machine learning workbench where independently trained model
 ## Git standard practices
 
 - Work on a feature branch and merge through a pull request. Commit directly to `main` only when the owner asks.
+- Create a new branch for every major task (1, 2, 3, and so on) and for every bug fix.
+- When a task is finished, commit to its task branch, open a pull request into `main`, then ask the user to approve the PR.
+- After the PR is merged, delete the task branch (local and remote), check out `main`, and pull to refresh the local `main`.
 - Keep commits small and focused on one change. Do not mix unrelated edits.
 - Write commit messages in the imperative mood. Use a subject line of 72 characters or fewer, and add a body that explains why when the reason is not obvious (for example, `Add graph validation for edge types`).
 - Run `git status` and `git diff` before each commit. Stage files by name, not with `git add -A` blindly.
