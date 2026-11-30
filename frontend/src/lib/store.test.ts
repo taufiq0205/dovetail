@@ -2,7 +2,7 @@ import { NodeChangeset } from "@xyflow/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { useGraphStore } from "./store";
-import type { GraphRevision } from "./types";
+import type { GraphRevision, RunEvent } from "./types";
 
 const revision: GraphRevision = {
   revision_id: "r1",
@@ -69,5 +69,38 @@ describe("graph store", () => {
 
     useGraphStore.getState().loadRevision({ revision_id: "r2", spec: { nodes: [contract], edges: [] } });
     expect(useGraphStore.getState().nodes[0].data).toMatchObject({ modelFamily: "logistic_regression", failureReason: null });
+  });
+});
+
+describe("applyRunEvent", () => {
+  const event = (over: Partial<RunEvent>): RunEvent => ({
+    event_type: "node_state", revision_id: "r1", run_id: "run-0001",
+    node_ids: [], timestamp: "2026-01-01T00:00:00Z", payload: {}, ...over,
+  });
+
+  it("logs the event, applies node state + reason, and tracks revision ids and vitals", () => {
+    useGraphStore.getState().loadRevision(revision);
+    const vitals = { primary_metric: 0.9, mean_confidence: 0.8, total_latency_ms: 3, per_node_latency_ms: {}, completed_predictions: 10, peak_memory_bytes: 1 };
+    useGraphStore.getState().applyRunEvent(event({
+      node_ids: ["prep"], payload: { state: "Failed", reason: "disabled", vital_signs: vitals, last_working_revision_id: "r0" },
+    }));
+    const s = useGraphStore.getState();
+    expect(s.events).toHaveLength(1);
+    expect(s.nodes[1].data).toMatchObject({ state: "Failed", failureReason: "disabled" });
+    expect(s.nodes[0].data.state).toBe("Idle");
+    expect(s).toMatchObject({ activeRevisionId: "r1", lastWorkingRevisionId: "r0", vitalSigns: vitals, failureReasons: { prep: "disabled" } });
+  });
+
+  it("resets every node to Idle on run_started and ignores unknown states", () => {
+    useGraphStore.getState().loadRevision(revision);
+    useGraphStore.getState().setNodeState("src", "Failed", "boom");
+    useGraphStore.getState().applyRunEvent(event({ event_type: "run_started", payload: { split: "test" } }));
+    let s = useGraphStore.getState();
+    expect(s.nodes.map((n) => n.data.state)).toEqual(["Idle", "Idle"]);
+    expect(s.failureReasons).toEqual({});
+    useGraphStore.getState().applyRunEvent(event({ node_ids: ["src"], payload: { state: "Exploded" } }));
+    s = useGraphStore.getState();
+    expect(s.nodes[0].data.state).toBe("Idle");
+    expect(s.events).toHaveLength(2);
   });
 });

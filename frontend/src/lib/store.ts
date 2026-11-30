@@ -66,12 +66,59 @@ interface GraphStore {
   setVitalSigns: (vitals: VitalSigns | null) => void;
   setComparison: (comparison: Comparison | null) => void;
   appendEvent: (event: RunEvent) => void;
+  /** Apply one Event_Stream event: log it and update states, ids and vitals it carries. */
+  applyRunEvent: (event: RunEvent) => void;
   setConnection: (status: ConnectionStatus) => void;
   setHighlights: (highlights: ValidationHighlights) => void;
   selectNode: (nodeId: string | null) => void;
 }
 
 const COLUMN_WIDTH = 240;
+const NODE_STATES: readonly NodeState[] = ["Idle", "Running", "Healthy", "Degraded", "Failed", "Recovering"];
+const isNodeState = (v: unknown): v is NodeState => NODE_STATES.includes(v as NodeState);
+const str = (v: unknown) => (typeof v === "string" && v ? v : null);
+
+// New node object (and new data) for each touched node so React Flow and memoized nodes see the change.
+function patchStates(s: GraphStore, nodeIds: readonly string[], state: NodeState, reason: string | null) {
+  const ids = new Set(nodeIds);
+  const nodeStates = { ...s.nodeStates };
+  const failureReasons = { ...s.failureReasons };
+  for (const id of ids) {
+    nodeStates[id] = state;
+    if (reason) failureReasons[id] = reason;
+    else delete failureReasons[id];
+  }
+  return {
+    nodeStates,
+    failureReasons,
+    nodes: s.nodes.map((n) =>
+      ids.has(n.id) ? { ...n, data: { ...n.data, state, failureReason: reason } } : n,
+    ),
+  };
+}
+
+function runEventPatch(s: GraphStore, e: RunEvent): Partial<GraphStore> {
+  const p = e.payload ?? {};
+  // R16.2: every event carries the Active_Revision id.
+  const patch: Partial<GraphStore> = { events: [...s.events, e], activeRevisionId: e.revision_id };
+  const lastWorking = str(p.last_working_revision_id);
+  if (lastWorking) patch.lastWorkingRevisionId = lastWorking;
+  if (p.vital_signs && typeof p.vital_signs === "object") patch.vitalSigns = p.vital_signs as VitalSigns;
+  if (e.event_type === "run_started") {
+    // A new run: every node starts Idle so the "data flowed" edge style restarts from nothing.
+    return {
+      ...patch,
+      nodeStates: {},
+      failureReasons: {},
+      nodes: s.nodes.map((n) => ({ ...n, data: { ...n.data, state: "Idle", failureReason: null, liveInputs: undefined } })),
+    };
+  }
+  if (isNodeState(p.state) && e.node_ids.length > 0) {
+    const reason = str(p.reason) ?? str(p.failure_reason);
+    return { ...patch, ...patchStates(s, e.node_ids, p.state, reason) };
+  }
+  return patch;
+}
 
 export const useGraphStore = create<GraphStore>()((set) => ({
   nodes: [],
@@ -123,22 +170,7 @@ export const useGraphStore = create<GraphStore>()((set) => ({
       };
     }),
 
-  // New node object (and new data) so React Flow and memoized nodes see the change.
-  setNodeState: (nodeId, state, reason = null) =>
-    set((s) => {
-      const failureReasons = { ...s.failureReasons };
-      if (reason) failureReasons[nodeId] = reason;
-      else delete failureReasons[nodeId];
-      return {
-        nodeStates: { ...s.nodeStates, [nodeId]: state },
-        failureReasons,
-        nodes: s.nodes.map((n) =>
-          n.id === nodeId
-            ? { ...n, data: { ...n.data, state, failureReason: reason } }
-            : n,
-        ),
-      };
-    }),
+  setNodeState: (nodeId, state, reason = null) => set((s) => patchStates(s, [nodeId], state, reason)),
 
   setRevisionIds: ({ active, lastWorking }) =>
     set((s) => ({
@@ -149,6 +181,7 @@ export const useGraphStore = create<GraphStore>()((set) => ({
   setVitalSigns: (vitalSigns) => set({ vitalSigns }),
   setComparison: (comparison) => set({ comparison }),
   appendEvent: (event) => set((s) => ({ events: [...s.events, event] })),
+  applyRunEvent: (event) => set((s) => runEventPatch(s, event)),
   setConnection: (connection) => set({ connection }),
   setHighlights: (highlights) => set({ highlights }),
   selectNode: (selectedNodeId) => set({ selectedNodeId }),
