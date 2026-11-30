@@ -45,6 +45,8 @@ def partition_rows(
     Slice boundaries are round(cumulative proportion * n_rows); the last slice
     ends at n_rows, so the splits are disjoint and cover every row.
     """
+    if n_rows < 0:
+        raise ValueError(f"n_rows must be >= 0, got {n_rows}")
     order = np.random.default_rng(seed).permutation(n_rows)
     cuts = np.round(np.cumsum(list(proportions.values())) * n_rows).astype(int)
     cuts[-1] = n_rows
