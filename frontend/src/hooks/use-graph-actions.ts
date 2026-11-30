@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 
-import { activateGraph, startRun, submitGraph } from "@/lib/api";
+import { activateGraph, rollback as rollbackRequest, startRun, submitGraph } from "@/lib/api";
 import { highlightsFrom, toGraphSpec } from "@/lib/graph-spec";
 import { useGraphStore } from "@/lib/store";
 import type { RunResult, SchemaViolation, Split, SubmitGraphResult, ValidationError } from "@/lib/types";
@@ -69,5 +69,15 @@ export function useGraphActions() {
     [guard],
   );
 
-  return { submit, activate, run, validationErrors, requestError, pending };
+  /** R10.2: activate the Last_Working_Revision and show it. */
+  const rollback = useCallback(
+    () =>
+      guard(async () => {
+        const { active_revision_id } = await rollbackRequest();
+        useGraphStore.getState().setRevisionIds({ active: active_revision_id });
+        return active_revision_id;
+      }),
+    [guard],
+  );
+  return { submit, activate, run, rollback, validationErrors, requestError, pending };
 }

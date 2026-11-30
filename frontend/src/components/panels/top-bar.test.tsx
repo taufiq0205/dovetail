@@ -20,6 +20,7 @@ const props: TopBarProps = {
   majorityBaseline: 0.3333,
   onSubmit: () => {},
   onRun: () => {},
+  onRollback: () => {},
   pending: false,
 };
 

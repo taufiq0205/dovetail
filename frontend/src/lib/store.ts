@@ -113,6 +113,29 @@ function runEventPatch(s: GraphStore, e: RunEvent): Partial<GraphStore> {
       nodes: s.nodes.map((n) => ({ ...n, data: { ...n.data, state: "Idle", failureReason: null, liveInputs: undefined } })),
     };
   }
+  if (e.event_type === "health" && p.kind === "fallback") {
+    // R9.3: the Combiner averaged only the surviving organs, so "k of n in" is their count.
+    const surviving = Array.isArray(p.surviving_node_ids) ? p.surviving_node_ids.length : null;
+    if (surviving === null) return patch;
+    return {
+      ...patch,
+      nodes: s.nodes.map((n) =>
+        n.data.contract.kind === "Combiner" ? { ...n, data: { ...n.data, liveInputs: surviving } } : n,
+      ),
+    };
+  }
+  if (e.event_type === "health" && str(p.reason) && e.node_ids.length > 0) {
+    // Failure reason only; the Failed state itself arrives in the node_state event.
+    const reason = str(p.reason);
+    const ids = new Set(e.node_ids);
+    const failureReasons = { ...s.failureReasons };
+    for (const id of ids) failureReasons[id] = reason!;
+    return {
+      ...patch,
+      failureReasons,
+      nodes: s.nodes.map((n) => (ids.has(n.id) ? { ...n, data: { ...n.data, failureReason: reason } } : n)),
+    };
+  }
   if (isNodeState(p.state) && e.node_ids.length > 0) {
     const reason = str(p.reason) ?? str(p.failure_reason);
     return { ...patch, ...patchStates(s, e.node_ids, p.state, reason) };
