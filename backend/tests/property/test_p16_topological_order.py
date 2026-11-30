@@ -10,8 +10,8 @@ from hypothesis import strategies as st
 from dovetail.domain.run import GraphRevision
 from dovetail.domain.scenario import Scenario, ScenarioConfig
 from dovetail.services.executor import Executor
-from tests.fakes import CLASS_ORDERING, FEATURE_SCHEMA
-from tests.strategies import graph_specs
+from fakes import CLASS_ORDERING, FEATURE_SCHEMA
+from strategies import graph_specs
 
 
 class _FakeEstimator:
