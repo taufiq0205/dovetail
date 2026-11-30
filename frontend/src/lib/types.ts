@@ -159,3 +159,56 @@ export interface ScenarioLoaded {
 export type SubmitGraphResult =
   | { ok: true; revision_id: string }
   | { ok: false; errors: (ValidationError | SchemaViolation)[] };
+
+export type TransplantMode = "check" | "evaluate" | "activate";
+
+/** POST /transplant mode=check (adapter omitted by the backend). */
+export interface CompatibilityReport {
+  compatible: boolean;
+  missing_features: string[];
+  mismatched_classes: string[];
+  port_types_match: boolean;
+  feature_order_differs: boolean;
+  class_order_differs: boolean;
+}
+
+/** POST /transplant mode=evaluate. */
+export interface EvaluationReport extends CompatibilityReport {
+  score: number;
+  threshold: number;
+  passed: boolean;
+}
+
+/** POST /transplant mode=activate. */
+export interface TransplantOutcome {
+  activated: boolean;
+  score: number;
+  threshold: number;
+  revision_id: string | null;
+  organ_id: string | null;
+  organ_version: number | null;
+  validation_errors: string[];
+}
+
+export interface TransplantResultByMode {
+  check: CompatibilityReport;
+  evaluate: EvaluationReport;
+  activate: TransplantOutcome;
+}
+
+/** 422 detail from POST /transplant. */
+export interface IncompatibleDetail {
+  detail: string;
+  missing_features: string[];
+  mismatched_classes: string[];
+}
+
+export interface TransplantRequest {
+  organ_id: string;
+  version: number;
+  node_id: string;
+}
+
+export type TransplantResult<M extends TransplantMode> =
+  | { ok: true; result: TransplantResultByMode[M] }
+  | { ok: false; incompatible: IncompatibleDetail };
