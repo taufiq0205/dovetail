@@ -1,7 +1,6 @@
 """Executor: runs one bound Graph_Revision over a split (R5, R6, R7.1-7.4). Healthy path only."""
 import time
 import tracemalloc
-from datetime import UTC, datetime
 
 import networkx as nx
 import numpy as np
@@ -11,8 +10,9 @@ from dovetail.domain.graph import GraphSpec, NodeContract
 from dovetail.domain.history import HistoryRecord
 from dovetail.domain.metrics import mean_confidence, primary_metric
 from dovetail.domain.run import (
-    EventEmitter, GraphRevision, Prediction, RunEvent, RunResult, VitalSigns,
+    EventEmitter, GraphRevision, Prediction, RunResult, VitalSigns,
 )
+from dovetail.domain.events import EventType, make_event
 from dovetail.domain.scenario import Scenario
 from dovetail.infra.history_store import HistoryStore
 from dovetail.services.registry import ModelRegistry
@@ -41,11 +41,8 @@ class Executor:
             for nid in nodes
         }
 
-        def send(kind: str, node_ids: list[str], payload: dict) -> None:
-            emit(RunEvent(
-                event_type=kind, revision_id=revision.revision_id, run_id=run_id,
-                node_ids=node_ids, timestamp=datetime.now(UTC).isoformat(), payload=payload,
-            ))
+        def send(kind: EventType, node_ids: list[str], payload: dict) -> None:
+            emit(make_event(kind, revision.revision_id, run_id, node_ids, payload))
 
         started_tracing = not tracemalloc.is_tracing()
         if started_tracing:

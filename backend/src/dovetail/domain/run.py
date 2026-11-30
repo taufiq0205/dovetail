@@ -1,8 +1,9 @@
 """Run value objects: predictions, vital signs, results, revisions, events (R5, R6, R16)."""
-from typing import Literal, Protocol
+from typing import Protocol
 
 from pydantic import BaseModel
 
+from dovetail.domain.events import RunEvent
 from dovetail.domain.graph import GraphSpec
 
 
@@ -37,16 +38,6 @@ class RunResult(BaseModel):
     failed_node_ids: list[str]
 
 
-class RunEvent(BaseModel):
-    event_type: Literal[
-        "run_started", "node_state", "health", "active_revision_changed",
-        "transplant_step", "reconstruction_step", "run_completed", "injection",
-    ]
-    revision_id: str
-    run_id: str | None
-    node_ids: list[str]
-    timestamp: str  # ISO-8601
-    payload: dict
 
 
 class EventEmitter(Protocol):
