@@ -47,7 +47,8 @@ class HistoryStore:
         """`path` is a file path or ':memory:'."""
         if str(path) != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
-        self._db = sqlite3.connect(str(path))
+        # Runs execute on worker threads; the API serializes them with a run lock.
+        self._db = sqlite3.connect(str(path), check_same_thread=False)
         self._db.executescript(_SCHEMA)
 
     def append_many(self, records: Iterable[HistoryRecord]) -> None:
