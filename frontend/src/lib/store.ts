@@ -1,4 +1,11 @@
-import type { Edge, Node, OnEdgesChange, OnNodesChange } from "@xyflow/react";
+import {
+  addEdge,
+  type Edge,
+  type Node,
+  type OnConnect,
+  type OnEdgesChange,
+  type OnNodesChange,
+} from "@xyflow/react";
 import { create } from "zustand";
 
 import type {
@@ -10,10 +17,15 @@ import type {
   VitalSigns,
 } from "./types";
 
+/** Single source for canvas node data: the store writes it, node components render it. */
 export type GraphNodeData = {
   contract: NodeContract;
   state: NodeState;
   failureReason: string | null;
+  /** Organ_Node only: model family from the Organ_Registry. */
+  modelFamily?: string;
+  /** Combiner only: upstream inputs that delivered output in the latest run. */
+  liveInputs?: number;
 };
 export type GraphNode = Node<GraphNodeData, NodeContract["kind"]>;
 export type GraphEdge = Edge;
@@ -42,6 +54,8 @@ interface GraphStore {
 
   onNodesChange: OnNodesChange<GraphNode>;
   onEdgesChange: OnEdgesChange<GraphEdge>;
+  onConnect: OnConnect;
+  addNode: (node: GraphNode) => void;
   setGraph: (nodes: GraphNode[], edges: GraphEdge[]) => void;
   loadRevision: (revision: GraphRevision) => void;
   setNodeState: (nodeId: string, state: NodeState, reason?: string | null) => void;
@@ -77,21 +91,24 @@ export const useGraphStore = create<GraphStore>()((set) => ({
   // @xyflow/react v13 dropped applyNodeChanges/applyEdgeChanges; changesets apply themselves.
   onNodesChange: (changes) => set((s) => ({ nodes: changes.applyTo(s.nodes) })),
   onEdgesChange: (changes) => set((s) => ({ edges: changes.applyTo(s.edges) })),
+  onConnect: (connection) => set((s) => ({ edges: addEdge(connection, s.edges) })),
+  addNode: (node) => set((s) => ({ nodes: [...s.nodes, node] })),
   setGraph: (nodes, edges) => set({ nodes, edges }),
 
   // Replace the canvas with a stored revision, keeping positions of nodes that survive.
   loadRevision: ({ revision_id, spec }) =>
     set((s) => {
-      const positions = new Map(s.nodes.map((n) => [n.id, n.position]));
+      const previous = new Map(s.nodes.map((n) => [n.id, n]));
       return {
         displayedRevisionId: revision_id,
         highlights: { nodeIds: [], edgeIds: [] },
         nodes: spec.nodes.map((contract, i) => ({
           id: contract.node_id,
           type: contract.kind,
-          position: positions.get(contract.node_id) ?? { x: i * COLUMN_WIDTH, y: 0 },
+          position: previous.get(contract.node_id)?.position ?? { x: i * COLUMN_WIDTH, y: 0 },
           data: {
             contract,
+            modelFamily: previous.get(contract.node_id)?.data.modelFamily,
             state: s.nodeStates[contract.node_id] ?? "Idle",
             failureReason: s.failureReasons[contract.node_id] ?? null,
           },

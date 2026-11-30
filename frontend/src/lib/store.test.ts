@@ -56,4 +56,18 @@ describe("graph store", () => {
     useGraphStore.getState().loadRevision({ ...revision, revision_id: "r2" });
     expect(useGraphStore.getState().nodes[1].position).toEqual({ x: 5, y: 7 });
   });
+
+  it("adds dropped nodes and connected edges, keeping modelFamily across reloads", () => {
+    useGraphStore.getState().loadRevision(revision);
+    const contract = { node_id: "lr", kind: "Organ_Node" as const, inputs: [], outputs: [], organ_id: "lr", organ_version: 1 };
+    useGraphStore.getState().addNode({
+      id: "lr", type: "Organ_Node", position: { x: 0, y: 0 },
+      data: { contract, state: "Idle", failureReason: null, modelFamily: "logistic_regression" },
+    });
+    useGraphStore.getState().onConnect({ source: "src", sourceHandle: "rows", target: "lr", targetHandle: "in" });
+    expect(useGraphStore.getState().edges).toHaveLength(2);
+
+    useGraphStore.getState().loadRevision({ revision_id: "r2", spec: { nodes: [contract], edges: [] } });
+    expect(useGraphStore.getState().nodes[0].data).toMatchObject({ modelFamily: "logistic_regression", failureReason: null });
+  });
 });

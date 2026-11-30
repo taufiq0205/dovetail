@@ -1,23 +1,16 @@
 import type { ReactNode } from "react";
-import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
+import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { cn } from "cn";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { NodeContract, NodeKind, NodeState, Port } from "@/lib/types";
+import type { GraphNode, GraphNodeData } from "@/lib/store";
+import type { Port } from "@/lib/types";
 
 import { StatusBadge } from "../status-badge";
 
 /** Everything a canvas node renders comes in through React Flow `data`, never the store. */
-export type DovetailNodeData = {
-  contract: NodeContract;
-  state: NodeState;
-  /** Organ_Node only: model family from the Organ_Registry. */
-  modelFamily?: string;
-  /** Combiner only: upstream inputs that delivered output in the latest run. */
-  liveInputs?: number;
-};
-
-export type DovetailNode = Node<DovetailNodeData, NodeKind>;
+export type DovetailNodeData = GraphNodeData;
+export type DovetailNode = GraphNode;
 export type DovetailNodeProps = NodeProps<DovetailNode>;
 
 function PortRow({ port, type }: { port: Port; type: "target" | "source" }) {
