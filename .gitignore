@@ -1,1 +1,11 @@
 .agents/
+
+data/artifacts/
+data/revisions/
+data/*.sqlite
+data/quarantine/
+.venv/
+node_modules/
+.next/
+__pycache__/
+*.pyc

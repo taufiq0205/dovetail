@@ -1,0 +1,12 @@
+{
+  "dataset_id": "uci-dry-bean-602",
+  "dataset_file": "dry_bean.csv",
+  "feature_columns": ["Area", "Perimeter", "MajorAxisLength", "MinorAxisLength", "AspectRation", "Eccentricity", "ConvexArea", "EquivDiameter", "Extent", "Solidity", "roundness", "Compactness", "ShapeFactor1", "ShapeFactor2", "ShapeFactor3", "ShapeFactor4"],
+  "label_column": "Class",
+  "random_seed": 42,
+  "split_proportions": {"train": 0.5, "validation": 0.1, "test": 0.2, "history": 0.2},
+  "primary_metric": "macro_f1",
+  "transplant_threshold": 0.8,
+  "min_history_records": 500,
+  "recovery_threshold": 0.7
+}
