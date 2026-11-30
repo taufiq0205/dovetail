@@ -1,0 +1,173 @@
+{
+  "version": 2,
+  "skills": {
+    "clean-architecture": {
+      "source": "Mindrally/skills",
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "sourceType": "github",
+      "skillPath": "clean-architecture/SKILL.md",
+      "computedHash": "3cc433bb434c6aae382758e4f054ae446777fb24ee33da2c20cae8c0c73735ca"
+    },
+    "fastapi-python": {
+      "source": "Mindrally/skills",
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "sourceType": "github",
+      "skillPath": "fastapi-python/SKILL.md",
+      "computedHash": "dcd375a6d6b3874ad5a11237399a20c851e6b221dee5dd3ad52a7d67bb3e53e8"
+    },
+    "frontend-design": {
+      "source": "anthropics/skills",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "sourceType": "github",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c"
+    },
+    "i-have-adhd": {
+      "source": "ayghri/i-have-adhd",
+      "commit": "bc3cc3caab7f4c296ac1fc8ad6b36797bee03825",
+      "sourceType": "github",
+      "skillPath": "skills/i-have-adhd/SKILL.md",
+      "computedHash": "894c54f32643b3ff9f626bbb758f12a704c354dbf8ce6b4939f7971a16827ae1"
+    },
+    "logging-best-practices": {
+      "source": "Mindrally/skills",
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "sourceType": "github",
+      "skillPath": "logging-best-practices/SKILL.md",
+      "computedHash": "654a1ea9e42a06c543e4ff6cfc68d676ad2e16121a61c1540ea5667147e353c8"
+    },
+    "networkx": {
+      "source": "tondevrel/scientific-agent-skills",
+      "commit": "6e89d9e8c84188050bd50c420e48b639be484bb9",
+      "sourceType": "github",
+      "skillPath": "skills/networkx/SKILL.md",
+      "computedHash": "866fa5b721b87631ff8ec68fcb2378aa1ffffaa9c8a7abb4327d5a0e65fa0a4c"
+    },
+    "numpy": {
+      "source": "tondevrel/scientific-agent-skills",
+      "commit": "6e89d9e8c84188050bd50c420e48b639be484bb9",
+      "sourceType": "github",
+      "skillPath": "skills/numpy/SKILL.md",
+      "computedHash": "604aeb3c789a31b8b4d36b22ac156f112da63d650bb89ba010ae4f80ed55402c"
+    },
+    "pandas-performance": {
+      "source": "tondevrel/scientific-agent-skills",
+      "commit": "6e89d9e8c84188050bd50c420e48b639be484bb9",
+      "sourceType": "github",
+      "skillPath": "skills/pandas-performance/SKILL.md",
+      "computedHash": "1ee6872b0e4c7c2507c127b002a3f68a5a77a2884fe993da39104cecd3f457a4"
+    },
+    "pnpm": {
+      "source": "Mindrally/skills",
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "sourceType": "github",
+      "skillPath": "pnpm/SKILL.md",
+      "computedHash": "dac288922be91f9cb644e2b4ad5fc666849817baceb1eb260dea832d68825655"
+    },
+    "python": {
+      "source": "Mindrally/skills",
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "sourceType": "github",
+      "skillPath": "python/SKILL.md",
+      "computedHash": "5538bcfe2359466102108b729561479141d96f18b16b0af3f6361bf4be137fda"
+    },
+    "python-testing": {
+      "source": "Mindrally/skills",
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "sourceType": "github",
+      "skillPath": "python-testing/SKILL.md",
+      "computedHash": "a0c82b3ddcbdfdf88af8c8495ae5d828f8a59003fb1430c39a8f092630917e9e"
+    },
+    "python-uv": {
+      "source": "Mindrally/skills",
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "sourceType": "github",
+      "skillPath": "python-uv/SKILL.md",
+      "computedHash": "e46928dbbeaa5c831b125fed97c750436ad6c2194f7a8e068b544a3c970ef2d4"
+    },
+    "pytorch": {
+      "source": "tondevrel/scientific-agent-skills",
+      "commit": "6e89d9e8c84188050bd50c420e48b639be484bb9",
+      "sourceType": "github",
+      "skillPath": "skills/pytorch/SKILL.md",
+      "computedHash": "f16fd929157bb623e2ddea9c921eb73c91652eb4008ffc20b31f46725133206c"
+    },
+    "react-flow": {
+      "source": "framara/react-flow-skill",
+      "commit": "b060a63f9dd8ee08b1100fc8a23877173b66fc95",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "82864f46b5e76c6f862b0fd18ba8c4ecaba794fe6771031a634a52c09b1720c5"
+    },
+    "scikit-learn": {
+      "source": "tondevrel/scientific-agent-skills",
+      "commit": "6e89d9e8c84188050bd50c420e48b639be484bb9",
+      "sourceType": "github",
+      "skillPath": "skills/scikit-learn/SKILL.md",
+      "computedHash": "93a969e1ac74b7b2894e2903b42b0bf04996ada254af67ffa5068efcf89d240a"
+    },
+    "shadcn": {
+      "source": "shadcn-ui/ui",
+      "commit": "0e5b2e621a9ee4cf6a604bbe6c5c0d5b70561eb4",
+      "sourceType": "github",
+      "skillPath": "skills/shadcn/SKILL.md",
+      "computedHash": "388962d16c7a4f13aaeee0d8f128e50a87df8553d42ef7988c39c0e1c74a40e8"
+    },
+    "skill-creator": {
+      "source": "anthropics/skills",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "sourceType": "github",
+      "skillPath": "skills/skill-creator/SKILL.md",
+      "computedHash": "2d7f889e6ae93c6c27d699856942c336b5b8644537496987d5571043d059b1dc"
+    },
+    "tailwind-design-system": {
+      "source": "wshobson/agents",
+      "commit": "c96b5f6552dba32e4492307493ee613581430715",
+      "sourceType": "github",
+      "skillPath": "plugins/frontend-mobile-development/skills/tailwind-design-system/SKILL.md",
+      "computedHash": "c807f0c9619e8c389879f55846c2e395956f1073ab6d01a93fbb30b340015ab1"
+    },
+    "typescript-advanced-types": {
+      "source": "wshobson/agents",
+      "commit": "c96b5f6552dba32e4492307493ee613581430715",
+      "sourceType": "github",
+      "skillPath": "plugins/javascript-typescript/skills/typescript-advanced-types/SKILL.md",
+      "computedHash": "34c5b3863fde1fc85981ac583ecaf0140471b374d0b7002ac5bc0bea2cf38b24"
+    },
+    "vercel-composition-patterns": {
+      "source": "vercel-labs/agent-skills",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "sourceType": "github",
+      "skillPath": "skills/composition-patterns/SKILL.md",
+      "computedHash": "f711ed8b16162eaa712abbcdbbae6c926f86c57e60127735fecc3ad0dd85b3fa"
+    },
+    "vercel-react-best-practices": {
+      "source": "vercel-labs/agent-skills",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "sourceType": "github",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299"
+    },
+    "webapp-testing": {
+      "source": "anthropics/skills",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "sourceType": "github",
+      "skillPath": "skills/webapp-testing/SKILL.md",
+      "computedHash": "48cd9a742a59250edec6db89cf081ef5465f365e2133f6d6c5e29c380b754b7d"
+    },
+    "websocket-development": {
+      "source": "Mindrally/skills",
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "sourceType": "github",
+      "skillPath": "websocket-development/SKILL.md",
+      "computedHash": "6368e8cf06e73de2251839490aeb33d49b1a5eff30c66566ba47ff44af9131f3"
+    },
+    "xgboost-lightgbm": {
+      "source": "tondevrel/scientific-agent-skills",
+      "commit": "6e89d9e8c84188050bd50c420e48b639be484bb9",
+      "sourceType": "github",
+      "skillPath": "skills/xgboost-lightgbm/SKILL.md",
+      "computedHash": "c9808d85bc976b8b459c1f92b3689d5499c30dcbfff353c52f25bdb5553dc07f"
+    }
+  }
+}
