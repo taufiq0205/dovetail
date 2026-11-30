@@ -7,6 +7,7 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 from dovetail.api.state import AppState, get_state
+from dovetail.domain.events import make_event
 from dovetail.domain.metrics import majority_class_baseline
 from dovetail.domain.organs import ArtifactUnavailableError
 from dovetail.services.health import NoSurvivingOrganError
@@ -56,6 +57,16 @@ async def start_run(state: State, req: RunRequest | None = None) -> RunResult:
         if split == "test" and result.degraded:
             state.degraded_revision_id, state.degraded_run_id = revision_id, run_id
             result.metric_diff_vs_baseline = _diff(state, result)
+        if state.recovering_node_id and revision_id == state.transplanted_revision_id:
+            if split == "test":  # the `transplanted` stage (R12.4)
+                state.transplanted_run_id = run_id
+                dres = state.run_results.get(state.degraded_run_id or "")
+                a, b = result.vital_signs.primary_metric, dres and dres.vital_signs.primary_metric
+                result.metric_diff_vs_degraded = None if a is None or b is None else a - b
+            if not result.degraded:  # first successful run (R12.5)
+                state.bus(make_event("node_state", revision_id, run_id,
+                                     [state.recovering_node_id], {"state": "Healthy"}))
+                state.recovering_node_id = None
     log.info("run completed", extra={"run_id": run_id, "revision_id": revision_id,
                                      "split": split})
     return result
@@ -79,7 +90,8 @@ async def comparison(state: State) -> dict:
     )
     rows, beats = [], None
     for stage, run_id in (("baseline", state.baseline_run_id),
-                          ("degraded", state.degraded_run_id)):
+                          ("degraded", state.degraded_run_id),
+                          ("transplanted", state.transplanted_run_id)):
         if run_id is None:
             continue
         r = state.run_results[run_id]
@@ -94,5 +106,8 @@ async def comparison(state: State) -> dict:
     diff = None
     if state.degraded_run_id is not None:
         diff = _diff(state, state.run_results[state.degraded_run_id])
-    return {"rows": rows, "majority_class_baseline": majority, "beats_majority": beats,
+    tdiff = None
+    if state.transplanted_run_id is not None:
+        tdiff = state.run_results[state.transplanted_run_id].metric_diff_vs_degraded
+    return {"rows": rows, "transplanted_vs_degraded": tdiff, "majority_class_baseline": majority, "beats_majority": beats,
             "degraded_vs_baseline": diff}

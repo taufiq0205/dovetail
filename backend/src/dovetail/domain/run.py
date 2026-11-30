@@ -38,6 +38,8 @@ class RunResult(BaseModel):
     failed_node_ids: list[str]
     # Primary_Metric(degraded Test_Split run) - Primary_Metric(baseline run) (R10.2)
     metric_diff_vs_baseline: float | None = None
+    # Primary_Metric(transplanted Test_Split run) - Primary_Metric(degraded run) (R12.4)
+    metric_diff_vs_degraded: float | None = None
 
 
 
