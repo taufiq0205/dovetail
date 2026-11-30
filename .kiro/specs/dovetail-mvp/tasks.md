@@ -12,8 +12,8 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
 
 ## Tasks
 
-- [ ] 1. Scaffold the project and commit the scenario
-  - [ ] 1.1 Scaffold the uv-managed FastAPI backend
+- [x] 1. Scaffold the project and commit the scenario
+  - [x] 1.1 Scaffold the uv-managed FastAPI backend
     - Create `backend/pyproject.toml` (project `dovetail`, src layout) with runtime deps: fastapi, uvicorn, pydantic v2, pandas, numpy, scikit-learn, networkx, joblib; dev deps: pytest, hypothesis, httpx; run `uv lock` and commit `backend/uv.lock`
     - Create `backend/src/dovetail/{domain,services,infra,api}/__init__.py` and `backend/src/dovetail/settings.py` with a `Settings` model: `data_dir` (default `<workspace>/data`, overridable by `DOVETAIL_DATA_DIR`), `host` default `127.0.0.1`, `port`
     - Add a `dovetail-api` entry point that starts uvicorn bound to `settings.host`
@@ -21,14 +21,14 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 20.2, 20.3, 20.6_
     - _Skills: python-uv, fastapi-python, clean-architecture_
 
-  - [ ] 1.2 Scaffold the pnpm-managed Next.js frontend
+  - [x] 1.2 Scaffold the pnpm-managed Next.js frontend
     - Create `frontend/` with Next.js (App Router, TypeScript, `src/` dir), Tailwind CSS, shadcn/ui (`components.json`, base components: button, badge, card, separator, scroll-area, tooltip), `@xyflow/react`, `zustand`, `recharts`, `lucide-react`; commit `frontend/pnpm-lock.yaml`
     - Add Vitest + React Testing Library + jsdom config (`vitest.config.ts`, `pnpm test` runs `vitest --run`) and Playwright config (`playwright.config.ts`, `pnpm e2e`)
     - Add `NEXT_PUBLIC_API_URL` (default `http://127.0.0.1:8000`) in `frontend/src/lib/config.ts`
     - _Requirements: 20.2_
     - _Skills: pnpm, shadcn, tailwind-design-system_
 
-  - [ ] 1.3 Commit the Dry Bean dataset and the Scenario_Config
+  - [x] 1.3 Commit the Dry Bean dataset and the Scenario_Config
     - Add `backend/scripts/fetch_dry_bean.py`, a one-off developer script that downloads the UCI Dry Bean archive and converts the spreadsheet to `data/scenario/dry_bean.csv`; run it once and commit the CSV (runtime code never touches the network)
     - Write `data/scenario/scenario_config.json`: `dataset_id`, `dataset_file`, the 16 feature column names exactly as they appear in the CSV, `label_column`, `random_seed`, `split_proportions` (train/validation/test/history summing to 1.0), `primary_metric`, `transplant_threshold`, `min_history_records`, `recovery_threshold`
     - Write `data/scenario/README.md` with the CC BY 4.0 attribution and source URL
