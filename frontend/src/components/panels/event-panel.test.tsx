@@ -1,0 +1,63 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import type { Comparison, RunEvent } from "@/lib/types";
+import { EventPanel } from "./event-panel";
+
+const comparison: Comparison = {
+  rows: [
+    {
+      stage: "baseline",
+      revision_id: "rev-1",
+      primary_metric: 0.9333,
+      total_latency_ms: 4.56,
+      completed_predictions: 30,
+    },
+    {
+      stage: "degraded",
+      revision_id: "rev-2",
+      primary_metric: 0.5,
+      total_latency_ms: 3.21,
+      completed_predictions: 30,
+    },
+  ],
+  majority_class_baseline: 0.3333,
+  beats_majority: true,
+};
+
+const events: RunEvent[] = [
+  {
+    event_type: "run_started",
+    revision_id: "rev-1",
+    run_id: "run-1",
+    node_ids: ["organ-1"],
+    timestamp: "2026-01-01T10:00:00Z",
+    payload: {},
+  },
+];
+
+const row = (stage: string) => document.querySelector(`tr[data-stage="${stage}"]`)!;
+
+describe("EventPanel", () => {
+  it("renders comparison rows with numeric values as text (R15.2, R15.3, R15.4)", () => {
+    render(<EventPanel events={events} comparison={comparison} />);
+    expect(row("baseline")).toHaveTextContent(/rev-1\s*0\.933\s*4\.6\s*30/);
+    expect(row("degraded")).toHaveTextContent(/rev-2\s*0\.500\s*3\.2\s*30/);
+    expect(row("transplanted")).toHaveTextContent("Not run yet");
+    expect(row("reconstructed")).toHaveTextContent("Not run yet");
+    expect(screen.getByText("0.333")).toBeInTheDocument();
+    expect(screen.getByText("Baseline beats majority class")).toBeInTheDocument();
+    expect(screen.getByText("run_started")).toBeInTheDocument();
+  });
+
+  it("renders the chart with one bar per stage that has a metric", () => {
+    render(<EventPanel events={[]} comparison={comparison} />);
+    const chart = screen.getByRole("img", { name: /Primary metric by stage/ });
+    expect(chart.querySelectorAll(".recharts-bar-rectangle")).toHaveLength(2);
+  });
+
+  it("shows empty states without a comparison", () => {
+    render(<EventPanel events={[]} comparison={null} />);
+    expect(screen.getByText(/Run the baseline on the test split/)).toBeInTheDocument();
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+});
