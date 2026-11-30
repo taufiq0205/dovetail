@@ -1,4 +1,4 @@
-# Feature: dovetail-mvp, Property 5: Artifact serialization round-trip
+# Feature: dovetail-mvp, Property 05: Artifact serialization round-trip
 """Validates: Requirements 2.4"""
 
 import tempfile
