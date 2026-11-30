@@ -15,13 +15,22 @@ from dovetail.domain.run import (
 from dovetail.domain.events import EventType, make_event
 from dovetail.domain.scenario import Scenario
 from dovetail.infra.history_store import HistoryStore
+from dovetail.domain.organs import ArtifactUnavailableError
+from dovetail.services.failure_injector import FailureInjector
+from dovetail.services.health import AdaptiveController, HealthMonitor, NoSurvivingOrganError
 from dovetail.services.registry import ModelRegistry
 
 
+def output_id(nodes: dict[str, NodeContract]) -> str:
+    return next(n for n, c in sorted(nodes.items()) if c.kind == "Output")
+
+
 class Executor:
-    def __init__(self, registry: ModelRegistry, history_store: HistoryStore | None = None):
+    def __init__(self, registry: ModelRegistry, history_store: HistoryStore | None = None,
+                 injector: FailureInjector | None = None):
         self._registry = registry
         self._history = history_store
+        self._injector = injector
 
     def run(
         self, revision: GraphRevision, scenario: Scenario, split: str,
@@ -51,6 +60,8 @@ class Executor:
             tracemalloc.reset_peak()
         t_run = time.perf_counter()
         send("run_started", [], {"split": split})
+        controller = AdaptiveController()
+        monitor = HealthMonitor(controller, emit, revision.revision_id, run_id)
 
         out: dict[str, dict] = {}  # node_id -> produced values
         latency: dict[str, float] = {}
@@ -64,15 +75,42 @@ class Executor:
             node = nodes[nid]
             send("node_state", [nid], {"state": "Running"})
             t0 = time.perf_counter()
-            ins = [out[u] for u in upstream[nid]]
+            # Failed organs are absent from `out`; the controller drops them (R9.2).
+            ins = [out[u] for u in controller.surviving(upstream[nid])]
             if node.kind == "Data_Source":
                 out[nid] = {"frame": frame}
             elif node.kind == "Preprocessor":
                 out[nid] = {"frame": ins[0]["frame"][list(cfg.feature_columns)]}
             elif node.kind == "Organ_Node":
-                out[nid] = self._run_organ(node, ins[0]["frame"], revision, run_id,
-                                          history if split == "history" else None)
+                reason = None
+                if self._injector is not None and self._injector.is_disabled(nid):
+                    reason = "disabled"
+                else:
+                    try:
+                        out[nid] = self._run_organ(node, ins[0]["frame"], revision, run_id,
+                                                  history if split == "history" else None)
+                    except ArtifactUnavailableError:
+                        reason = "artifact_unavailable"
+                    except Exception as exc:  # organ faults must not crash the run (R9.1)
+                        reason = f"error: {exc}"
+                if reason is not None:
+                    monitor.report_failure(nid, node.organ_id, reason)
+                    continue
             elif node.kind == "Combiner":
+                if not ins:
+                    send("node_state", [nid], {"state": "Failed"})
+                    send("node_state", [output_id(nodes)], {"state": "Failed"})
+                    failed = controller.failed_node_ids
+                    send("run_completed", [], {"error": "no_surviving_organ",
+                                               "failed_node_ids": failed})
+                    if started_tracing:
+                        tracemalloc.stop()
+                    raise NoSurvivingOrganError(failed)
+                if controller.degraded:
+                    send("health", [], {
+                        "kind": "fallback", "failed_node_ids": controller.failed_node_ids,
+                        "surviving_node_ids": controller.surviving(upstream[nid]),
+                    })
                 canonical = sorted(ins[0]["classes"])
                 aligned = [align_to_canonical(i["proba"], i["classes"], canonical) for i in ins]
                 proba, pred = combine(aligned, canonical)
@@ -89,7 +127,8 @@ class Executor:
                 out[nid] = {}
             latency[nid] = (time.perf_counter() - t0) * 1000
             executed.append(nid)
-            send("node_state", [nid], {"state": "Healthy"})
+            degraded_here = controller.degraded and node.kind in ("Combiner", "Output")
+            send("node_state", [nid], {"state": "Degraded" if degraded_here else "Healthy"})
 
         peak = tracemalloc.get_traced_memory()[1]
         if started_tracing:
@@ -113,7 +152,8 @@ class Executor:
                 total_latency_ms=total_ms, per_node_latency_ms=latency,
                 completed_predictions=len(predictions), peak_memory_bytes=int(peak),
             ),
-            executed_node_ids=executed, degraded=False, failed_node_ids=[],
+            executed_node_ids=executed, degraded=controller.degraded,
+            failed_node_ids=controller.failed_node_ids,
         )
         send("run_completed", [], {"completed_predictions": len(predictions)})
         return result
