@@ -166,50 +166,50 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - **Validates: Requirements 4.8**
     - _Skills: python-testing_
 
-- [ ] 6. Implement the combiner, metrics, inference history, and executor
-  - [ ] 6.1 Implement the Combiner rule
+- [x] 6. Implement the combiner, metrics, inference history, and executor
+  - [x] 6.1 Implement the Combiner rule
     - In `backend/src/dovetail/domain/combiner.py`: `align_to_canonical(probs, class_ordering, canonical_classes)` and `combine(prob_vectors, canonical_classes)` returning the elementwise mean and argmax class; raise on an empty input
     - _Requirements: 5.4_
     - _Skills: numpy_
 
-  - [ ] 6.2 Write property test for the combiner mean
+  - [x] 6.2 Write property test for the combiner mean
     - **Property 17: Combiner computes the aligned mean**
     - **Validates: Requirements 5.4**
     - _Skills: python-testing, numpy_
 
-  - [ ] 6.3 Implement metric functions
+  - [x] 6.3 Implement metric functions
     - In `backend/src/dovetail/domain/metrics.py`: `primary_metric(y_true, y_pred, kind)` for `accuracy` and `macro_f1`, `majority_class_baseline(train_labels, test_labels, kind)`, `mean_confidence(probs)`
     - _Requirements: 6.2, 6.3_
     - _Skills: scikit-learn, numpy_
 
-  - [ ] 6.4 Write property test for the primary metric
+  - [x] 6.4 Write property test for the primary metric
     - **Property 20: Primary metric is well-formed**
     - **Validates: Requirements 6.2**
     - _Skills: python-testing, scikit-learn_
 
-  - [ ] 6.5 Write property test for the majority-class baseline
+  - [x] 6.5 Write property test for the majority-class baseline
     - **Property 21: Majority-class baseline matches the training-majority frequency**
     - **Validates: Requirements 6.3**
     - _Skills: python-testing, scikit-learn_
 
-  - [ ] 6.6 Implement the Inference_History store
+  - [x] 6.6 Implement the Inference_History store
     - In `backend/src/dovetail/infra/history_store.py`: create the `inference_history` table and both indexes from the design at `<data_dir>/history.sqlite`; `append_many(records)` in one transaction; `read_for_organ(organ_id, version)`; `read_for_run(run_id)`
     - In `backend/src/dovetail/domain/history.py`: `HistoryRecord` dataclass (row_index, inputs, predicted_class, optional proba and class_ordering, ids); JSON encode/decode that preserves float values
     - _Requirements: 7.1, 7.2, 7.3, 7.5_
     - _Skills: python, clean-architecture_
 
-  - [ ] 6.7 Write property test for history storage round-trip
+  - [x] 6.7 Write property test for history storage round-trip
     - **Property 22: Inference history storage round-trip**
     - Use `:memory:` SQLite; generate records with and without probability vectors
     - **Validates: Requirements 7.1, 7.2, 7.3**
     - _Skills: python-testing_
 
-  - [ ] 6.8 Write integration test for history durability
+  - [x] 6.8 Write integration test for history durability
     - Write records, close the connection, reopen the same SQLite file, and assert the records are unchanged
     - _Requirements: 7.5_
     - _Skills: python-testing_
 
-  - [ ] 6.9 Implement the Executor for healthy runs
+  - [x] 6.9 Implement the Executor for healthy runs
     - In `backend/src/dovetail/domain/run.py`: `Prediction`, `VitalSigns`, `RunResult`, `GraphRevision` (revision id + `GraphSpec`), and an `EventEmitter` protocol
     - In `backend/src/dovetail/services/executor.py`: `Executor.run(revision, scenario, split, run_id, emit)` binds the passed revision for the whole run, orders nodes with `networkx.topological_sort`, and executes each kind (Data_Source emits split rows; Preprocessor selects Feature_Schema columns in order; Organ_Node loads the estimator and emits proba + preds; Combiner calls `combine`; Output collects predictions)
     - Emit `node_state` events (Running → Healthy) per node, record `executed_node_ids`, per-node and total latency, and peak memory via `tracemalloc`; compute the Primary_Metric when the split has labels
@@ -217,28 +217,28 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 1.6, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.8, 6.1, 6.2, 7.1, 7.2, 7.4_
     - _Skills: networkx, clean-architecture, pandas-performance, numpy_
 
-  - [ ] 6.10 Write property test for topological execution order
+  - [x] 6.10 Write property test for topological execution order
     - **Property 16: Execution respects topological order**
     - Use generated graphs with fake organ estimators
     - **Validates: Requirements 5.1**
     - _Skills: python-testing, networkx_
 
-  - [ ] 6.11 Write property test for the row-count invariant
+  - [x] 6.11 Write property test for the row-count invariant
     - **Property 18: One prediction per input row**
     - **Validates: Requirements 5.5**
     - _Skills: python-testing_
 
-  - [ ] 6.12 Write property test for execution determinism
+  - [x] 6.12 Write property test for execution determinism
     - **Property 19: Execution is deterministic**
     - **Validates: Requirements 5.6**
     - _Skills: python-testing_
 
-  - [ ] 6.13 Write property test for the history record count
+  - [x] 6.13 Write property test for the history record count
     - **Property 23: History record-count invariant**
     - **Validates: Requirements 7.4**
     - _Skills: python-testing_
 
-  - [ ] 6.14 Write unit tests for executor bookkeeping
+  - [x] 6.14 Write unit tests for executor bookkeeping
     - Assert `executed_node_ids` equals the set of reached nodes; assert a run keeps its bound revision when a different revision is activated mid-run
     - _Requirements: 5.2, 5.3, 5.8_
     - _Skills: python-testing_
