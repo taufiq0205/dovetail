@@ -2,8 +2,9 @@
 
 import os
 
+import numpy as np
 import pandas as pd
-from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.ensemble import ExtraTreesClassifier, HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -31,11 +32,15 @@ def fit_family(model_family: str, X: pd.DataFrame, y: pd.Series, seed: int) -> P
         est = RandomForestClassifier(random_state=seed, n_jobs=n_jobs)
     elif model_family == "hist_gradient_boosting":
         est = HistGradientBoostingClassifier(random_state=seed)  # no n_jobs param
+    elif model_family == "extra_trees":
+        est = ExtraTreesClassifier(random_state=seed, n_jobs=n_jobs)
     else:
         raise ValueError(f"Unknown model family: {model_family}")
     return Pipeline([("scaler", StandardScaler()), ("est", est)]).fit(X, y)
 
 
+# Transplant_Candidate choice: ExtraTrees, unless the failed organ already is one.
+CANDIDATE_IDS = {"extra_trees": "candidate-extratrees", "random_forest": "candidate-randforest"}
 class Trainer:
     def __init__(self, registry: ModelRegistry) -> None:
         self._registry = registry
@@ -58,3 +63,25 @@ class Trainer:
             )
             registered.append(self._registry.register(pipe, meta))
         return registered
+
+    def train_transplant_candidate(self, scenario: Scenario, differ_from: str) -> OrganMetadata:
+        """Train a candidate of a different family than `differ_from` (an organ id or family name)
+        on a permuted feature column order, so the transplant adapter has work to do (R1.6, R11.6)."""
+        cfg = scenario.config
+        failed_family = BASE_ORGANS.get(differ_from, differ_from)
+        family = "random_forest" if failed_family == "extra_trees" else "extra_trees"
+        order = list(np.random.default_rng(cfg.random_seed).permutation(cfg.feature_columns))
+        if order == list(cfg.feature_columns):  # guarantee a real permutation
+            order = order[1:] + order[:1]
+        train = scenario.splits["train"]
+        pipe = fit_family(family, train[order], train[cfg.label_column], cfg.random_seed)
+        meta = OrganMetadata(
+            organ_id=CANDIDATE_IDS[family],
+            version=0,
+            model_family=family,
+            feature_schema=[str(c) for c in order],
+            class_ordering=[str(c) for c in pipe[-1].classes_],
+            artifact_location="",
+            availability="available",
+        )
+        return self._registry.register(pipe, meta)
