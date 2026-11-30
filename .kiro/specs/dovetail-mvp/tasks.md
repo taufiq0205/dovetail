@@ -243,24 +243,24 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 5.2, 5.3, 5.8_
     - _Skills: python-testing_
 
-- [ ] 7. Implement revision storage, the event stream, and baseline API routes
-  - [ ] 7.1 Implement the revision store
+- [x] 7. Implement revision storage, the event stream, and baseline API routes
+  - [x] 7.1 Implement the revision store
     - In `backend/src/dovetail/infra/revision_store.py`: write each accepted spec to `<data_dir>/revisions/<revision_id>.json` (write once, never overwrite); `get(revision_id)`, `list_ids()`; revision ids are monotonic (`rev-0001`, …) so demo runs are reproducible
     - _Requirements: 4.2, 10.3, 20.6_
     - _Skills: python, clean-architecture_
 
-  - [ ] 7.2 Write property test for revision retention
+  - [x] 7.2 Write property test for revision retention
     - **Property 29: All accepted revisions are retained**
     - **Validates: Requirements 10.3**
     - _Skills: python-testing_
 
-  - [ ] 7.3 Implement Run_Events, the event bus, and the WebSocket hub
+  - [x] 7.3 Implement Run_Events, the event bus, and the WebSocket hub
     - In `backend/src/dovetail/domain/events.py`: `RunEvent` model with the event types from the design and a single `make_event(event_type, revision_id, run_id, node_ids, payload)` factory that stamps an ISO-8601 timestamp
     - In `backend/src/dovetail/api/events.py`: an `EventBus` that accepts events from worker threads (`loop.call_soon_threadsafe`) and fans them out to connected WebSocket clients, plus the `/events` WebSocket route
     - _Requirements: 16.1, 16.2_
     - _Skills: websocket-development, fastapi-python, clean-architecture_
 
-  - [ ] 7.4 Implement the API application and baseline routes
+  - [x] 7.4 Implement the API application and baseline routes
     - In `backend/src/dovetail/api/state.py`: `AppState` holding the scenario, registry, executor, revision store, history store, event bus, `active_revision_id`, `last_working_revision_id`, `baseline_revision_id`, run results, and an `asyncio.Lock` for runs
     - In `backend/src/dovetail/domain/revisions.py`: pure `next_last_working(current_id, run_result)` that returns the run's revision id only for clean, fully covered runs
     - In `backend/src/dovetail/api/app.py` and `backend/src/dovetail/api/routers/`: `POST /scenario/load`, `POST /organs/train-base`, `GET /organs`, `POST /graph` (parse, validate, store, 201 with revision id or 422 with ordered errors), `POST /graph/{id}/activate` (emits `active_revision_changed`), `GET /graph/{id}`, `GET /graph/active`, `POST /runs` (runs in `run_in_threadpool` under the lock, emits `run_started`/`run_completed`, updates Last_Working_Revision), `GET /runs/{id}`, and `GET /comparison` returning the baseline row and the Majority_Class_Baseline with a `beats_majority` flag
@@ -268,165 +268,165 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 1.5, 2.7, 4.1, 4.2, 4.9, 5.2, 6.1, 6.3, 6.4, 10.1, 15.1, 15.2, 16.1, 16.2, 20.3_
     - _Skills: fastapi-python, clean-architecture, logging-best-practices_
 
-  - [ ] 7.5 Write property test for Last_Working_Revision tracking
+  - [x] 7.5 Write property test for Last_Working_Revision tracking
     - **Property 28: Last working revision tracks only clean runs**
     - Generate sequences of clean, degraded, and failed run results against `next_last_working`
     - **Validates: Requirements 10.1**
     - _Skills: python-testing_
 
-  - [ ] 7.6 Write baseline integration tests
+  - [x] 7.6 Write baseline integration tests
     - Through FastAPI `TestClient`: load scenario, train base organs, submit and activate the three-organ graph, run the Test_Split; assert one prediction per row, Vital_Signs present, `beats_majority` true, and the run finishes within 10 seconds
     - _Requirements: 5.5, 5.7, 6.1, 6.4_
     - _Skills: python-testing, fastapi-python_
 
-  - [ ] 7.7 Write unit tests for graph routes
+  - [x] 7.7 Write unit tests for graph routes
     - Accepted spec returns a revision id (201); invalid spec returns ordered errors (422); activation sets the Active_Revision and emits `active_revision_changed`
     - _Requirements: 4.2, 4.9, 16.1_
     - _Skills: python-testing, fastapi-python_
 
-- [ ] 8. Checkpoint - backend baseline
+- [x] 8. Checkpoint - backend baseline
   - Ensure all tests pass, ask the user if questions arise.
   - _Skills: python-testing_
 
-- [ ] 9. Build the Editor and connect the baseline flow
-  - [ ] 9.1 Implement frontend types and the API client
+- [x] 9. Build the Editor and connect the baseline flow
+  - [x] 9.1 Implement frontend types and the API client
     - In `frontend/src/lib/types.ts`: TypeScript mirrors of `GraphSpec`, `NodeContract`, `Port`, `PortType`, `NodeKind`, `OrganMetadata`, `RunEvent`, `VitalSigns`, `RunResult`, `RunComparisonRow`, `ValidationError`, and `NodeState` (`Idle | Running | Healthy | Degraded | Failed | Recovering`)
     - In `frontend/src/lib/api.ts`: typed fetch helpers for every baseline route from task 7.4
     - _Requirements: 3.1, 16.2_
     - _Skills: typescript-advanced-types_
 
-  - [ ] 9.2 Implement the graph store
+  - [x] 9.2 Implement the graph store
     - In `frontend/src/lib/store.ts`: a Zustand store with nodes, edges, displayed revision id, active and last working revision ids, node states and failure reasons, vital signs, run comparison, event log, connection status, validation highlights, and selected node id
     - Node-state updates replace node objects instead of mutating them
     - _Requirements: 16.3, 17.5_
     - _Skills: react-flow, typescript-advanced-types, vercel-react-best-practices_
 
-  - [ ] 9.3 Implement the dark graphite theme and the five-region layout shell
+  - [x] 9.3 Implement the dark graphite theme and the five-region layout shell
     - In `frontend/src/app/globals.css` and the Tailwind config: graphite background (~`#16181C`), panel surfaces, body text tokens with at least 4.5:1 contrast, state colors (teal Healthy, amber Degraded, red Failed, blue Recovering, neutral Idle), monospace font token for port labels
     - In `frontend/src/components/layout/app-shell.tsx`: CSS grid with Top_Bar across the top, Organ_Library left, Canvas center, Inspector right, Event_Panel bottom, fitting one screen at widths ≥ 1280 px
     - _Requirements: 18.1, 18.6_
     - _Skills: frontend-design, tailwind-design-system, shadcn_
 
-  - [ ] 9.4 Implement status badges and custom node components
+  - [x] 9.4 Implement status badges and custom node components
     - In `frontend/src/components/canvas/status-badge.tsx`: icon + text + color for each Node_State (● Healthy, ◐ Degraded, ✕ Failed, ↻ Recovering, ○ Idle), with an `aria-label`
     - In `frontend/src/components/canvas/nodes/`: one component per NodeKind with typed, labeled `Handle`s (monospace port-type labels); Organ nodes show organ id, version, and family; the Combiner shows "k of n in"
     - Export `nodeTypes` as a module-level constant in `frontend/src/components/canvas/node-types.ts`
     - _Requirements: 17.2, 18.3, 18.4_
     - _Skills: react-flow, shadcn, vercel-composition-patterns_
 
-  - [ ] 9.5 Implement the Canvas
+  - [x] 9.5 Implement the Canvas
     - In `frontend/src/components/canvas/canvas.tsx`: React Flow bound to the store; `isValidConnection` compares source and target port types and, on refusal, shows a message naming both types
     - Accept drops from the Organ_Library and create a node with the matching Node_Contract
     - Edge styles: animated highlight for edges data flowed along in the current run; failed-route edges leaving Failed nodes drawn dashed with an ✕ marker label in addition to red; nodes and edges named in validation errors get a highlight ring
     - _Requirements: 17.1, 17.3, 17.5, 18.5_
     - _Skills: react-flow, vercel-react-best-practices_
 
-  - [ ] 9.6 Implement the Organ_Library panel
+  - [x] 9.6 Implement the Organ_Library panel
     - In `frontend/src/components/panels/organ-library.tsx`: draggable node types; registered organs with status icon, id, version, model family, and input/output port types; a "Transplant candidates" section (empty until task 13); a port-type legend
     - _Requirements: 2.7, 17.1_
     - _Skills: react-flow, shadcn, frontend-design_
 
-  - [ ] 9.7 Implement the Inspector panel
+  - [x] 9.7 Implement the Inspector panel
     - In `frontend/src/components/panels/inspector.tsx`: for the selected node, its Node_State badge and failure reason, contract input/output ports, and for Organ_Nodes the organ id, version, family, feature count, class count, Feature_Schema, and Class_Ordering
     - Reserve an actions area for the Restore, Transplant, and Reconstruct controls added in later tasks
     - _Requirements: 17.6_
     - _Skills: shadcn, vercel-composition-patterns_
 
-  - [ ] 9.8 Implement the Event_Panel
+  - [x] 9.8 Implement the Event_Panel
     - In `frontend/src/components/panels/event-panel.tsx`: an event log (type, timestamp, revision id, node ids) beside a Run_Comparison with rows for baseline, degraded, transplanted, and reconstructed; a Recharts bar chart of Primary_Metric with numeric value labels next to each bar, and the Majority_Class_Baseline when present
     - _Requirements: 15.2, 15.3, 15.4, 16.6_
     - _Skills: shadcn, frontend-design, vercel-react-best-practices_
 
-  - [ ] 9.9 Implement the Event_Stream client
+  - [x] 9.9 Implement the Event_Stream client
     - In `frontend/src/hooks/use-event-stream.ts`: connect to `/events`, apply each RunEvent to the store, and fetch `GET /graph/{id}` to replace the canvas graph when the event's revision id differs from the displayed one
     - On close, set the store's connection status to disconnected, reconnect with backoff, then fetch the active revision and current node states
     - _Requirements: 16.3, 16.4, 16.5, 16.6_
     - _Skills: websocket-development, typescript-advanced-types, vercel-react-best-practices_
 
-  - [ ] 9.10 Implement graph actions
+  - [x] 9.10 Implement graph actions
     - In `frontend/src/lib/graph-spec.ts`: pure conversion between React Flow nodes/edges and `GraphSpec`
     - In `frontend/src/hooks/use-graph-actions.ts`: submit (POST `/graph`; store the new revision id or the validation errors as highlights), activate, and run a split
     - _Requirements: 4.9, 17.4, 17.5_
     - _Skills: react-flow, typescript-advanced-types_
 
-  - [ ] 9.11 Implement the Top_Bar
+  - [x] 9.11 Implement the Top_Bar
     - In `frontend/src/components/panels/top-bar.tsx`: active revision id, last working revision id, Submit, Run, and Rollback buttons (Rollback disabled until task 11), WebSocket connection indicator with text, and Vital_Signs: primary metric vs majority baseline, mean confidence, total latency, rows completed, peak memory
     - _Requirements: 6.5, 16.5, 18.2_
     - _Skills: shadcn, frontend-design_
 
-  - [ ] 9.12 Compose the Editor page
+  - [x] 9.12 Compose the Editor page
     - In `frontend/src/app/page.tsx`: render the shell with all panels inside `ReactFlowProvider`, start the Event_Stream hook, and load organs, the active revision, and the comparison on mount
     - _Requirements: 18.1, 18.2, 16.3_
     - _Skills: react-flow, vercel-react-best-practices, vercel-composition-patterns_
 
-  - [ ] 9.13 Write component tests for nodes and connections
+  - [x] 9.13 Write component tests for nodes and connections
     - Port labels show port types; `isValidConnection` refuses mismatched types and shows both; each Node_State renders a distinct label and icon
     - _Requirements: 17.2, 17.3, 18.3, 18.4_
     - _Skills: react-flow_
 
-  - [ ] 9.14 Write component tests for panels
+  - [x] 9.14 Write component tests for panels
     - Top_Bar shows every Vital_Signs field; Inspector shows contract and organ metadata; Event_Panel renders comparison rows, the chart, and numeric values
     - _Requirements: 6.5, 15.2, 15.3, 15.4, 16.6, 17.6_
     - _Skills: shadcn_
 
-  - [ ] 9.15 Write a contrast test for the theme
+  - [x] 9.15 Write a contrast test for the theme
     - Compute WCAG contrast ratios for the body text and background tokens and assert each is at least 4.5:1
     - _Requirements: 18.6_
     - _Skills: tailwind-design-system_
 
-- [ ] 10. Checkpoint - baseline runnable from the Editor
+- [x] 10. Checkpoint - baseline runnable from the Editor
   - Ensure all tests pass, ask the user if questions arise.
   - _Skills: python-testing_
 
-- [ ] 11. Implement failure injection, fallback, and rollback
-  - [ ] 11.1 Implement the Failure_Injector
+- [x] 11. Implement failure injection, fallback, and rollback
+  - [x] 11.1 Implement the Failure_Injector
     - In `backend/src/dovetail/services/failure_injector.py`: `disable_node(node_id)` and `restore_node(node_id)` maintain a disabled-node set; `make_artifact_unavailable(organ_id, version)` moves the artifact to `<data_dir>/quarantine/` and sets availability `unavailable`; `restore_artifact(...)` moves it back and sets `available`
     - Each change emits an `injection` RunEvent naming the node id and organ id
     - _Requirements: 8.1, 8.2, 8.4, 19.4_
     - _Skills: clean-architecture, python_
 
-  - [ ] 11.2 Add health detection and the Fallback_Rule to the Executor
+  - [x] 11.2 Add health detection and the Fallback_Rule to the Executor
     - In `backend/src/dovetail/services/health.py`: `HealthMonitor` converts a disabled flag, a raised exception, or `ArtifactUnavailableError` into a `Failed` node state plus a `health` event (node id, organ id, reason, run id); `AdaptiveController` tracks failed nodes per run and tells the combiner which upstream outputs to use
     - In `backend/src/dovetail/services/executor.py`: wrap Organ_Node execution with the monitor; the Combiner averages only surviving outputs; set Combiner and Output to Degraded when fallback applies; emit a fallback event listing failed and surviving node ids; raise `NoSurvivingOrganError` and set Output Failed when no organ survives
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.7_
     - _Skills: clean-architecture, logging-best-practices, numpy_
 
-  - [ ] 11.3 Write property test for failure detection
+  - [x] 11.3 Write property test for failure detection
     - **Property 24: Failure detection sets Failed and emits a Health_Event**
     - Generate the failure cause (disabled, raised error, unavailable artifact) and the failing node
     - **Validates: Requirements 8.1, 9.1**
     - _Skills: python-testing_
 
-  - [ ] 11.4 Write property test for fallback coverage
+  - [x] 11.4 Write property test for fallback coverage
     - **Property 26: Fallback uses only surviving organs and still covers every row**
     - **Validates: Requirements 9.2, 9.4**
     - _Skills: python-testing_
 
-  - [ ] 11.5 Write property test for total organ loss
+  - [x] 11.5 Write property test for total organ loss
     - **Property 27: All organs failing ends the run with a no-surviving-organ error**
     - **Validates: Requirements 9.5**
     - _Skills: python-testing_
 
-  - [ ] 11.6 Add failure, restore, and rollback API routes
+  - [x] 11.6 Add failure, restore, and rollback API routes
     - In `backend/src/dovetail/api/routers/failures.py`: `POST /failures/disable-node`, `POST /failures/unavailable-artifact`, `POST /failures/restore`
     - `POST /rollback` sets the Last_Working_Revision as Active_Revision and emits `active_revision_changed`
     - In the runs route: label a degraded Test_Split run as the `degraded` comparison stage, store its revision as the degraded starting point for tasks 13 and 15, and report the Primary_Metric difference from the latest baseline run
     - _Requirements: 8.1, 8.2, 8.4, 9.6, 10.2, 15.2_
     - _Skills: fastapi-python_
 
-  - [ ] 11.7 Write unit tests for failure and rollback behavior
+  - [x] 11.7 Write unit tests for failure and rollback behavior
     - Injection event names the node and organ; Combiner and Output are Degraded under fallback; degraded-vs-baseline difference is reported; rollback activates the Last_Working_Revision and emits an event
     - _Requirements: 8.4, 9.3, 9.6, 9.7, 10.2_
     - _Skills: python-testing, fastapi-python_
 
-  - [ ] 11.8 Add failure controls and degraded rendering to the Editor
+  - [x] 11.8 Add failure controls and degraded rendering to the Editor
     - Inspector: Disable node, Make artifact unavailable, and Restore controls for the selected Organ_Node; show the failure reason from the health event
     - Top_Bar: enable Rollback; Canvas: apply failed-route styling and the Combiner "k of n in" count from health and fallback events
     - Extend `frontend/src/lib/api.ts` with the new routes
     - _Requirements: 8.5, 9.3, 10.2, 18.5_
     - _Skills: react-flow, shadcn, typescript-advanced-types_
 
-  - [ ] 11.9 Write component tests for failure controls
+  - [x] 11.9 Write component tests for failure controls
     - Inspector failure controls call the right routes; a Failed node renders ✕ with the "Failed" label; failed-route edges render dashed with a marker
     - _Requirements: 8.5, 18.3, 18.5_
     - _Skills: react-flow_
