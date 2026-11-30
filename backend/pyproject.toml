@@ -5,7 +5,7 @@ description = "Dovetail: a local ML workbench of interchangeable model organs"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi",
-    "uvicorn",
+    "uvicorn[standard]",
     "pydantic>=2",
     "pandas",
     "numpy",
