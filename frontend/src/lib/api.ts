@@ -62,3 +62,19 @@ export const getActiveGraph = () => json<GraphRevision>("/graph/active");
 export const startRun = (split: Split = "test") => json<RunResult>("/runs", post({ split }));
 export const getRun = (id: string) => json<RunResult>(`/runs/${encodeURIComponent(id)}`);
 export const getComparison = () => json<Comparison>("/comparison");
+
+export interface RestoreRequest {
+  node_id?: string;
+  organ_id?: string;
+  version?: number;
+}
+export const disableNode = (node_id: string) =>
+  json<{ disabled_nodes: string[] }>("/failures/disable-node", post({ node_id }));
+export const makeArtifactUnavailable = (organ_id: string, version: number, node_id?: string) =>
+  json<{ organ_id: string; version: number; availability: "unavailable" }>(
+    "/failures/unavailable-artifact",
+    post({ organ_id, version, node_id }),
+  );
+export const restoreFailure = (req: RestoreRequest) =>
+  json<{ disabled_nodes: string[] }>("/failures/restore", post(req));
+export const rollback = () => json<{ active_revision_id: string }>("/rollback", post());

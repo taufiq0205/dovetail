@@ -28,6 +28,7 @@ export interface TopBarProps {
   majorityBaseline: number | null;
   onSubmit: () => void;
   onRun: () => void;
+  onRollback: () => void;
   pending: boolean;
   validationErrors?: (ValidationError | SchemaViolation)[];
   requestError?: string | null;
@@ -41,6 +42,7 @@ export function TopBar({
   majorityBaseline,
   onSubmit,
   onRun,
+  onRollback,
   pending,
   validationErrors = [],
   requestError = null,
@@ -64,8 +66,12 @@ export function TopBar({
           <Button onClick={onRun} disabled={pending || !activeRevisionId}>
             Run test split
           </Button>
-          {/* Rollback ships with task 11. */}
-          <Button variant="outline" disabled title="Available once recovery is implemented">
+          <Button
+            variant="outline"
+            onClick={onRollback}
+            disabled={pending || !lastWorkingRevisionId}
+            title={lastWorkingRevisionId ? undefined : "No Last_Working_Revision yet"}
+          >
             Roll back
           </Button>
         </div>

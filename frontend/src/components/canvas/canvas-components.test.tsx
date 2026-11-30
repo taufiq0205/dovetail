@@ -1,9 +1,9 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { ReactFlowProvider } from "@xyflow/react";
+import { MarkerType, ReactFlowProvider } from "@xyflow/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { useGraphStore, type GraphNode } from "@/lib/store";
 import type { NodeKind, NodeState } from "@/lib/types";
-import { Canvas } from "./canvas";
+import { Canvas, styleEdges } from "./canvas";
 import { contractFor } from "./dnd";
 import { STATE_META, StatusBadge } from "./status-badge";
 
@@ -106,5 +106,22 @@ describe("node state badge", () => {
     useGraphStore.setState({ nodes: [{ ...node("src", "Data_Source"), data: { ...node("src", "Data_Source").data, state: "Failed" } }], edges: [] });
     renderCanvas();
     expect(screen.getByLabelText("Status: Failed")).toHaveTextContent("✕Failed");
+  });
+});
+
+describe("failed-route edges", () => {
+  // jsdom has no handle geometry, so React Flow never draws edges; assert the props it receives.
+  it("styles edges leaving a Failed node dashed with an arrow marker and ✕ label (R18.3, R18.5)", () => {
+    const edges = [
+      { id: "e1", source: "a", target: "b" },
+      { id: "e2", source: "b", target: "c" },
+    ];
+    const [failed, healthy] = styleEdges(edges, (id) => (id === "a" ? "Failed" : "Healthy"), new Set());
+    expect(failed.style?.strokeDasharray).toBeTruthy();
+    expect(failed.markerEnd).toMatchObject({ type: MarkerType.ArrowClosed });
+    expect(failed.label).toBe("✕");
+    expect(failed.animated).toBe(false);
+    expect(healthy.style?.strokeDasharray).toBeUndefined();
+    expect(healthy.markerEnd).toBeUndefined();
   });
 });

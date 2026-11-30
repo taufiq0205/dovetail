@@ -4,12 +4,13 @@ import { ReactFlowProvider } from "@xyflow/react";
 import { Canvas } from "@/components/canvas/canvas";
 import { AppShell } from "@/components/layout/app-shell";
 import { EventPanel } from "@/components/panels/event-panel";
+import { FailureControls } from "@/components/panels/failure-controls";
 import { Inspector } from "@/components/panels/inspector";
 import { OrganLibrary } from "@/components/panels/organ-library";
 import { TopBar } from "@/components/panels/top-bar";
 import { useEventStream } from "@/hooks/use-event-stream";
 import { useGraphActions } from "@/hooks/use-graph-actions";
-import { ApiError, getActiveGraph, getComparison, listOrgans } from "@/lib/api";
+import { ApiError, getActiveGraph, getComparison, getGraph, listOrgans } from "@/lib/api";
 import { useGraphStore } from "@/lib/store";
 import type { OrganMetadata } from "@/lib/types";
 
@@ -29,7 +30,7 @@ function EditorTopBar() {
   const connection = useGraphStore((s) => s.connection);
   const vitalSigns = useGraphStore((s) => s.vitalSigns);
   const majorityBaseline = useGraphStore((s) => s.comparison?.majority_class_baseline ?? null);
-  const { submit, activate, run, validationErrors, requestError, pending } = useGraphActions();
+  const { submit, activate, run, rollback, validationErrors, requestError, pending } = useGraphActions();
 
   // Top_Bar has no Activate button and Run needs an Active_Revision, so Submit activates on success.
   const onSubmit = useCallback(async () => {
@@ -41,6 +42,12 @@ function EditorTopBar() {
     if (await run("test")) await refreshComparison();
   }, [run]);
 
+  const onRollback = useCallback(async () => {
+    const id = await rollback();
+    if (!id) return;
+    // The event stream also swaps the canvas; fetch here so it works when the stream is down.
+    await getGraph(id).then((r) => useGraphStore.getState().loadRevision(r)).catch(unlessMissing("revision"));
+  }, [rollback]);
   return (
     <TopBar
       activeRevisionId={activeRevisionId}
@@ -50,6 +57,7 @@ function EditorTopBar() {
       majorityBaseline={majorityBaseline}
       onSubmit={() => void onSubmit()}
       onRun={() => void onRun()}
+      onRollback={() => void onRollback()}
       pending={pending}
       validationErrors={validationErrors}
       requestError={requestError}
@@ -66,7 +74,8 @@ function EditorInspector({ organs }: { organs: OrganMetadata[] }) {
     () => (organId ? organs.find((o) => o.organ_id === organId && o.version === organVersion) : undefined),
     [organs, organId, organVersion],
   );
-  return <Inspector node={node} organ={organ} />;
+  const actions = node?.contract.kind === "Organ_Node" ? <FailureControls contract={node.contract} /> : undefined;
+  return <Inspector node={node} organ={organ} actions={actions} />;
 }
 
 function EditorEventPanel() {

@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from dovetail.api.state import AppState, get_state
 from dovetail.domain.metrics import majority_class_baseline
 from dovetail.domain.organs import ArtifactUnavailableError
+from dovetail.services.health import NoSurvivingOrganError
 from dovetail.domain.revisions import is_clean_run, next_last_working
 from dovetail.domain.run import GraphRevision, RunResult
 
@@ -19,6 +20,12 @@ State = Annotated[AppState, Depends(get_state)]
 
 class RunRequest(BaseModel):
     split: Literal["train", "validation", "test", "history"] = "test"
+
+
+def _diff(state: AppState, result: RunResult) -> float | None:
+    base = state.run_results.get(state.baseline_run_id or "")
+    a, b = result.vital_signs.primary_metric, base and base.vital_signs.primary_metric
+    return None if a is None or b is None else a - b
 
 
 @router.post("/runs", status_code=201)
@@ -36,7 +43,7 @@ async def start_run(state: State, req: RunRequest | None = None) -> RunResult:
             result = await run_in_threadpool(
                 state.executor.run, revision, scenario, split, run_id, state.bus
             )
-        except ArtifactUnavailableError as exc:
+        except (ArtifactUnavailableError, NoSurvivingOrganError) as exc:
             raise HTTPException(409, str(exc)) from exc
         state.run_results[run_id] = result
         rows = len(scenario.splits[split])
@@ -46,6 +53,9 @@ async def start_run(state: State, req: RunRequest | None = None) -> RunResult:
         if (split == "test" and state.baseline_revision_id is None
                 and is_clean_run(result, rows)):
             state.baseline_revision_id, state.baseline_run_id = revision_id, run_id
+        if split == "test" and result.degraded:
+            state.degraded_revision_id, state.degraded_run_id = revision_id, run_id
+            result.metric_diff_vs_baseline = _diff(state, result)
     log.info("run completed", extra={"run_id": run_id, "revision_id": revision_id,
                                      "split": split})
     return result
@@ -68,13 +78,21 @@ async def comparison(state: State) -> dict:
         cfg.primary_metric,
     )
     rows, beats = [], None
-    if state.baseline_run_id is not None:
-        r = state.run_results[state.baseline_run_id]
+    for stage, run_id in (("baseline", state.baseline_run_id),
+                          ("degraded", state.degraded_run_id)):
+        if run_id is None:
+            continue
+        r = state.run_results[run_id]
         vs = r.vital_signs
         rows.append({
-            "stage": "baseline", "revision_id": r.revision_id,
+            "stage": stage, "revision_id": r.revision_id,
             "primary_metric": vs.primary_metric, "total_latency_ms": vs.total_latency_ms,
             "completed_predictions": vs.completed_predictions,
         })
-        beats = vs.primary_metric is not None and vs.primary_metric > majority
-    return {"rows": rows, "majority_class_baseline": majority, "beats_majority": beats}
+        if stage == "baseline":
+            beats = vs.primary_metric is not None and vs.primary_metric > majority
+    diff = None
+    if state.degraded_run_id is not None:
+        diff = _diff(state, state.run_results[state.degraded_run_id])
+    return {"rows": rows, "majority_class_baseline": majority, "beats_majority": beats,
+            "degraded_vs_baseline": diff}

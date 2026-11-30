@@ -11,6 +11,7 @@ from dovetail.domain.scenario import Scenario
 from dovetail.infra.history_store import HistoryStore
 from dovetail.infra.revision_store import RevisionStore
 from dovetail.services.executor import Executor
+from dovetail.services.failure_injector import FailureInjector
 from dovetail.services.registry import ModelRegistry
 
 
@@ -19,6 +20,7 @@ class AppState:
     data_dir: Path
     registry: ModelRegistry
     executor: Executor
+    injector: FailureInjector
     revisions: RevisionStore
     history: HistoryStore
     bus: EventBus
@@ -27,6 +29,8 @@ class AppState:
     last_working_revision_id: str | None = None
     baseline_revision_id: str | None = None
     baseline_run_id: str | None = None
+    degraded_revision_id: str | None = None  # start point for transplant/reconstruction
+    degraded_run_id: str | None = None
     run_results: dict[str, RunResult] = field(default_factory=dict)
     run_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
@@ -34,11 +38,27 @@ class AppState:
     def create(cls, data_dir: Path) -> "AppState":
         registry = ModelRegistry(data_dir)
         history = HistoryStore(data_dir / "history.sqlite")
-        return cls(
-            data_dir=data_dir, registry=registry,
-            executor=Executor(registry, history),
-            revisions=RevisionStore(data_dir), history=history, bus=EventBus(),
+        bus = EventBus()
+        holder: dict[str, AppState] = {}
+        injector = FailureInjector(
+            data_dir, registry, bus,
+            lambda: holder["s"].active_revision_id or "",
         )
+        holder["s"] = cls(
+            data_dir=data_dir, registry=registry, injector=injector,
+            executor=Executor(registry, history, injector),
+            revisions=RevisionStore(data_dir), history=history, bus=bus,
+        )
+        return holder["s"]
+
+    def organ_for_node(self, node_id: str):
+        """(organ_id, organ_version) of an Organ_Node in the active revision, else None."""
+        if self.active_revision_id is None:
+            return None
+        for n in self.revisions.get(self.active_revision_id).nodes:
+            if n.node_id == node_id and n.kind == "Organ_Node":
+                return n.organ_id, n.organ_version
+        return None
 
     def require_scenario(self) -> Scenario:
         if self.scenario is None:
