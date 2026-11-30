@@ -56,19 +56,26 @@ const itemClass =
 export function OrganLibrary({
   organs,
   candidates = [],
+  onSelectCandidate,
+  selectedCandidate,
 }: {
   organs: OrganMetadata[];
   /** Transplant candidates for the failed organ (filled in by task 13). */
   candidates?: OrganMetadata[];
+  onSelectCandidate?: (organ: OrganMetadata) => void;
+  selectedCandidate?: OrganMetadata;
 }) {
-  const organItem = (organ: OrganMetadata) => (
+  const organItem = (organ: OrganMetadata, candidate = false) => (
     <li
       key={`${organ.organ_id}@${organ.version}`}
       draggable
       tabIndex={0}
-      aria-label={`Organ ${organ.organ_id} version ${organ.version}`}
+      aria-label={`${candidate ? "Candidate" : "Organ"} ${organ.organ_id} version ${organ.version}`}
+      aria-selected={candidate ? organ === selectedCandidate : undefined}
+      onClick={candidate ? () => onSelectCandidate?.(organ) : undefined}
+      onKeyDown={candidate ? (e) => e.key === "Enter" && onSelectCandidate?.(organ) : undefined}
       onDragStart={(e) => startDrag(e, { kind: "Organ_Node", organ })}
-      className={itemClass}
+      className={`${itemClass} ${candidate && organ === selectedCandidate ? "border-ring" : ""}`}
     >
       <div className="flex items-center justify-between gap-2">
         <span className="truncate font-port text-foreground">
@@ -106,7 +113,7 @@ export function OrganLibrary({
 
         <Section title="Registered organs">
           {organs.length ? (
-            <ul className="flex flex-col gap-1.5">{organs.map(organItem)}</ul>
+            <ul className="flex flex-col gap-1.5">{organs.map((o) => organItem(o))}</ul>
           ) : (
             <p className="text-xs text-muted-foreground">No organs yet. Train the base organs to fill this list.</p>
           )}
@@ -114,7 +121,7 @@ export function OrganLibrary({
 
         <Section title="Transplant candidates">
           {candidates.length ? (
-            <ul className="flex flex-col gap-1.5">{candidates.map(organItem)}</ul>
+            <ul className="flex flex-col gap-1.5">{candidates.map((c) => organItem(c, true))}</ul>
           ) : (
             <p className="text-xs text-muted-foreground">Candidates appear here after an organ fails.</p>
           )}

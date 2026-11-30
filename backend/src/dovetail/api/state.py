@@ -31,6 +31,9 @@ class AppState:
     baseline_run_id: str | None = None
     degraded_revision_id: str | None = None  # start point for transplant/reconstruction
     degraded_run_id: str | None = None
+    transplanted_revision_id: str | None = None
+    transplanted_run_id: str | None = None
+    recovering_node_id: str | None = None  # Recovering until its first successful run (R12.5)
     run_results: dict[str, RunResult] = field(default_factory=dict)
     run_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 

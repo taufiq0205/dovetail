@@ -6,6 +6,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { EventPanel } from "@/components/panels/event-panel";
 import { FailureControls } from "@/components/panels/failure-controls";
 import { Inspector } from "@/components/panels/inspector";
+import { TransplantControls } from "@/components/panels/transplant-controls";
 import { OrganLibrary } from "@/components/panels/organ-library";
 import { TopBar } from "@/components/panels/top-bar";
 import { useEventStream } from "@/hooks/use-event-stream";
@@ -65,7 +66,11 @@ function EditorTopBar() {
   );
 }
 
-function EditorInspector({ organs }: { organs: OrganMetadata[] }) {
+interface CandidateProps {
+  candidate?: OrganMetadata;
+  onTrained: (c: OrganMetadata) => void;
+}
+function EditorInspector({ organs, candidate, onTrained }: { organs: OrganMetadata[] } & CandidateProps) {
   // Select node data, not the node, so dragging (position-only changes) does not re-render this panel.
   const node = useGraphStore((s) => s.nodes.find((n) => n.id === s.selectedNodeId)?.data ?? null);
   const organId = node?.contract.organ_id;
@@ -74,7 +79,13 @@ function EditorInspector({ organs }: { organs: OrganMetadata[] }) {
     () => (organId ? organs.find((o) => o.organ_id === organId && o.version === organVersion) : undefined),
     [organs, organId, organVersion],
   );
-  const actions = node?.contract.kind === "Organ_Node" ? <FailureControls contract={node.contract} /> : undefined;
+  const actions =
+    node?.contract.kind === "Organ_Node" ? (
+      <>
+        <FailureControls contract={node.contract} />
+        <TransplantControls contract={node.contract} target={organ} candidate={candidate} onTrained={onTrained} />
+      </>
+    ) : undefined;
   return <Inspector node={node} organ={organ} actions={actions} />;
 }
 
@@ -87,6 +98,12 @@ function EditorEventPanel() {
 /** The Editor page: all panels bound to the graph store and the Event_Stream (R18.1, R18.2, R16.3). */
 export function Editor() {
   const [organs, setOrgans] = useState<OrganMetadata[]>([]);
+  const [candidates, setCandidates] = useState<OrganMetadata[]>([]);
+  const [candidate, setCandidate] = useState<OrganMetadata>();
+  const onTrained = useCallback((c: OrganMetadata) => {
+    setCandidates((prev) => [...prev, c]);
+    setCandidate(c);
+  }, []);
   useEventStream();
 
   useEffect(() => {
@@ -110,9 +127,9 @@ export function Editor() {
     <ReactFlowProvider>
       <AppShell
         topBar={<EditorTopBar />}
-        organLibrary={<OrganLibrary organs={organs} />}
+        organLibrary={<OrganLibrary organs={organs} candidates={candidates} selectedCandidate={candidate} onSelectCandidate={setCandidate} />}
         canvas={<Canvas />}
-        inspector={<EditorInspector organs={organs} />}
+        inspector={<EditorInspector organs={organs} candidate={candidate} onTrained={onTrained} />}
         eventPanel={<EditorEventPanel />}
       />
     </ReactFlowProvider>

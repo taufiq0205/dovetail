@@ -3,12 +3,16 @@ import type {
   Comparison,
   GraphRevision,
   GraphSpec,
+  IncompatibleDetail,
   OrganMetadata,
   RunResult,
   ScenarioLoaded,
   SchemaViolation,
   Split,
   SubmitGraphResult,
+  TransplantMode,
+  TransplantRequest,
+  TransplantResult,
   ValidationError,
 } from "./types";
 
@@ -78,3 +82,23 @@ export const makeArtifactUnavailable = (organ_id: string, version: number, node_
 export const restoreFailure = (req: RestoreRequest) =>
   json<{ disabled_nodes: string[] }>("/failures/restore", post(req));
 export const rollback = () => json<{ active_revision_id: string }>("/rollback", post());
+
+export const trainCandidate = (node_id: string) =>
+  json<OrganMetadata>("/organs/train-candidate", post({ node_id }));
+
+/** 422 becomes `{ ok: false, incompatible }` so the caller can show missing features and classes. */
+export async function transplant<M extends TransplantMode>(
+  req: TransplantRequest,
+  mode: M,
+): Promise<TransplantResult<M>> {
+  const res = await send("/transplant", post({ ...req, mode }));
+  const body: unknown = await res.json().catch(() => null);
+  if (res.ok) return { ok: true, result: body as TransplantResult<M> extends { ok: true; result: infer R } ? R : never };
+  if (res.status === 422) {
+    const { detail } = body as { detail: IncompatibleDetail | string };
+    const incompatible: IncompatibleDetail =
+      typeof detail === "string" ? { detail, missing_features: [], mismatched_classes: [] } : detail;
+    return { ok: false, incompatible };
+  }
+  throw new ApiError(res.status, body);
+}

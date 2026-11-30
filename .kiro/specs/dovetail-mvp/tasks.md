@@ -431,72 +431,72 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 8.5, 18.3, 18.5_
     - _Skills: react-flow_
 
-- [ ] 12. Checkpoint - failure and fallback demo stage
+- [x] 12. Checkpoint - failure and fallback demo stage
   - Ensure all tests pass, ask the user if questions arise.
   - _Skills: python-testing_
 
-- [ ] 13. Implement the transplant path
-  - [ ] 13.1 Implement the Adapter
+- [x] 13. Implement the transplant path
+  - [x] 13.1 Implement the Adapter
     - In `backend/src/dovetail/domain/adapter.py`: `Adapter` with `feature_permutation` and `class_permutation`, `apply_features`, `apply_classes`, `inverse()`; `build_adapter(candidate, target)` raises `IncompatibleCandidateError(missing_features, mismatched_classes)` when feature or class sets differ
     - _Requirements: 11.2, 11.3, 11.4, 11.5_
     - _Skills: numpy, clean-architecture_
 
-  - [ ] 13.2 Write property test for adapter alignment
+  - [x] 13.2 Write property test for adapter alignment
     - **Property 30: Adapter aligns candidate probabilities to the target ordering**
     - **Validates: Requirements 11.2, 11.4**
     - _Skills: python-testing, numpy_
 
-  - [ ] 13.3 Write property test for adapter round-trip
+  - [x] 13.3 Write property test for adapter round-trip
     - **Property 31: Adapter class reordering round-trip**
     - **Validates: Requirements 11.5**
     - _Skills: python-testing, numpy_
 
-  - [ ] 13.4 Train the Transplant_Candidate
+  - [x] 13.4 Train the Transplant_Candidate
     - In `backend/src/dovetail/services/trainer.py`: `train_transplant_candidate(scenario, differ_from)` trains a family or configuration that differs from the failed organ (for example `ExtraTreesClassifier`, or different hyperparameters) on the Training_Split
     - Train it on a permuted feature column order so the adapter path is exercised; register it as `candidate-<id>`
     - _Requirements: 1.6, 11.6_
     - _Skills: scikit-learn, pandas-performance_
 
-  - [ ] 13.5 Implement the Transplant_Service
+  - [x] 13.5 Implement the Transplant_Service
     - In `backend/src/dovetail/services/transplant.py`: `check` compares Feature_Schema, output port types, and Class_Ordering and returns a `CompatibilityReport` with the adapter mapping; `evaluate` scores candidate + adapter on the Validation_Split with the Primary_Metric; a pure `decide_transplant(score, threshold)`
     - `transplant` registers the adapted candidate (estimator wrapped with the Adapter) as a new organ version whose Feature_Schema and Class_Ordering match the target, derives a new revision from the degraded revision with the target node pointing at it, validates it, and activates it only on pass; on fail it leaves Active_Revision unchanged and returns score and threshold
     - Emit `transplant_step` events for check, evaluate, and activate
     - _Requirements: 11.1, 11.2, 11.3, 12.1, 12.2, 12.3, 16.1_
     - _Skills: scikit-learn, clean-architecture_
 
-  - [ ] 13.6 Write property test for incompatible candidates
+  - [x] 13.6 Write property test for incompatible candidates
     - **Property 32: Incompatible candidates are rejected**
     - **Validates: Requirements 11.3**
     - _Skills: python-testing_
 
-  - [ ] 13.7 Write property test for threshold-gated activation
+  - [x] 13.7 Write property test for threshold-gated activation
     - **Property 33: Transplant activation follows the threshold**
     - **Validates: Requirements 12.2, 12.3**
     - _Skills: python-testing_
 
-  - [ ] 13.8 Add transplant API routes and Recovering state
+  - [x] 13.8 Add transplant API routes and Recovering state
     - In `backend/src/dovetail/api/routers/transplant.py`: `POST /organs/train-candidate`, `POST /transplant` with `mode` `check`, `evaluate`, or `activate`; 422 for `IncompatibleCandidateError` listing missing features and mismatched classes
     - Track the transplanted node as Recovering after activation and switch it to Healthy after the first successful run; label the Test_Split run as the `transplanted` stage and report its difference from the degraded run
     - _Requirements: 11.1, 11.3, 12.1, 12.2, 12.3, 12.4, 12.5, 15.2_
     - _Skills: fastapi-python_
 
-  - [ ] 13.9 Write unit tests for transplant behavior
+  - [x] 13.9 Write unit tests for transplant behavior
     - Recovering → Healthy transition; transplanted-vs-degraded difference is reported; candidate model family or configuration differs from the failed organ
     - _Requirements: 11.6, 12.4, 12.5_
     - _Skills: python-testing_
 
-  - [ ] 13.10 Write transplant integration test
+  - [x] 13.10 Write transplant integration test
     - Through `TestClient`: baseline → disable organ → degraded run → train candidate → check (adapter built) → evaluate → activate → Test_Split run improves on degraded
     - _Requirements: 11.1, 11.2, 12.1, 12.2, 12.5_
     - _Skills: python-testing, fastapi-python_
 
-  - [ ] 13.11 Add transplant controls to the Editor
+  - [x] 13.11 Add transplant controls to the Editor
     - Organ_Library: list transplant candidates; Inspector: compatibility results, adapter mapping (feature and class reorderings), Validation_Split score vs threshold, and a Start transplant control; render the Recovering state on the canvas
     - Extend `frontend/src/lib/api.ts` with the transplant routes
     - _Requirements: 12.4, 12.6_
     - _Skills: react-flow, shadcn, typescript-advanced-types_
 
-  - [ ] 13.12 Write component tests for the transplant section
+  - [x] 13.12 Write component tests for the transplant section
     - Inspector shows compatibility, adapter mapping, score, and control; Recovering renders ↻ with its label
     - _Requirements: 12.6, 18.4_
     - _Skills: react-flow_
