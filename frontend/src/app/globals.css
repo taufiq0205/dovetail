@@ -117,6 +117,38 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* Graphite theme (keep in sync with src/lib/theme.ts). The app is dark-only. */
+.dark {
+  --background: #16181c;
+  --foreground: #e6e8eb;
+  --card: #1e2127;
+  --card-foreground: #e6e8eb;
+  --popover: #272b33;
+  --popover-foreground: #e6e8eb;
+  --secondary: #272b33;
+  --muted: #272b33;
+  --muted-foreground: #a3aab5;
+  --accent: #272b33;
+  --border: #363b45;
+  --input: #363b45;
+  --panel: #1e2127;
+  --panel-raised: #272b33;
+  --state-healthy: #2dd4bf;
+  --state-degraded: #f59e0b;
+  --state-failed: #f87171;
+  --state-recovering: #60a5fa;
+  --state-idle: #9ca3af;
+}
+@theme inline {
+  --color-panel: var(--panel);
+  --color-panel-raised: var(--panel-raised);
+  --color-state-healthy: var(--state-healthy);
+  --color-state-degraded: var(--state-degraded);
+  --color-state-failed: var(--state-failed);
+  --color-state-recovering: var(--state-recovering);
+  --color-state-idle: var(--state-idle);
+  --font-port: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+}
 @layer base {
   * {
     @apply border-border outline-ring/50;
