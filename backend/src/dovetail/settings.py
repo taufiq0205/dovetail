@@ -10,6 +10,7 @@ class Settings(BaseModel):
     data_dir: Path = WORKSPACE_ROOT / "data"
     host: str = "127.0.0.1"
     port: int = Field(default=8000, ge=1, le=65535)
+    frontend_origin: str = "http://localhost:3000"
 
 
 def get_settings() -> Settings:
@@ -22,6 +23,7 @@ def get_settings() -> Settings:
             "data_dir": os.environ.get("DOVETAIL_DATA_DIR"),
             "host": os.environ.get("DOVETAIL_HOST"),
             "port": os.environ.get("DOVETAIL_PORT"),
+            "frontend_origin": os.environ.get("DOVETAIL_FRONTEND_ORIGIN"),
         }.items()
         if v
     }
