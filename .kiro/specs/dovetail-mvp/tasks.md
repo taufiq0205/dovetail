@@ -36,67 +36,67 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 1.1, 1.2, 20.6_
     - _Skills: python, pandas-performance_
 
-- [ ] 2. Implement the scenario loader and deterministic splits
-  - [ ] 2.1 Implement `ScenarioConfig`, `Scenario`, and `load_scenario`
+- [x] 2. Implement the scenario loader and deterministic splits
+  - [x] 2.1 Implement `ScenarioConfig`, `Scenario`, and `load_scenario`
     - In `backend/src/dovetail/domain/scenario.py`: `ScenarioConfig` Pydantic model with every field from the design, `ScenarioConfigError(field_name)`, and a pure `partition_rows(n_rows, proportions, seed) -> dict[str, np.ndarray]` that does one seeded permutation and contiguous slices
     - In `backend/src/dovetail/infra/scenario_loader.py`: `load_scenario(config_path, data_dir)` reads the local CSV, validates required fields and that proportions sum to 1.0 (tolerance 1e-9), and returns `Scenario` with split DataFrames that keep the original row index
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5_
     - _Skills: pandas-performance, numpy, clean-architecture_
 
-  - [ ]* 2.2 Write property test for split disjointness and coverage
+  - [x] 2.2 Write property test for split disjointness and coverage
     - **Property 1: Splits are a disjoint cover**
     - **Validates: Requirements 1.3**
     - _Skills: python-testing, numpy_
 
-  - [ ]* 2.3 Write property test for split determinism
+  - [x] 2.3 Write property test for split determinism
     - **Property 2: Split assignment is deterministic**
     - **Validates: Requirements 1.4**
     - _Skills: python-testing, numpy_
 
-  - [ ]* 2.4 Write property test for invalid scenario configs
+  - [x] 2.4 Write property test for invalid scenario configs
     - **Property 3: Invalid scenario config is rejected with the offending field**
     - Generate configs with one required field removed, and proportions perturbed so they do not sum to 1.0
     - **Validates: Requirements 1.5**
     - _Skills: python-testing_
 
-- [ ] 3. Implement the Model_Registry and base organ training
-  - [ ] 3.1 Implement artifact storage and the Model_Registry
+- [x] 3. Implement the Model_Registry and base organ training
+  - [x] 3.1 Implement artifact storage and the Model_Registry
     - In `backend/src/dovetail/domain/organs.py`: `OrganMetadata` and `ArtifactUnavailableError`
     - In `backend/src/dovetail/infra/registry_store.py`: SQLite table `organs` keyed by `(organ_id, version)` per the design, stored at `<data_dir>/registry.sqlite`; joblib artifacts at `<data_dir>/artifacts/<organ_id>/<version>/model.joblib`
     - In `backend/src/dovetail/services/registry.py`: `ModelRegistry` with `register`, `next_version`, `get_meta`, `list_organs`, `load_estimator` (raises `ArtifactUnavailableError` when availability is `unavailable` or the file is missing), `set_availability`, and a `snapshot()` read-only view for the validator
     - _Requirements: 2.2, 2.3, 8.3_
     - _Skills: clean-architecture, python, scikit-learn_
 
-  - [ ]* 3.2 Write property test for registry versioning
+  - [x] 3.2 Write property test for registry versioning
     - **Property 7: Registry versioning is monotonic and retentive**
     - **Validates: Requirements 2.3**
     - _Skills: python-testing_
 
-  - [ ]* 3.3 Write property test for unavailable artifacts
+  - [x] 3.3 Write property test for unavailable artifacts
     - **Property 25: Unavailable artifacts raise on access**
     - Use a temporary SQLite file and small dummy estimators
     - **Validates: Requirements 8.2, 8.3**
     - _Skills: python-testing_
 
-  - [ ] 3.4 Implement the Trainer for the three base organs
+  - [x] 3.4 Implement the Trainer for the three base organs
     - In `backend/src/dovetail/services/trainer.py`: `Trainer.train_base_organs(scenario)` fits `Pipeline([StandardScaler, est])` for `LogisticRegression`, `RandomForestClassifier`, and `HistGradientBoostingClassifier` on the Training_Split only, with `random_state` from the config and `n_jobs` capped at 4
     - Record `feature_schema` from the config feature columns and `class_ordering` from `estimator.classes_`, then register each organ (ids `logreg`, `randforest`, `histgb`)
     - _Requirements: 1.6, 2.1, 2.2, 2.5_
     - _Skills: scikit-learn, pandas-performance_
 
-  - [ ]* 3.5 Write property test for artifact round-trip
+  - [x] 3.5 Write property test for artifact round-trip
     - **Property 5: Artifact serialization round-trip**
     - Train on small generated datasets to keep 100 examples fast; compare `predict_proba` with `numpy.allclose`
     - **Validates: Requirements 2.4**
     - _Skills: python-testing, scikit-learn, numpy_
 
-  - [ ]* 3.6 Write property test for training determinism
+  - [x] 3.6 Write property test for training determinism
     - **Property 6: Organ training is deterministic**
     - Use small generated datasets and seeds; assert identical predictions for each family
     - **Validates: Requirements 2.5**
     - _Skills: python-testing, scikit-learn, numpy_
 
-  - [ ]* 3.7 Write timed integration test for base training
+  - [x] 3.7 Write timed integration test for base training
     - Train the three base organs on the real Dry Bean Training_Split and assert completion within 120 seconds
     - _Requirements: 2.6_
     - _Skills: python-testing, scikit-learn_
