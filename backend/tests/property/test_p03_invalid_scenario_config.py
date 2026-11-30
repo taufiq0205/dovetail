@@ -1,11 +1,13 @@
 # Feature: dovetail-mvp, Property 03: Invalid scenario config is rejected with the offending field
 """**Validates: Requirements 1.5**"""
+
 import json
 import tempfile
 from pathlib import Path
 
 import pytest
-from hypothesis import given, settings, strategies as st
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
 from dovetail.domain.scenario import ScenarioConfigError
 from dovetail.infra.scenario_loader import load_scenario

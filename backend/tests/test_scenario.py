@@ -1,7 +1,8 @@
 import json
 
 import pytest
-from hypothesis import given, strategies as st
+from hypothesis import given
+from hypothesis import strategies as st
 
 from dovetail.domain.scenario import ScenarioConfigError, partition_rows
 from dovetail.infra.scenario_loader import load_scenario
@@ -39,7 +40,9 @@ def _write(tmp_path, **changes):
     return p
 
 
-@pytest.mark.parametrize("field", ["dataset_id", "random_seed", "primary_metric", "recovery_threshold"])
+@pytest.mark.parametrize(
+    "field", ["dataset_id", "random_seed", "primary_metric", "recovery_threshold"]
+)
 def test_missing_field_named(tmp_path, tmp_data_dir, field):
     with pytest.raises(ScenarioConfigError) as e:
         load_scenario(_write(tmp_path, **{field: None}), tmp_data_dir)
