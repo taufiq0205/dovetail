@@ -30,4 +30,7 @@ packages = ["src/dovetail"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
-markers = ["integration: timed tests on the real scenario dataset"]
+markers = [
+    "integration: timed tests on the real scenario dataset",
+    "smoke: end-to-end local smoke tests (uv run pytest -m smoke)",
+]
