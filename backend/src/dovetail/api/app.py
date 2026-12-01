@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from dovetail.api.events import make_events_router
-from dovetail.api.routers import failures, graph, reconstruct, runs, scenario, transplant
+from dovetail.api.routers import demo, failures, graph, reconstruct, runs, scenario, transplant
 from dovetail.api.state import AppState
 from dovetail.domain.graph import GraphSpecError
 from dovetail.domain.scenario import ScenarioConfigError
@@ -35,7 +35,7 @@ def create_app(data_dir: Path | None = None, frontend_origin: str | None = None)
         return JSONResponse({"errors": errors}, status_code=422)
 
     for r in (scenario.router, graph.router, runs.router, failures.router, transplant.router,
-              reconstruct.router):
+              reconstruct.router, demo.router):
         app.include_router(r)
     app.include_router(make_events_router(state.bus))
     return app

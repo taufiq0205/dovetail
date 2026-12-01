@@ -6,6 +6,7 @@ from pydantic import BaseModel
 EventType = Literal[
     "run_started", "node_state", "health", "active_revision_changed",
     "transplant_step", "reconstruction_step", "run_completed", "injection",
+    "demo_step", "demo_check_failed",
 ]
 
 
