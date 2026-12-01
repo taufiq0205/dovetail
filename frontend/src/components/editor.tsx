@@ -32,7 +32,7 @@ function EditorTopBar() {
   const connection = useGraphStore((s) => s.connection);
   const vitalSigns = useGraphStore((s) => s.vitalSigns);
   const majorityBaseline = useGraphStore((s) => s.comparison?.majority_class_baseline ?? null);
-  const { submit, activate, run, rollback, validationErrors, requestError, pending } = useGraphActions();
+  const { submit, activate, run, rollback, demoRun, demoReset, demoRunning, validationErrors, requestError, pending } = useGraphActions();
 
   // Top_Bar has no Activate button and Run needs an Active_Revision, so Submit activates on success.
   const onSubmit = useCallback(async () => {
@@ -50,6 +50,16 @@ function EditorTopBar() {
     // The event stream also swaps the canvas; fetch here so it works when the stream is down.
     await getGraph(id).then((r) => useGraphStore.getState().loadRevision(r)).catch(unlessMissing("revision"));
   }, [rollback]);
+
+  const showActive = useCallback(async (id: string | null | undefined) => {
+    if (!id) return;
+    await getGraph(id).then((r) => useGraphStore.getState().loadRevision(r)).catch(unlessMissing("revision"));
+    await refreshComparison();
+  }, []);
+  const onRunDemo = useCallback(async () => {
+    if (await demoRun()) await showActive(useGraphStore.getState().activeRevisionId);
+  }, [demoRun, showActive]);
+  const onResetDemo = useCallback(async () => showActive(await demoReset()), [demoReset, showActive]);
   return (
     <TopBar
       activeRevisionId={activeRevisionId}
@@ -60,6 +70,9 @@ function EditorTopBar() {
       onSubmit={() => void onSubmit()}
       onRun={() => void onRun()}
       onRollback={() => void onRollback()}
+      onRunDemo={() => void onRunDemo()}
+      onResetDemo={() => void onResetDemo()}
+      demoRunning={demoRunning}
       pending={pending}
       validationErrors={validationErrors}
       requestError={requestError}

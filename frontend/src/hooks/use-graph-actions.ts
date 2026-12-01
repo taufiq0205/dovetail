@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 
-import { activateGraph, rollback as rollbackRequest, startRun, submitGraph } from "@/lib/api";
+import { activateGraph, resetDemo, rollback as rollbackRequest, runDemo, startRun, submitGraph } from "@/lib/api";
 import { highlightsFrom, toGraphSpec } from "@/lib/graph-spec";
 import { useGraphStore } from "@/lib/store";
 import type { RunResult, SchemaViolation, Split, SubmitGraphResult, ValidationError } from "@/lib/types";
@@ -13,6 +13,7 @@ export function useGraphActions() {
   const [validationErrors, setValidationErrors] = useState<GraphErrors>([]);
   const [requestError, setRequestError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [demoRunning, setDemoRunning] = useState(false);
 
   // Wraps a request: clears and records transport errors, never throws to the caller.
   const guard = useCallback(async <T,>(fn: () => Promise<T>): Promise<T | null> => {
@@ -79,5 +80,30 @@ export function useGraphActions() {
       }),
     [guard],
   );
-  return { submit, activate, run, rollback, validationErrors, requestError, pending };
+  /** R19.2: run the scripted demo; a failed check is shown as the request error. */
+  const demoRun = useCallback(async () => {
+    setDemoRunning(true);
+    try {
+      return await guard(async () => {
+        const result = await runDemo();
+        if (!result.ok) {
+          const { step, measured, threshold, detail } = result.failure;
+          throw new Error(`Demo check failed at ${step}: measured ${measured}, threshold ${threshold}. ${detail}`);
+        }
+        return result;
+      });
+    } finally {
+      setDemoRunning(false);
+    }
+  }, [guard]);
+  const demoReset = useCallback(
+    () =>
+      guard(async () => {
+        const { active_revision_id } = await resetDemo();
+        useGraphStore.getState().setRevisionIds({ active: active_revision_id });
+        return active_revision_id;
+      }),
+    [guard],
+  );
+  return { demoRun, demoReset, demoRunning, submit, activate, run, rollback, validationErrors, requestError, pending };
 }
