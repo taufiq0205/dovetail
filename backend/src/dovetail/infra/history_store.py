@@ -79,5 +79,10 @@ class HistoryStore:
         )
         return [_to_record(r) for r in cur]
 
+    def clear(self) -> None:
+        """Delete every record (Demo_Sequence reset, R19.4)."""
+        with self._db:
+            self._db.execute("DELETE FROM inference_history")
+
     def close(self) -> None:
         self._db.close()
