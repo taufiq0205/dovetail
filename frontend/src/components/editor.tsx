@@ -6,6 +6,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { EventPanel } from "@/components/panels/event-panel";
 import { FailureControls } from "@/components/panels/failure-controls";
 import { Inspector } from "@/components/panels/inspector";
+import { ReconstructControls } from "@/components/panels/reconstruct-controls";
 import { TransplantControls } from "@/components/panels/transplant-controls";
 import { OrganLibrary } from "@/components/panels/organ-library";
 import { TopBar } from "@/components/panels/top-bar";
@@ -84,6 +85,7 @@ function EditorInspector({ organs, candidate, onTrained }: { organs: OrganMetada
       <>
         <FailureControls contract={node.contract} />
         <TransplantControls contract={node.contract} target={organ} candidate={candidate} onTrained={onTrained} />
+        <ReconstructControls contract={node.contract} organ={organ} onChanged={() => void refreshComparison()} />
       </>
     ) : undefined;
   return <Inspector node={node} organ={organ} actions={actions} />;
@@ -105,6 +107,11 @@ export function Editor() {
     setCandidate(c);
   }, []);
   useEventStream();
+  // Failure injection flips an organ's availability; refetch so the Inspector enables Reconstruct.
+  const injections = useGraphStore((s) => s.events.filter((e) => e.event_type === "injection").length);
+  useEffect(() => {
+    if (injections > 0) listOrgans().then(setOrgans).catch(unlessMissing("organs"));
+  }, [injections]);
 
   useEffect(() => {
     let disposed = false;

@@ -5,6 +5,10 @@ import type {
   GraphSpec,
   IncompatibleDetail,
   OrganMetadata,
+  ReconstructResult,
+  ReconstructionOutcome,
+  ReconstructionActivation,
+  HistoryShortfall,
   RunResult,
   ScenarioLoaded,
   SchemaViolation,
@@ -102,3 +106,14 @@ export async function transplant<M extends TransplantMode>(
   }
   throw new ApiError(res.status, body);
 }
+
+/** 422 becomes `{ ok: false, shortfall }` so the caller can show history count vs minimum. */
+export async function reconstruct(organ_id: string, version: number): Promise<ReconstructResult> {
+  const res = await send("/reconstruct", post({ organ_id, version }));
+  const body: unknown = await res.json().catch(() => null);
+  if (res.ok) return { ok: true, outcome: body as ReconstructionOutcome };
+  if (res.status === 422) return { ok: false, shortfall: (body as { detail: HistoryShortfall }).detail };
+  throw new ApiError(res.status, body);
+}
+export const activateReconstruction = (id: string) =>
+  json<ReconstructionActivation>(`/reconstruct/${encodeURIComponent(id)}/activate`, post());

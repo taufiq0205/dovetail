@@ -122,6 +122,14 @@ export interface Comparison {
   rows: RunComparisonRow[];
   majority_class_baseline: number;
   beats_majority: boolean | null;
+  /** Reconstruction fields; null until a student is reconstructed / the three runs exist. */
+  agreement?: number | null;
+  majority_prediction_agreement?: number | null;
+  gap_recovery?: number | null;
+  /** True when baseline and degraded scores are equal, so there is no gap to recover. */
+  gap_recovery_undefined?: boolean;
+  gap_recovery_note?: string | null;
+  meets_recovery_threshold?: boolean | null;
 }
 
 /** Graph validation error (POST /graph 422, semantic validation). */
@@ -212,3 +220,32 @@ export interface TransplantRequest {
 export type TransplantResult<M extends TransplantMode> =
   | { ok: true; result: TransplantResultByMode[M] }
   | { ok: false; incompatible: IncompatibleDetail };
+
+/** POST /reconstruct 201. */
+export interface ReconstructionOutcome {
+  reconstruction_id: string;
+  eligible: boolean;
+  agreement: number;
+  majority_agreement: number;
+  organ_id: string;
+  organ_version: number;
+  train_records: number;
+  holdout_records: number;
+  distillation: "soft" | "hard";
+}
+/** POST /reconstruct 422: not enough history records. */
+export interface HistoryShortfall {
+  detail: string;
+  available: number;
+  required: number;
+}
+export type ReconstructResult =
+  | { ok: true; outcome: ReconstructionOutcome }
+  | { ok: false; shortfall: HistoryShortfall };
+/** POST /reconstruct/{id}/activate 200. */
+export interface ReconstructionActivation {
+  activated: boolean;
+  revision_id: string;
+  organ_id: string;
+  organ_version: number;
+}
