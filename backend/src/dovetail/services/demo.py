@@ -200,7 +200,8 @@ class DemoRunner:
         # Same degraded starting point as the transplant (R14.4); the transplant left logreg healthy.
         degraded_spec = s.revisions.get(s.degraded_revision_id)
         node = next(n for n in degraded_spec.nodes if n.node_id == FAILED_NODE)
-        trainer = ReconstructionTrainer(s.registry, s.history, s.bus)
+        trainer = ReconstructionTrainer(s.registry, s.history, s.bus,
+                                        revision_id=s.active_revision_id or "")
         try:
             out = trainer.reconstruct(node.organ_id, node.organ_version, scenario)
         except ReconstructionPreconditionError as exc:

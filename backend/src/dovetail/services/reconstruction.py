@@ -82,11 +82,12 @@ def build_training_set(
 
 class ReconstructionTrainer:
     def __init__(self, registry: ModelRegistry, history: HistoryReader, emit: EventEmitter,
-                 holdout_fraction: float = HOLDOUT_FRACTION) -> None:
+                 holdout_fraction: float = HOLDOUT_FRACTION, revision_id: str = "") -> None:
         self._registry = registry
         self._history = history
         self._emit = emit
         self._holdout_fraction = holdout_fraction
+        self._revision_id = revision_id  # stamped on every Run_Event (R16.1)
 
     def reconstruct(self, failed_organ_id: str, failed_version: int,
                     scenario: Scenario) -> ReconstructionOutcome:
@@ -140,6 +141,6 @@ class ReconstructionTrainer:
         self._step("rejected_precondition", failed, {"reason": reason, **extra})
 
     def _step(self, step: str, failed: OrganMetadata, payload: dict) -> None:
-        self._emit(make_event("reconstruction_step", "", None, [],
+        self._emit(make_event("reconstruction_step", self._revision_id, None, [],
                               {"step": step, "organ_id": failed.organ_id,
                                "organ_version": failed.version, **payload}))
