@@ -12,7 +12,16 @@ from dovetail.infra.history_store import HistoryStore
 from dovetail.infra.revision_store import RevisionStore
 from dovetail.services.executor import Executor
 from dovetail.services.failure_injector import FailureInjector
+from dovetail.services.reconstruction import ReconstructionOutcome
 from dovetail.services.registry import ModelRegistry
+
+
+@dataclass
+class StoredReconstruction:
+    """A trained student plus the failed organ it replaces, kept until activation."""
+    outcome: ReconstructionOutcome
+    failed_organ_id: str
+    failed_version: int
 
 
 @dataclass
@@ -33,6 +42,10 @@ class AppState:
     degraded_run_id: str | None = None
     transplanted_revision_id: str | None = None
     transplanted_run_id: str | None = None
+    reconstructed_revision_id: str | None = None
+    reconstructed_run_id: str | None = None
+    reconstructions: dict[str, StoredReconstruction] = field(default_factory=dict)
+    last_reconstruction_id: str | None = None
     recovering_node_id: str | None = None  # Recovering until its first successful run (R12.5)
     run_results: dict[str, RunResult] = field(default_factory=dict)
     run_lock: asyncio.Lock = field(default_factory=asyncio.Lock)

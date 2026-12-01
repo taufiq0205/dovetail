@@ -150,6 +150,7 @@ function RunComparison({ comparison }: { comparison: Comparison | null }) {
             ))}
           </tbody>
         </table>
+        <ReconstructionMetrics comparison={comparison} />
         {chartData.length > 0 ? (
           <div
             role="img"
@@ -234,5 +235,39 @@ function ComparisonRow({ stage, row }: { stage: string; row?: RunComparisonRow }
         <td colSpan={4} className="py-1 text-muted-foreground">Not run yet</td>
       )}
     </tr>
+  );
+}
+
+function ReconstructionMetrics({ comparison }: { comparison: Comparison | null }) {
+  const c = comparison;
+  if (c?.agreement == null && c?.majority_prediction_agreement == null && c?.gap_recovery == null && !c?.gap_recovery_undefined) return null;
+  const show = (v: number | null | undefined) => (v == null ? "n/a" : formatMetric(v));
+  return (
+    <dl aria-label="Reconstruction metrics" className="grid grid-cols-3 gap-2 text-sm">
+      <div>
+        <dt className="text-xs text-muted-foreground">Agreement</dt>
+        <dd className="font-mono tabular-nums">{show(c.agreement)}</dd>
+      </div>
+      <div>
+        <dt className="text-xs text-muted-foreground">Majority_Prediction_Agreement</dt>
+        <dd className="font-mono tabular-nums">{show(c.majority_prediction_agreement)}</dd>
+      </div>
+      <div>
+        <dt className="text-xs text-muted-foreground">Gap_Recovery</dt>
+        <dd className="font-mono tabular-nums">
+          {c.gap_recovery_undefined ? "undefined" : show(c.gap_recovery)}
+          {c.meets_recovery_threshold == null ? null : (
+            <Badge variant={c.meets_recovery_threshold ? "secondary" : "destructive"} className="ml-2">
+              {c.meets_recovery_threshold ? "Meets threshold" : "Below threshold"}
+            </Badge>
+          )}
+        </dd>
+      </div>
+      {c.gap_recovery_undefined ? (
+        <p className="col-span-3 text-xs text-muted-foreground">
+          No baseline-to-degraded gap, so Gap_Recovery is undefined.
+        </p>
+      ) : null}
+    </dl>
   );
 }
