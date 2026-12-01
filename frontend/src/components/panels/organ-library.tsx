@@ -71,6 +71,7 @@ export function OrganLibrary({
       draggable
       tabIndex={0}
       aria-label={`${candidate ? "Candidate" : "Organ"} ${organ.organ_id} version ${organ.version}`}
+      role={candidate ? "option" : undefined}
       aria-selected={candidate ? organ === selectedCandidate : undefined}
       onClick={candidate ? () => onSelectCandidate?.(organ) : undefined}
       onKeyDown={candidate ? (e) => e.key === "Enter" && onSelectCandidate?.(organ) : undefined}
@@ -121,7 +122,7 @@ export function OrganLibrary({
 
         <Section title="Transplant candidates">
           {candidates.length ? (
-            <ul className="flex flex-col gap-1.5">{candidates.map((c) => organItem(c, true))}</ul>
+            <ul role="listbox" aria-label="Transplant candidates" className="flex flex-col gap-1.5">{candidates.map((c) => organItem(c, true))}</ul>
           ) : (
             <p className="text-xs text-muted-foreground">Candidates appear here after an organ fails.</p>
           )}
