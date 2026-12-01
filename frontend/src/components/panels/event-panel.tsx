@@ -49,6 +49,33 @@ export function EventPanel({ events, comparison }: EventPanelProps) {
   );
 }
 
+const num = (v: unknown) => (typeof v === "number" ? formatMetric(v) : "—");
+
+/** Summary line for demo events (R19.3); null for every other event type. */
+function demoSummary(event: RunEvent) {
+  const p = event.payload;
+  if (event.event_type === "demo_step") {
+    const revision = typeof p.revision_id === "string" && p.revision_id ? p.revision_id : event.revision_id;
+    return (
+      <span className="text-xs">
+        Step <span className="font-medium">{String(p.step)}</span>, revision{" "}
+        <span className="font-mono">{revision || "—"}</span>, primary metric{" "}
+        <span className="font-mono tabular-nums">{num(p.primary_metric)}</span>
+      </span>
+    );
+  }
+  if (event.event_type === "demo_check_failed") {
+    return (
+      <span className="text-xs text-destructive">
+        Check failed at <span className="font-medium">{String(p.step)}</span>: measured{" "}
+        <span className="font-mono tabular-nums">{num(p.measured)}</span>, threshold{" "}
+        <span className="font-mono tabular-nums">{num(p.threshold)}</span>
+      </span>
+    );
+  }
+  return null;
+}
+
 function EventLog({ events }: { events: RunEvent[] }) {
   return (
     <Card size="sm" className="min-h-0">
@@ -81,7 +108,7 @@ function EventLog({ events }: { events: RunEvent[] }) {
                     </time>
                     <span className="font-medium">{event.event_type}</span>
                     <span />
-                    <span className="text-xs text-muted-foreground">
+                    {demoSummary(event) ?? <span className="text-xs text-muted-foreground">
                       Revision <span className="font-mono">{event.revision_id}</span>
                       {event.node_ids.length > 0 ? (
                         <>
@@ -89,7 +116,7 @@ function EventLog({ events }: { events: RunEvent[] }) {
                           <span className="font-mono">{event.node_ids.join(", ")}</span>
                         </>
                       ) : null}
-                    </span>
+                    </span>}
                   </li>
                 ))}
             </ol>

@@ -54,11 +54,18 @@ export function TransplantControls({
   const cid = candidate?.organ_id;
   const cver = candidate?.version;
 
-  // Check compatibility as soon as a candidate is picked.
-  useEffect(() => {
+  // Reset results during render when the pick changes (react.dev "adjusting state when a prop changes").
+  const pick = `${node_id}:${cid}:${cver}`;
+  const [shownPick, setShownPick] = useState(pick);
+  if (shownPick !== pick) {
+    setShownPick(pick);
     setReport(null);
     setIncompatible(null);
     setOutcome(null);
+  }
+
+  // Check compatibility as soon as a candidate is picked.
+  useEffect(() => {
     if (cid == null || cver == null) return;
     let stale = false;
     transplant({ organ_id: cid, version: cver, node_id }, "check")

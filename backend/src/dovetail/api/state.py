@@ -44,6 +44,7 @@ class AppState:
     transplanted_run_id: str | None = None
     reconstructed_revision_id: str | None = None
     reconstructed_run_id: str | None = None
+    demo_revision_id: str | None = None  # the Demo_Sequence's baseline revision (R19.4)
     reconstructions: dict[str, StoredReconstruction] = field(default_factory=dict)
     last_reconstruction_id: str | None = None
     recovering_node_id: str | None = None  # Recovering until its first successful run (R12.5)

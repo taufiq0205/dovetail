@@ -501,147 +501,147 @@ Before starting a task, load each skill listed in its `_Skills:_` line from `.ki
     - _Requirements: 12.6, 18.4_
     - _Skills: react-flow_
 
-- [ ] 14. Checkpoint - transplant demo stage
+- [x] 14. Checkpoint - transplant demo stage
   - Ensure all tests pass, ask the user if questions arise.
   - _Skills: python-testing_
 
-- [ ] 15. Implement the reconstruction path
-  - [ ] 15.1 Implement reconstruction domain functions
+- [x] 15. Implement the reconstruction path
+  - [x] 15.1 Implement reconstruction domain functions
     - In `backend/src/dovetail/domain/reconstruction.py`: `partition_history(records, seed, holdout_fraction)` split by row index; `agreement(student_preds, recorded_preds)`; `majority_prediction_agreement(train_records, holdout_records)`; `is_eligible(agreement, majority_agreement)` (strictly greater); `gap_recovery(baseline, degraded, reconstructed)` returning `None` when baseline ≤ degraded; `meets_recovery_threshold(gap, threshold)`
     - _Requirements: 13.3, 13.4, 14.1, 14.2, 14.3, 14.5, 14.6, 14.7_
     - _Skills: numpy, clean-architecture_
 
-  - [ ] 15.2 Write property test for the history partition
+  - [x] 15.2 Write property test for the history partition
     - **Property 37: Student training/holdout partition is disjoint and deterministic**
     - **Validates: Requirements 13.3, 13.4**
     - _Skills: python-testing_
 
-  - [ ] 15.3 Write property test for agreement metrics
+  - [x] 15.3 Write property test for agreement metrics
     - **Property 39: Agreement metrics are well-formed**
     - **Validates: Requirements 14.1**
     - _Skills: python-testing_
 
-  - [ ] 15.4 Write property test for student eligibility
+  - [x] 15.4 Write property test for student eligibility
     - **Property 40: Student eligibility follows agreement comparison**
     - **Validates: Requirements 14.2, 14.3**
     - _Skills: python-testing_
 
-  - [ ] 15.5 Write property test for gap recovery
+  - [x] 15.5 Write property test for gap recovery
     - **Property 41: Gap recovery formula with undefined guard**
     - **Validates: Requirements 14.5, 14.6**
     - _Skills: python-testing_
 
-  - [ ] 15.6 Implement the Reconstruction_Trainer
+  - [x] 15.6 Implement the Reconstruction_Trainer
     - In `backend/src/dovetail/services/reconstruction.py`: refuse with `ReconstructionPreconditionError` unless the organ is `unavailable`, and when the record count is below `min_history_records` (report available and required counts)
     - Read only that organ id + version's records; partition them; when probabilities exist, expand each row into one example per class with `sample_weight` equal to the recorded probability, otherwise fit on recorded predicted classes; never read scenario labels
     - Register the student with the failed organ's Feature_Schema and Class_Ordering and family `student`; compute Agreement and Majority_Prediction_Agreement; return eligible or rejected with both values; emit `reconstruction_step` events
     - _Requirements: 1.6, 13.1, 13.2, 13.3, 13.5, 13.6, 13.7, 13.8, 13.9, 14.1, 14.2, 14.3, 16.1_
     - _Skills: scikit-learn, numpy, clean-architecture_
 
-  - [ ] 15.7 Write property test for history scoping
+  - [x] 15.7 Write property test for history scoping
     - **Property 34: Reconstruction trains only on the failed organ's own history**
     - **Validates: Requirements 13.1**
     - _Skills: python-testing_
 
-  - [ ] 15.8 Write property test for the availability precondition
+  - [x] 15.8 Write property test for the availability precondition
     - **Property 35: Reconstruction requires an unavailable artifact**
     - **Validates: Requirements 13.2**
     - _Skills: python-testing_
 
-  - [ ] 15.9 Write property test for the record-count precondition
+  - [x] 15.9 Write property test for the record-count precondition
     - **Property 36: Reconstruction requires enough records**
     - **Validates: Requirements 13.8**
     - _Skills: python-testing_
 
-  - [ ] 15.10 Write property test for label exclusion
+  - [x] 15.10 Write property test for label exclusion
     - **Property 38: Student training excludes scenario labels**
     - Spy on the student's fit inputs and assert targets come only from recorded outputs
     - **Validates: Requirements 13.7**
     - _Skills: python-testing, scikit-learn_
 
-  - [ ] 15.11 Write unit tests for the Reconstruction_Trainer
+  - [x] 15.11 Write unit tests for the Reconstruction_Trainer
     - Probability-present and classes-only distillation branches; student metadata (family `student`, schema, ordering); timed test asserting student training on real history finishes within 120 seconds
     - _Requirements: 13.5, 13.6, 13.9, 13.10_
     - _Skills: python-testing, scikit-learn_
 
-  - [ ] 15.12 Add reconstruction API routes and comparison metrics
+  - [x] 15.12 Add reconstruction API routes and comparison metrics
     - In `backend/src/dovetail/api/routers/reconstruct.py`: `POST /reconstruct` (422 for precondition errors) and `POST /reconstruct/{id}/activate`, which derives a revision from the stored degraded starting point (the same one the transplant used), validates it, and activates it
     - Label the Test_Split run as the `reconstructed` stage; extend `GET /comparison` with Agreement, Majority_Prediction_Agreement, Gap_Recovery (or an undefined flag with "no baseline-to-degraded gap"), and whether it meets `recovery_threshold`
     - _Requirements: 14.4, 14.5, 14.6, 14.7, 15.1, 15.2, 15.3_
     - _Skills: fastapi-python_
 
-  - [ ] 15.13 Write property test for Test_Split isolation
+  - [x] 15.13 Write property test for Test_Split isolation
     - **Property 4: Test split is isolated from training and student history**
     - Instrument trainer, candidate evaluation, and reconstruction inputs on small generated scenarios and assert no Test_Split row index appears
     - **Validates: Requirements 1.6**
     - _Skills: python-testing, scikit-learn_
 
-  - [ ] 15.14 Write property test for identical comparison rows
+  - [x] 15.14 Write property test for identical comparison rows
     - **Property 42: Run comparison uses identical test rows**
     - **Validates: Requirements 15.1**
     - _Skills: python-testing_
 
-  - [ ] 15.15 Write reconstruction unit and integration tests
+  - [x] 15.15 Write reconstruction unit and integration tests
     - Activation derives from the transplant's degraded starting point; recovery-threshold report; full path through `TestClient`: history run → make artifact unavailable → reconstruct → eligible → activate → Test_Split run with Gap_Recovery
     - _Requirements: 13.1, 14.4, 14.5, 14.7_
     - _Skills: python-testing, fastapi-python_
 
-  - [ ] 15.16 Add reconstruction controls to the Editor
+  - [x] 15.16 Add reconstruction controls to the Editor
     - Inspector: Reconstruct control (enabled when the artifact is unavailable), history record count vs minimum, Agreement vs Majority_Prediction_Agreement, eligible/rejected status, and an Activate student control
     - Event_Panel: show Agreement, Majority_Prediction_Agreement, and Gap_Recovery beside the comparison
     - Extend `frontend/src/lib/api.ts` with the reconstruction routes
     - _Requirements: 14.2, 14.3, 14.4, 15.3_
     - _Skills: shadcn, vercel-composition-patterns, typescript-advanced-types_
 
-  - [ ] 15.17 Write component tests for reconstruction UI
+  - [x] 15.17 Write component tests for reconstruction UI
     - Inspector reconstruction section states; Event_Panel shows the three reconstruction values and the undefined Gap_Recovery message
     - _Requirements: 14.6, 15.3_
     - _Skills: shadcn_
 
-- [ ] 16. Checkpoint - reconstruction demo stage
+- [x] 16. Checkpoint - reconstruction demo stage
   - Ensure all tests pass, ask the user if questions arise.
   - _Skills: python-testing_
 
-- [ ] 17. Implement the Demo_Sequence and the smoke suite
-  - [ ] 17.1 Implement the DemoRunner
+- [x] 17. Implement the Demo_Sequence and the smoke suite
+  - [x] 17.1 Implement the DemoRunner
     - In `backend/src/dovetail/services/demo.py`: run baseline (beats majority), failure (disable one organ, history run before failure), fallback (degraded run covers every row and drops the metric), transplant (passes threshold, improves on degraded), reconstruction (student eligible, Gap_Recovery computed) in order
     - Stop with `DemoCheckFailure(step, measured, threshold)` when a check from Requirements 6, 9, 12, or 14 fails; `reset()` restores base organs and artifacts, re-enables nodes, and reactivates the baseline revision
     - _Requirements: 19.1, 19.3, 19.4_
     - _Skills: clean-architecture, python_
 
-  - [ ] 17.2 Add demo API routes
+  - [x] 17.2 Add demo API routes
     - In `backend/src/dovetail/api/routers/demo.py`: `POST /demo/run` and `POST /demo/reset`; emit one event per completed step with the step name, revision id, and Primary_Metric
     - _Requirements: 19.1, 19.2, 19.3, 19.4_
     - _Skills: fastapi-python, websocket-development_
 
-  - [ ] 17.3 Add demo controls to the Editor
+  - [x] 17.3 Add demo controls to the Editor
     - Top_Bar: Run demo and Reset demo buttons; Event_Panel: step entries with step name, revision id, and Primary_Metric, and a failed-check entry with measured value and threshold
     - _Requirements: 19.2, 19.3_
     - _Skills: shadcn, typescript-advanced-types_
 
-  - [ ] 17.4 Write Demo_Sequence integration tests
+  - [x] 17.4 Write Demo_Sequence integration tests
     - Step order; stop on a forced failing check; reset then rerun; two runs from reset produce identical per-step Primary_Metric values
     - _Requirements: 19.1, 19.2, 19.3, 19.4, 19.5_
     - _Skills: python-testing, fastapi-python_
 
-  - [ ] 17.5 Write property test for Run_Event fields
+  - [x] 17.5 Write property test for Run_Event fields
     - **Property 43: Every Run_Event carries its required fields**
     - Generate operation sequences (activate, run, inject, transplant step, reconstruction step) on a small scenario with a capturing emitter and check every captured event
     - **Validates: Requirements 16.1, 16.2**
     - _Skills: python-testing_
 
-  - [ ] 17.6 Implement the Smoke_Test_Suite
+  - [x] 17.6 Implement the Smoke_Test_Suite
     - In `backend/tests/smoke/test_smoke.py` (pytest marker `smoke`): drive training, failure injection, fallback, transplant, and reconstruction through the API on CPU; assert the default bind host is `127.0.0.1`; assert `backend/uv.lock` and `frontend/pnpm-lock.yaml` exist; assert every file written during the run is under the configured data directory
     - Add cross-platform commands (`uv run pytest -m smoke`, `pnpm test`, `pnpm e2e`) to `backend/pyproject.toml` and `frontend/package.json` scripts, and list them in a "Running locally" section of the root `README.md`
     - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5, 20.6_
     - _Skills: python-testing, fastapi-python, python-uv, pnpm_
 
-  - [ ] 17.7 Write Playwright end-to-end tests
+  - [x] 17.7 Write Playwright end-to-end tests
     - Against a backend started with a temporary data directory: drag a node from the library onto the canvas; submit an invalid graph and see highlights; canvas node state updates within 1 second of a RunEvent; revision re-sync when an event names a different revision; disconnect indicator and resync after the backend WebSocket restarts
     - _Requirements: 16.3, 16.4, 16.5, 17.1, 17.4, 17.5_
     - _Skills: webapp-testing, react-flow, websocket-development_
 
-- [ ] 18. Final checkpoint - full demo sequence
+- [x] 18. Final checkpoint - full demo sequence
   - Ensure all tests pass, ask the user if questions arise.
   - _Skills: python-testing, webapp-testing_
 

@@ -33,6 +33,15 @@ pnpm dev
 
 Set `DOVETAIL_DATA_DIR` to change the backend data directory and `NEXT_PUBLIC_API_URL` to point the frontend at a different API URL.
 
+## Running locally
+Same commands on macOS, Linux, and Windows. The API binds to `127.0.0.1` by default.
+```sh
+cd backend && uv sync && uv run dovetail-api   # API on http://127.0.0.1:8000
+cd backend && uv run pytest -m smoke           # smoke suite: full demo via the API, CPU only
+cd frontend && pnpm install && pnpm dev        # UI on http://localhost:3000
+cd frontend && pnpm test                       # unit tests
+cd frontend && pnpm exec playwright install chromium && pnpm e2e   # end-to-end tests
+```
 ## Tests
 
 ```sh

@@ -23,7 +23,8 @@ async def reconstruct(req: ReconstructRequest, state: State) -> dict:
         state.registry.get_meta(req.organ_id, req.version)
     except KeyError:
         raise HTTPException(404, f"Unknown organ {req.organ_id} v{req.version}") from None
-    trainer = ReconstructionTrainer(state.registry, state.history, state.bus)
+    trainer = ReconstructionTrainer(state.registry, state.history, state.bus,
+                                    revision_id=state.active_revision_id or "")
     try:
         outcome = await run_in_threadpool(
             trainer.reconstruct, req.organ_id, req.version, scenario)

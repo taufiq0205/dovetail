@@ -29,6 +29,10 @@ export interface TopBarProps {
   onSubmit: () => void;
   onRun: () => void;
   onRollback: () => void;
+  onRunDemo: () => void;
+  onResetDemo: () => void;
+  /** True while POST /demo/run is in flight. */
+  demoRunning?: boolean;
   pending: boolean;
   validationErrors?: (ValidationError | SchemaViolation)[];
   requestError?: string | null;
@@ -43,6 +47,9 @@ export function TopBar({
   onSubmit,
   onRun,
   onRollback,
+  onRunDemo,
+  onResetDemo,
+  demoRunning = false,
   pending,
   validationErrors = [],
   requestError = null,
@@ -73,6 +80,12 @@ export function TopBar({
             title={lastWorkingRevisionId ? undefined : "No Last_Working_Revision yet"}
           >
             Roll back
+          </Button>
+          <Button variant="outline" onClick={onRunDemo} disabled={pending || demoRunning}>
+            {demoRunning ? "Running demo…" : "Run demo"}
+          </Button>
+          <Button variant="outline" onClick={onResetDemo} disabled={pending || demoRunning}>
+            Reset demo
           </Button>
         </div>
       </div>
