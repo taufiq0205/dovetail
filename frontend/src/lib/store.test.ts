@@ -104,3 +104,15 @@ describe("applyRunEvent", () => {
     expect(s.events).toHaveLength(2);
   });
 });
+describe("demo events", () => {
+  it("logs demo_check_failed without clearing the active revision", () => {
+    useGraphStore.setState({ activeRevisionId: "r1" });
+    useGraphStore.getState().applyRunEvent({
+      event_type: "demo_check_failed", revision_id: "", run_id: null, node_ids: [],
+      timestamp: "2026-01-01T10:00:00Z", payload: { step: "fallback", measured: 0.5, threshold: 0.6 },
+    });
+    const s = useGraphStore.getState();
+    expect(s.activeRevisionId).toBe("r1");
+    expect(s.events).toHaveLength(1);
+  });
+});

@@ -100,7 +100,9 @@ function patchStates(s: GraphStore, nodeIds: readonly string[], state: NodeState
 function runEventPatch(s: GraphStore, e: RunEvent): Partial<GraphStore> {
   const p = e.payload ?? {};
   // R16.2: every event carries the Active_Revision id.
-  const patch: Partial<GraphStore> = { events: [...s.events, e], activeRevisionId: e.revision_id };
+  const patch: Partial<GraphStore> = { events: [...s.events, e] };
+  // demo_check_failed may carry an empty revision id; do not clear the Active_Revision with it.
+  if (e.revision_id) patch.activeRevisionId = e.revision_id;
   const lastWorking = str(p.last_working_revision_id);
   if (lastWorking) patch.lastWorkingRevisionId = lastWorking;
   if (p.vital_signs && typeof p.vital_signs === "object") patch.vitalSigns = p.vital_signs as VitalSigns;

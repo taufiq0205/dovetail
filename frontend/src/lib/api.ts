@@ -1,6 +1,9 @@
 import { API_URL } from "./config";
 import type {
   Comparison,
+  DemoCheckFailure,
+  DemoRunResult,
+  DemoStepResult,
   GraphRevision,
   GraphSpec,
   IncompatibleDetail,
@@ -117,3 +120,13 @@ export async function reconstruct(organ_id: string, version: number): Promise<Re
 }
 export const activateReconstruction = (id: string) =>
   json<ReconstructionActivation>(`/reconstruct/${encodeURIComponent(id)}/activate`, post());
+
+/** 409 becomes `{ ok: false, failure }` so the caller can show the failed check. */
+export async function runDemo(): Promise<DemoRunResult> {
+  const res = await send("/demo/run", post());
+  const body: unknown = await res.json().catch(() => null);
+  if (res.ok) return { ok: true, steps: (body as { steps: DemoStepResult[] }).steps };
+  if (res.status === 409) return { ok: false, failure: body as DemoCheckFailure };
+  throw new ApiError(res.status, body);
+}
+export const resetDemo = () => json<{ active_revision_id: string }>("/demo/reset", post());

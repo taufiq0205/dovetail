@@ -71,7 +71,29 @@ export type EventType =
   | "transplant_step"
   | "reconstruction_step"
   | "run_completed"
-  | "injection";
+  | "injection"
+  | "demo_step"
+  | "demo_check_failed";
+
+export type DemoStepName = "baseline" | "failure" | "fallback" | "transplant" | "reconstruction";
+
+export interface DemoStepResult {
+  step: DemoStepName;
+  revision_id: string;
+  primary_metric: number | null;
+}
+
+/** HTTP 409 body of POST /demo/run: the step whose check failed. */
+export interface DemoCheckFailure {
+  detail: string;
+  step: DemoStepName;
+  measured: number;
+  threshold: number;
+}
+
+export type DemoRunResult =
+  | { ok: true; steps: DemoStepResult[] }
+  | { ok: false; failure: DemoCheckFailure };
 
 export interface RunEvent {
   event_type: EventType;
