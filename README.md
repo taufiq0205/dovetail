@@ -6,7 +6,15 @@ Built for the Kiroween hackathon (Frankenstein category). The full specification
 
 ## Status
 
-Early development. The project scaffold and the Dry Bean scenario data are in place. The graph executor, adaptive controller, and canvas UI are not built yet. Progress is tracked in `.kiro/specs/dovetail-mvp/tasks.md`.
+The MVP is complete. All tasks in `.kiro/specs/dovetail-mvp/tasks.md` are done and merged.
+
+- **Assemble and run:** build a classifier graph on the canvas and run real predictions on the Dry Bean data.
+- **Injure and adapt:** disable an organ and the controller routes through the surviving ones.
+- **Transplant:** swap in a separately trained classifier after a compatibility check and evaluation.
+- **Reconstruct:** train a student from recorded history and measure agreement and gap recovery.
+- **Demo:** the **Run demo** button in the top bar (or `POST /demo/run`) plays baseline, failure, fallback, transplant and reconstruction in order, in a few seconds on CPU.
+
+Progress is tracked in `.kiro/specs/dovetail-mvp/tasks.md`.
 
 ## Stack
 
