@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { Comparison, RunEvent } from "@/lib/types";
 import { EventPanel } from "./event-panel";
@@ -59,5 +59,25 @@ describe("EventPanel", () => {
     render(<EventPanel events={[]} comparison={null} />);
     expect(screen.getByText(/Run the baseline on the test split/)).toBeInTheDocument();
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+
+  it("shows Agreement, Majority_Prediction_Agreement and Gap_Recovery (R15.3)", () => {
+    render(
+      <EventPanel
+        events={[]}
+        comparison={{ ...comparison, agreement: 0.9, majority_prediction_agreement: 0.4, gap_recovery: 0.75 }}
+      />,
+    );
+    const m = within(screen.getByLabelText("Reconstruction metrics"));
+    expect(m.getByText("Agreement").nextSibling).toHaveTextContent("0.900");
+    expect(m.getByText("Majority_Prediction_Agreement").nextSibling).toHaveTextContent("0.400");
+    expect(m.getByText("Gap_Recovery").nextSibling).toHaveTextContent("0.750");
+  });
+
+  it("explains an undefined Gap_Recovery (R15.3)", () => {
+    render(<EventPanel events={[]} comparison={{ ...comparison, gap_recovery_undefined: true }} />);
+    const m = screen.getByLabelText("Reconstruction metrics");
+    expect(within(m).getByText("Gap_Recovery").nextSibling).toHaveTextContent("undefined");
+    expect(screen.getByText(/Gap_Recovery is undefined/)).toBeInTheDocument();
   });
 });
