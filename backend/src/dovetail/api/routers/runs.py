@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from dovetail.api.state import AppState, get_state
 from dovetail.domain.events import make_event
 from dovetail.domain.metrics import majority_class_baseline
+from dovetail.domain.reconstruction import gap_recovery, meets_recovery_threshold
 from dovetail.domain.organs import ArtifactUnavailableError
 from dovetail.services.health import NoSurvivingOrganError
 from dovetail.domain.revisions import is_clean_run, next_last_working
@@ -57,9 +58,13 @@ async def start_run(state: State, req: RunRequest | None = None) -> RunResult:
         if split == "test" and result.degraded:
             state.degraded_revision_id, state.degraded_run_id = revision_id, run_id
             result.metric_diff_vs_baseline = _diff(state, result)
-        if state.recovering_node_id and revision_id == state.transplanted_revision_id:
+        if split == "test" and revision_id == state.reconstructed_revision_id:
+            state.reconstructed_run_id = run_id  # the `reconstructed` stage (R14.5, R15.1)
+        if state.recovering_node_id and revision_id in (
+                state.transplanted_revision_id, state.reconstructed_revision_id):
             if split == "test":  # the `transplanted` stage (R12.4)
-                state.transplanted_run_id = run_id
+                if revision_id == state.transplanted_revision_id:
+                    state.transplanted_run_id = run_id
                 dres = state.run_results.get(state.degraded_run_id or "")
                 a, b = result.vital_signs.primary_metric, dres and dres.vital_signs.primary_metric
                 result.metric_diff_vs_degraded = None if a is None or b is None else a - b
@@ -80,6 +85,27 @@ async def get_run(run_id: str, state: State) -> RunResult:
         raise HTTPException(404, f"Unknown run: {run_id}") from None
 
 
+def _reconstruction_metrics(state: AppState, threshold: float) -> dict:
+    """Agreement, majority agreement, Gap_Recovery and its threshold check (R14.5-14.7, R15.3)."""
+    stored = state.reconstructions.get(state.last_reconstruction_id or "")
+    out: dict = {"agreement": None, "majority_prediction_agreement": None,
+                 "gap_recovery": None, "gap_recovery_undefined": False,
+                 "gap_recovery_note": None, "meets_recovery_threshold": None}
+    if stored:
+        out["agreement"] = stored.outcome.agreement
+        out["majority_prediction_agreement"] = stored.outcome.majority_agreement
+    scores = [state.run_results[i].vital_signs.primary_metric if i else None
+              for i in (state.baseline_run_id, state.degraded_run_id, state.reconstructed_run_id)]
+    if None in scores:
+        return out
+    gap = gap_recovery(*scores)
+    out["gap_recovery"] = gap
+    out["gap_recovery_undefined"] = gap is None
+    out["gap_recovery_note"] = "no baseline-to-degraded gap" if gap is None else None
+    out["meets_recovery_threshold"] = meets_recovery_threshold(gap, threshold)
+    return out
+
+
 @router.get("/comparison")
 async def comparison(state: State) -> dict:
     cfg = state.require_scenario().config
@@ -91,7 +117,8 @@ async def comparison(state: State) -> dict:
     rows, beats = [], None
     for stage, run_id in (("baseline", state.baseline_run_id),
                           ("degraded", state.degraded_run_id),
-                          ("transplanted", state.transplanted_run_id)):
+                          ("transplanted", state.transplanted_run_id),
+                          ("reconstructed", state.reconstructed_run_id)):
         if run_id is None:
             continue
         r = state.run_results[run_id]
@@ -109,5 +136,5 @@ async def comparison(state: State) -> dict:
     tdiff = None
     if state.transplanted_run_id is not None:
         tdiff = state.run_results[state.transplanted_run_id].metric_diff_vs_degraded
-    return {"rows": rows, "transplanted_vs_degraded": tdiff, "majority_class_baseline": majority, "beats_majority": beats,
+    return {**_reconstruction_metrics(state, cfg.recovery_threshold), "rows": rows, "transplanted_vs_degraded": tdiff, "majority_class_baseline": majority, "beats_majority": beats,
             "degraded_vs_baseline": diff}
