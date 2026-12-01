@@ -80,4 +80,30 @@ describe("EventPanel", () => {
     expect(within(m).getByText("Gap_Recovery").nextSibling).toHaveTextContent("undefined");
     expect(screen.getByText(/Gap_Recovery is undefined/)).toBeInTheDocument();
   });
+  it("shows demo step entries with revision and metric, and a dash for null (R19.3)", () => {
+    const demo = (step: string, primary_metric: number | null, revision_id: string): RunEvent => ({
+      event_type: "demo_step",
+      revision_id,
+      run_id: null,
+      node_ids: [],
+      timestamp: "2026-01-01T10:00:00Z",
+      payload: { step, primary_metric, revision_id, detail: null },
+    });
+    render(<EventPanel events={[demo("baseline", 0.9333, "rev-1"), demo("failure", null, "rev-2")]} comparison={null} />);
+    const items = within(screen.getByRole("list", { name: "Run events" })).getAllByRole("listitem");
+    expect(items[0]).toHaveTextContent("Step failure, revision rev-2, primary metric —");
+    expect(items[1]).toHaveTextContent("Step baseline, revision rev-1, primary metric 0.933");
+  });
+  it("shows a failed demo check with measured value and threshold (R19.3)", () => {
+    const failed: RunEvent = {
+      event_type: "demo_check_failed",
+      revision_id: "",
+      run_id: null,
+      node_ids: [],
+      timestamp: "2026-01-01T10:00:00Z",
+      payload: { step: "fallback", measured: 0.512, threshold: 0.6 },
+    };
+    render(<EventPanel events={[failed]} comparison={null} />);
+    expect(screen.getByRole("listitem")).toHaveTextContent("Check failed at fallback: measured 0.512, threshold 0.600");
+  });
 });
