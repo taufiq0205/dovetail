@@ -1,10 +1,12 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ReactFlowProvider } from "@xyflow/react";
+import { X } from "lucide-react";
 import { Canvas } from "@/components/canvas/canvas";
 import { AppShell } from "@/components/layout/app-shell";
 import { EventPanel } from "@/components/panels/event-panel";
 import { FailureControls } from "@/components/panels/failure-controls";
+import { Button } from "@/components/ui/button";
 import { Inspector } from "@/components/panels/inspector";
 import { ReconstructControls } from "@/components/panels/reconstruct-controls";
 import { TransplantControls } from "@/components/panels/transplant-controls";
@@ -81,7 +83,7 @@ interface CandidateProps {
   candidate?: OrganMetadata;
   onTrained: (c: OrganMetadata) => void;
 }
-function EditorInspector({ organs, candidate, onTrained }: { organs: OrganMetadata[] } & CandidateProps) {
+export function EditorInspector({ organs, candidate, onTrained }: { organs: OrganMetadata[] } & CandidateProps) {
   // Select node data, not the node, so dragging (position-only changes) does not re-render this panel.
   const node = useGraphStore((s) => s.nodes.find((n) => n.id === s.selectedNodeId)?.data ?? null);
   const organId = node?.contract.organ_id;
@@ -90,6 +92,7 @@ function EditorInspector({ organs, candidate, onTrained }: { organs: OrganMetada
     () => (organId ? organs.find((o) => o.organ_id === organId && o.version === organVersion) : undefined),
     [organs, organId, organVersion],
   );
+  const selectNode = useGraphStore((s) => s.selectNode);
   const actions =
     node?.contract.kind === "Organ_Node" ? (
       <>
@@ -98,7 +101,19 @@ function EditorInspector({ organs, candidate, onTrained }: { organs: OrganMetada
         <ReconstructControls contract={node.contract} organ={organ} onChanged={() => void refreshComparison()} />
       </>
     ) : undefined;
-  return <Inspector node={node} organ={organ} actions={actions} />;
+  if (!node) return null;
+  return (
+    <aside
+      data-region="inspector"
+      aria-label="Inspector"
+      className="surface-float absolute right-4 top-16 max-h-[calc(100vh-6rem)] w-80 overflow-y-auto animate-in fade-in slide-in-from-right-2 duration-200"
+    >
+      <Button variant="ghost" size="icon-sm" aria-label="Close inspector" className="absolute right-2 top-2" onClick={() => selectNode(null)}>
+        <X aria-hidden />
+      </Button>
+      <Inspector node={node} organ={organ} actions={actions} />
+    </aside>
+  );
 }
 
 function EditorEventPanel() {
