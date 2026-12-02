@@ -23,7 +23,7 @@ afterEach(cleanup);
 const organ: NodeContract = {
   node_id: "organ-1", kind: "Organ_Node", inputs: [], outputs: [], organ_id: "lr", organ_version: 1,
 };
-const source: NodeContract = { node_id: "src", kind: "Data_Source_Node", inputs: [], outputs: [] };
+const source: NodeContract = { node_id: "src", kind: "Data_Source", inputs: [], outputs: [] };
 
 const load = (...contracts: NodeContract[]) =>
   useGraphStore.getState().loadRevision({ revision_id: "r1", spec: { nodes: contracts, edges: [] } });
