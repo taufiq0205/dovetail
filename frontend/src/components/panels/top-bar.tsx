@@ -6,7 +6,7 @@ import { CommandPalette, type PaletteAction } from "@/components/panels/command-
 import { NODE_TYPES } from "@/components/panels/organ-library";
 import { Button } from "@/components/ui/button";
 import type { ConnectionStatus } from "@/lib/store";
-import type { NodeKind, SchemaViolation, ValidationError, VitalSigns } from "@/lib/types";
+import type { NodeKind, SchemaViolation, ValidationError } from "@/lib/types";
 
 const PLACEHOLDER = "—";
 
@@ -16,9 +16,6 @@ const CONNECTION_META: Record<ConnectionStatus, { label: string; dot: string }> 
   connecting: { label: "Connecting", dot: "bg-state-recovering" },
   closed: { label: "Disconnected, reconnecting", dot: "bg-state-failed" },
 };
-
-const formatMetric = (value: number) => value.toFixed(3);
-const formatMemory = (bytes: number) => `${(bytes / 1024 ** 2).toFixed(1)} MB`;
 
 export interface TopBarProps {
   activeRevisionId: string | null;
@@ -107,54 +104,6 @@ export function TopBar({
       ) : null}
       {open && <CommandPalette open onClose={() => setOpen(false)} actions={actions} />}
     </>
-  );
-}
-
-function Field({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
-  return (
-    <div className="flex flex-col">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className={cn("truncate text-sm", mono && "font-mono tabular-nums")}>{value}</dd>
-    </div>
-  );
-}
-
-export function VitalSignsList({
-  vitals,
-  majorityBaseline,
-}: {
-  vitals: VitalSigns | null;
-  majorityBaseline: number | null;
-}) {
-  const metric = vitals?.primary_metric;
-  return (
-    <dl aria-label="Vital signs" className="flex items-center gap-4 text-xs">
-      <Field
-        label={majorityBaseline == null ? "Primary metric" : `Primary metric (majority ${formatMetric(majorityBaseline)})`}
-        value={metric == null ? PLACEHOLDER : formatMetric(metric)}
-        mono
-      />
-      <Field
-        label="Mean confidence"
-        value={vitals ? formatMetric(vitals.mean_confidence) : PLACEHOLDER}
-        mono
-      />
-      <Field
-        label="Total latency"
-        value={vitals ? `${vitals.total_latency_ms.toFixed(1)} ms` : PLACEHOLDER}
-        mono
-      />
-      <Field
-        label="Rows completed"
-        value={vitals ? String(vitals.completed_predictions) : PLACEHOLDER}
-        mono
-      />
-      <Field
-        label="Peak memory"
-        value={vitals ? formatMemory(vitals.peak_memory_bytes) : PLACEHOLDER}
-        mono
-      />
-    </dl>
   );
 }
 
