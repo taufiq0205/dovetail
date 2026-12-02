@@ -30,8 +30,6 @@ function EditorTopBar() {
   const activeRevisionId = useGraphStore((s) => s.activeRevisionId);
   const lastWorkingRevisionId = useGraphStore((s) => s.lastWorkingRevisionId);
   const connection = useGraphStore((s) => s.connection);
-  const vitalSigns = useGraphStore((s) => s.vitalSigns);
-  const majorityBaseline = useGraphStore((s) => s.comparison?.majority_class_baseline ?? null);
   const { submit, activate, run, rollback, demoRun, demoReset, demoRunning, validationErrors, requestError, pending } = useGraphActions();
 
   // Top_Bar has no Activate button and Run needs an Active_Revision, so Submit activates on success.
@@ -65,13 +63,12 @@ function EditorTopBar() {
       activeRevisionId={activeRevisionId}
       lastWorkingRevisionId={lastWorkingRevisionId}
       connection={connection}
-      vitalSigns={vitalSigns}
-      majorityBaseline={majorityBaseline}
       onSubmit={() => void onSubmit()}
       onRun={() => void onRun()}
       onRollback={() => void onRollback()}
       onRunDemo={() => void onRunDemo()}
       onResetDemo={() => void onResetDemo()}
+      onAddNode={() => {}} // temporary: task 8 wires this to buildNode
       demoRunning={demoRunning}
       pending={pending}
       validationErrors={validationErrors}

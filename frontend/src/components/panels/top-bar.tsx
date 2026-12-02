@@ -1,19 +1,20 @@
 "use client";
 
 import { cn } from "cn";
-import { Badge } from "@/components/ui/badge";
+import { useEffect, useState } from "react";
+import { CommandPalette, type PaletteAction } from "@/components/panels/command-palette";
+import { NODE_TYPES } from "@/components/panels/organ-library";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import type { ConnectionStatus } from "@/lib/store";
-import type { SchemaViolation, ValidationError, VitalSigns } from "@/lib/types";
+import type { NodeKind, SchemaViolation, ValidationError, VitalSigns } from "@/lib/types";
 
 const PLACEHOLDER = "—";
 
 /** Icon + text per connection status; color is never the only signal (R16.5, R18.3). */
-const CONNECTION_META: Record<ConnectionStatus, { icon: string; label: string; className: string }> = {
-  open: { icon: "●", label: "Live", className: "text-state-healthy" },
-  connecting: { icon: "↻", label: "Connecting", className: "text-state-recovering" },
-  closed: { icon: "✕", label: "Disconnected, reconnecting", className: "text-state-failed" },
+const CONNECTION_META: Record<ConnectionStatus, { label: string; dot: string }> = {
+  open: { label: "Live", dot: "bg-state-healthy" },
+  connecting: { label: "Connecting", dot: "bg-state-recovering" },
+  closed: { label: "Disconnected, reconnecting", dot: "bg-state-failed" },
 };
 
 const formatMetric = (value: number) => value.toFixed(3);
@@ -23,14 +24,12 @@ export interface TopBarProps {
   activeRevisionId: string | null;
   lastWorkingRevisionId: string | null;
   connection: ConnectionStatus;
-  vitalSigns: VitalSigns | null;
-  /** Majority_Class_Baseline on the same split, from the Run_Comparison. */
-  majorityBaseline: number | null;
   onSubmit: () => void;
   onRun: () => void;
   onRollback: () => void;
   onRunDemo: () => void;
   onResetDemo: () => void;
+  onAddNode: (kind: NodeKind) => void;
   /** True while POST /demo/run is in flight. */
   demoRunning?: boolean;
   pending: boolean;
@@ -38,71 +37,77 @@ export interface TopBarProps {
   requestError?: string | null;
 }
 
+const errorText = (e: ValidationError | SchemaViolation) => ("detail" in e ? e.detail : `${e.path}: ${e.message}`);
+
 export function TopBar({
   activeRevisionId,
   lastWorkingRevisionId,
   connection,
-  vitalSigns,
-  majorityBaseline,
   onSubmit,
   onRun,
   onRollback,
   onRunDemo,
   onResetDemo,
+  onAddNode,
   demoRunning = false,
   pending,
   validationErrors = [],
   requestError = null,
 }: TopBarProps) {
-  const message = requestError ?? summarize(validationErrors);
-  return (
-    <div className="flex flex-col gap-1 px-4 py-2">
-      <div className="flex items-center gap-4">
-        <span className="text-base font-semibold">Dovetail</span>
-        <dl className="flex items-center gap-4 text-xs">
-          <Field label="Active revision" value={activeRevisionId ?? PLACEHOLDER} mono />
-          <Field label="Last working" value={lastWorkingRevisionId ?? PLACEHOLDER} mono />
-        </dl>
-        <Separator orientation="vertical" className="h-8" />
-        <VitalSignsList vitals={vitalSigns} majorityBaseline={majorityBaseline} />
-        <div className="ml-auto flex items-center gap-2">
-          <ConnectionIndicator status={connection} />
-          <Button variant="outline" onClick={onSubmit} disabled={pending}>
-            Submit graph
-          </Button>
-          <Button onClick={onRun} disabled={pending || !activeRevisionId}>
-            Run test split
-          </Button>
-          <Button
-            variant="outline"
-            onClick={onRollback}
-            disabled={pending || !lastWorkingRevisionId}
-            title={lastWorkingRevisionId ? undefined : "No Last_Working_Revision yet"}
-          >
-            Roll back
-          </Button>
-          <Button variant="outline" onClick={onRunDemo} disabled={pending || demoRunning}>
-            {demoRunning ? "Running demo…" : "Run demo"}
-          </Button>
-          <Button variant="outline" onClick={onResetDemo} disabled={pending || demoRunning}>
-            Reset demo
-          </Button>
-        </div>
-      </div>
-      {message ? (
-        <p role="alert" className="text-xs text-destructive">
-          {message}
-        </p>
-      ) : null}
-    </div>
-  );
-}
+  const [open, setOpen] = useState(false);
 
-function summarize(errors: (ValidationError | SchemaViolation)[]): string | null {
-  if (errors.length === 0) return null;
-  const first = errors[0];
-  const text = "detail" in first ? first.detail : `${first.path}: ${first.message}`;
-  return errors.length === 1 ? text : `${text} (+${errors.length - 1} more)`;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setOpen((o) => !o);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const actions: PaletteAction[] = [
+    { label: "Submit graph", onSelect: onSubmit, disabled: pending },
+    { label: "Run test split", onSelect: onRun, disabled: pending || !activeRevisionId },
+    { label: "Roll back", onSelect: onRollback, disabled: pending || !lastWorkingRevisionId },
+    { label: demoRunning ? "Running demo…" : "Run demo", onSelect: onRunDemo, disabled: pending || demoRunning },
+    { label: "Reset demo", onSelect: onResetDemo, disabled: pending || demoRunning },
+    ...NODE_TYPES.map((t) => ({ label: `Add ${t.label}`, onSelect: () => onAddNode(t.kind) })),
+  ];
+  const hasMessage = requestError != null || validationErrors.length > 0;
+
+  return (
+    <>
+      <div className="surface-float absolute left-4 top-4 flex h-9 items-center gap-2 px-3 text-sm">
+        <span className="font-semibold">Dovetail</span>
+        <span className="text-muted-foreground">/</span>
+        <span className="font-mono tabular-nums">{activeRevisionId ?? PLACEHOLDER}</span>
+        <LiveDot status={connection} />
+      </div>
+      <div className="absolute right-4 top-4 flex gap-2">
+        <Button variant="outline" onClick={() => setOpen(true)}>
+          Actions <kbd className="font-mono text-xs text-muted-foreground">⌘K</kbd>
+        </Button>
+        <Button onClick={onRun} disabled={pending || !activeRevisionId}>
+          Run
+        </Button>
+      </div>
+      {hasMessage ? (
+        <div role="alert" className="surface-float absolute left-1/2 top-16 max-w-xl -translate-x-1/2 px-3 py-2 text-xs text-destructive">
+          {requestError != null ? <p>{requestError}</p> : null}
+          {validationErrors.length > 0 ? (
+            <ul>
+              {validationErrors.map((e, i) => (
+                <li key={i}>{errorText(e)}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+      {open && <CommandPalette open onClose={() => setOpen(false)} actions={actions} />}
+    </>
+  );
 }
 
 function Field({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
@@ -114,7 +119,7 @@ function Field({ label, value, mono }: { label: string; value: string; mono?: bo
   );
 }
 
-function VitalSignsList({
+export function VitalSignsList({
   vitals,
   majorityBaseline,
 }: {
@@ -153,18 +158,19 @@ function VitalSignsList({
   );
 }
 
-function ConnectionIndicator({ status }: { status: ConnectionStatus }) {
+function LiveDot({ status }: { status: ConnectionStatus }) {
   const meta = CONNECTION_META[status];
   return (
-    <Badge
-      variant="outline"
+    <span
       role="status"
       aria-label={`Event stream: ${meta.label}`}
       data-connection={status}
-      className={meta.className}
+      className="relative inline-grid size-2 place-items-center"
     >
-      <span aria-hidden="true">{meta.icon}</span>
-      {meta.label}
-    </Badge>
+      {status === "open" && (
+        <span className={cn("absolute inset-0 animate-ping rounded-full opacity-40 motion-reduce:hidden", meta.dot)} />
+      )}
+      <span className={cn("relative size-2 rounded-full", meta.dot)} />
+    </span>
   );
 }

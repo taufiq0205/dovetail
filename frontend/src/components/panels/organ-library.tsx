@@ -7,7 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import type { NodeKind, OrganMetadata, PortType } from "@/lib/types";
 
-const NODE_TYPES: { kind: NodeKind; label: string }[] = [
+export const NODE_TYPES: { kind: NodeKind; label: string }[] = [
   { kind: "Data_Source", label: "Data source" },
   { kind: "Preprocessor", label: "Preprocessor" },
   { kind: "Combiner", label: "Combiner" },
