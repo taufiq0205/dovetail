@@ -85,7 +85,7 @@
   - Record the result (pass or the defects seen) in the PR description
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 3.4_
 
-- [-] 7. Commit and open the pull request
+- [x] 7. Commit and open the pull request
   - Run `git status` and `git diff`; stage files by name (tests, `event-panel.tsx`, `recovery-card.tsx`, `event-panel.test.tsx`, and the spec files); do not stage build output or `.env`
   - Commit in small, imperative-mood commits (subject of 72 characters or fewer), for example "Fix recovery card label, vitals, and chart overlap"
   - Run `git pull --rebase`, re-run tests and lint, then `git push -u origin fix/recovery-card-overlap`

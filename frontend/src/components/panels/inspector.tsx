@@ -34,7 +34,7 @@ export function Inspector({ node, organ, actions }: InspectorProps) {
   return (
     <div className="flex flex-col gap-4 p-4" data-node-id={contract.node_id}>
       <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-2 pr-8">
           <h2 className="truncate text-sm font-medium" title={contract.node_id}>
             {contract.node_id}
           </h2>

@@ -62,10 +62,12 @@ export function AppShell({ topBar, organLibrary, canvas, inspector, eventLog, re
           {tool === "library" ? organLibrary : eventLog}
         </div>
       )}
-      {inspector}
-      <section data-region="recovery" className="absolute bottom-4 right-4">
-        {recovery}
-      </section>
+      <div className="pointer-events-none absolute bottom-4 right-4 top-16 flex flex-col items-end justify-end gap-4">
+        <div className="pointer-events-auto flex min-h-0 flex-col">{inspector}</div>
+        <section data-region="recovery" className="pointer-events-auto shrink-0">
+          {recovery}
+        </section>
+      </div>
     </div>
   );
 }
