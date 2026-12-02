@@ -24,6 +24,279 @@
         "chatSessionId": "sess_76311de3-8a43-489a-9556-a95af269581f",
         "timestamp": 1796187415951
       }
+    ],
+    "3.1 Add the custom flow edge": [
+      {
+        "executionId": "44ee1694-217c-4ffd-a8b5-7520b921fd80",
+        "chatSessionId": "sess_d252510a-3f3d-4b9e-beb9-e36cc2cf21b7",
+        "timestamp": 1796196126771
+      },
+      {
+        "executionId": "44ee1694-217c-4ffd-a8b5-7520b921fd80",
+        "chatSessionId": "sess_d252510a-3f3d-4b9e-beb9-e36cc2cf21b7",
+        "timestamp": 1796196608927
+      }
+    ],
+    "3.2 Restyle StatusBadge and NodeShell": [
+      {
+        "executionId": "44ee1694-217c-4ffd-a8b5-7520b921fd80",
+        "chatSessionId": "sess_d252510a-3f3d-4b9e-beb9-e36cc2cf21b7",
+        "timestamp": 1796196127517
+      },
+      {
+        "executionId": "44ee1694-217c-4ffd-a8b5-7520b921fd80",
+        "chatSessionId": "sess_d252510a-3f3d-4b9e-beb9-e36cc2cf21b7",
+        "timestamp": 1796196608970
+      }
+    ],
+    "3.3 Update canvas.tsx: routed edges, buildNode, entrance remount": [
+      {
+        "executionId": "44ee1694-217c-4ffd-a8b5-7520b921fd80",
+        "chatSessionId": "sess_d252510a-3f3d-4b9e-beb9-e36cc2cf21b7",
+        "timestamp": 1796196615960
+      },
+      {
+        "executionId": "3fc64a10-49c5-4f27-8461-0a00b6260042",
+        "chatSessionId": "sess_d252510a-3f3d-4b9e-beb9-e36cc2cf21b7",
+        "timestamp": 1796203011239
+      },
+      {
+        "executionId": "f9be7588-d821-49c2-940d-7162679dd317",
+        "chatSessionId": "sess_d252510a-3f3d-4b9e-beb9-e36cc2cf21b7",
+        "timestamp": 1796204061009
+      }
+    ],
+    "3. Restyle the canvas": [
+      {
+        "executionId": "f9be7588-d821-49c2-940d-7162679dd317",
+        "chatSessionId": "sess_d252510a-3f3d-4b9e-beb9-e36cc2cf21b7",
+        "timestamp": 1796204061060
+      }
+    ],
+    "4.1 Add the command palette": [
+      {
+        "executionId": "7719beb5-1776-4278-9737-9ba6fd8ae000",
+        "chatSessionId": "sess_9ae467e1-4e7b-4a00-8b55-f65921c53636",
+        "timestamp": 1796209293358
+      },
+      {
+        "executionId": "7719beb5-1776-4278-9737-9ba6fd8ae000",
+        "chatSessionId": "sess_9ae467e1-4e7b-4a00-8b55-f65921c53636",
+        "timestamp": 1796209369950
+      }
+    ],
+    "4.2 Rewrite TopBar as floating chrome": [
+      {
+        "executionId": "7719beb5-1776-4278-9737-9ba6fd8ae000",
+        "chatSessionId": "sess_9ae467e1-4e7b-4a00-8b55-f65921c53636",
+        "timestamp": 1796209370368
+      },
+      {
+        "executionId": "7719beb5-1776-4278-9737-9ba6fd8ae000",
+        "chatSessionId": "sess_9ae467e1-4e7b-4a00-8b55-f65921c53636",
+        "timestamp": 1796209484344
+      }
+    ],
+    "4. Build the floating top chrome": [
+      {
+        "executionId": "7719beb5-1776-4278-9737-9ba6fd8ae000",
+        "chatSessionId": "sess_9ae467e1-4e7b-4a00-8b55-f65921c53636",
+        "timestamp": 1796209484389
+      }
+    ],
+    "5.1 Rewrite AppShell as the floating layout": [
+      {
+        "executionId": "eecc6dae-7d15-48d3-b377-c60c8d590cb2",
+        "chatSessionId": "sess_0cf5f3ac-9996-480b-9301-da191ef6bdf0",
+        "timestamp": 1796209595043
+      },
+      {
+        "executionId": "eecc6dae-7d15-48d3-b377-c60c8d590cb2",
+        "chatSessionId": "sess_0cf5f3ac-9996-480b-9301-da191ef6bdf0",
+        "timestamp": 1796209901678
+      }
+    ],
+    "5.2 Fit library and event panel content into popovers": [
+      {
+        "executionId": "eecc6dae-7d15-48d3-b377-c60c8d590cb2",
+        "chatSessionId": "sess_0cf5f3ac-9996-480b-9301-da191ef6bdf0",
+        "timestamp": 1796209595461
+      },
+      {
+        "executionId": "eecc6dae-7d15-48d3-b377-c60c8d590cb2",
+        "chatSessionId": "sess_0cf5f3ac-9996-480b-9301-da191ef6bdf0",
+        "timestamp": 1796209902201
+      }
+    ],
+    "5. Build the toolbar and popovers": [
+      {
+        "executionId": "eecc6dae-7d15-48d3-b377-c60c8d590cb2",
+        "chatSessionId": "sess_0cf5f3ac-9996-480b-9301-da191ef6bdf0",
+        "timestamp": 1796209902241
+      }
+    ],
+    "6. Show the Inspector as a selection-only card": [
+      {
+        "executionId": "6e6010dd-0b57-4ca7-8250-4522edb1e6ed",
+        "chatSessionId": "sess_69b36cdd-a2ac-4ada-9d53-b97b84fca3c8",
+        "timestamp": 1796209933724
+      },
+      {
+        "executionId": "6e6010dd-0b57-4ca7-8250-4522edb1e6ed",
+        "chatSessionId": "sess_69b36cdd-a2ac-4ada-9d53-b97b84fca3c8",
+        "timestamp": 1796210060544
+      }
+    ],
+    "7. Add the Recovery card": [
+      {
+        "executionId": "4c4ef23c-f33f-42c7-83ae-bd669a3aec4f",
+        "chatSessionId": "sess_864f2c55-bafb-49d0-a442-bf08ad7ebd3b",
+        "timestamp": 1796210081150
+      },
+      {
+        "executionId": "4c4ef23c-f33f-42c7-83ae-bd669a3aec4f",
+        "chatSessionId": "sess_864f2c55-bafb-49d0-a442-bf08ad7ebd3b",
+        "timestamp": 1796210206239
+      }
+    ],
+    "8. Wire the Editor into the new shell": [
+      {
+        "executionId": "834d5ba0-cd7a-4a5d-8eb9-986ce64dc42d",
+        "chatSessionId": "sess_2cfe52e8-1ce5-4064-b01f-8d39e583e6ce",
+        "timestamp": 1796210268874
+      },
+      {
+        "executionId": "834d5ba0-cd7a-4a5d-8eb9-986ce64dc42d",
+        "chatSessionId": "sess_2cfe52e8-1ce5-4064-b01f-8d39e583e6ce",
+        "timestamp": 1796210464108
+      }
+    ],
+    "9.1 Stub matchMedia in the test setup": [
+      {
+        "executionId": "c3b8aa5a-25e9-42ed-81a1-4b525c05d45c",
+        "chatSessionId": "sess_febbbe25-10de-4edd-a368-1d905f02779c",
+        "timestamp": 1796210539144
+      },
+      {
+        "executionId": "c3b8aa5a-25e9-42ed-81a1-4b525c05d45c",
+        "chatSessionId": "sess_febbbe25-10de-4edd-a368-1d905f02779c",
+        "timestamp": 1796210633981
+      }
+    ],
+    "9.2 Update top-bar tests for the floating chrome": [
+      {
+        "executionId": "c3b8aa5a-25e9-42ed-81a1-4b525c05d45c",
+        "chatSessionId": "sess_febbbe25-10de-4edd-a368-1d905f02779c",
+        "timestamp": 1796210641407
+      },
+      {
+        "executionId": "c3b8aa5a-25e9-42ed-81a1-4b525c05d45c",
+        "chatSessionId": "sess_febbbe25-10de-4edd-a368-1d905f02779c",
+        "timestamp": 1796211025354
+      }
+    ],
+    "9.3 Update event-panel, canvas and theme tests": [
+      {
+        "executionId": "c3b8aa5a-25e9-42ed-81a1-4b525c05d45c",
+        "chatSessionId": "sess_febbbe25-10de-4edd-a368-1d905f02779c",
+        "timestamp": 1796210641448
+      },
+      {
+        "executionId": "c3b8aa5a-25e9-42ed-81a1-4b525c05d45c",
+        "chatSessionId": "sess_febbbe25-10de-4edd-a368-1d905f02779c",
+        "timestamp": 1796210821877
+      }
+    ],
+    "9.4 Add command palette example tests": [
+      {
+        "executionId": "c3b8aa5a-25e9-42ed-81a1-4b525c05d45c",
+        "chatSessionId": "sess_febbbe25-10de-4edd-a368-1d905f02779c",
+        "timestamp": 1796210641492
+      },
+      {
+        "executionId": "c3b8aa5a-25e9-42ed-81a1-4b525c05d45c",
+        "chatSessionId": "sess_febbbe25-10de-4edd-a368-1d905f02779c",
+        "timestamp": 1796211026061
+      }
+    ],
+    "9.9 Add Inspector card tests": [
+      {
+        "executionId": "c3b8aa5a-25e9-42ed-81a1-4b525c05d45c",
+        "chatSessionId": "sess_febbbe25-10de-4edd-a368-1d905f02779c",
+        "timestamp": 1796210641738
+      },
+      {
+        "executionId": "c3b8aa5a-25e9-42ed-81a1-4b525c05d45c",
+        "chatSessionId": "sess_febbbe25-10de-4edd-a368-1d905f02779c",
+        "timestamp": 1796210821810
+      }
+    ],
+    "9.10 Add Recovery card tests, including motion": [
+      {
+        "executionId": "c3b8aa5a-25e9-42ed-81a1-4b525c05d45c",
+        "chatSessionId": "sess_febbbe25-10de-4edd-a368-1d905f02779c",
+        "timestamp": 1796210642141
+      },
+      {
+        "executionId": "c3b8aa5a-25e9-42ed-81a1-4b525c05d45c",
+        "chatSessionId": "sess_febbbe25-10de-4edd-a368-1d905f02779c",
+        "timestamp": 1796210821923
+      }
+    ],
+    "9.12 Add AppShell tests": [
+      {
+        "executionId": "c3b8aa5a-25e9-42ed-81a1-4b525c05d45c",
+        "chatSessionId": "sess_febbbe25-10de-4edd-a368-1d905f02779c",
+        "timestamp": 1796210822457
+      },
+      {
+        "executionId": "c3b8aa5a-25e9-42ed-81a1-4b525c05d45c",
+        "chatSessionId": "sess_febbbe25-10de-4edd-a368-1d905f02779c",
+        "timestamp": 1796210908827
+      }
+    ],
+    "9.15 Update Playwright selectors": [
+      {
+        "executionId": "c3b8aa5a-25e9-42ed-81a1-4b525c05d45c",
+        "chatSessionId": "sess_febbbe25-10de-4edd-a368-1d905f02779c",
+        "timestamp": 1796210822839
+      },
+      {
+        "executionId": "c3b8aa5a-25e9-42ed-81a1-4b525c05d45c",
+        "chatSessionId": "sess_febbbe25-10de-4edd-a368-1d905f02779c",
+        "timestamp": 1796210908879
+      }
+    ],
+    "9. Update and add tests": [
+      {
+        "executionId": "c3b8aa5a-25e9-42ed-81a1-4b525c05d45c",
+        "chatSessionId": "sess_febbbe25-10de-4edd-a368-1d905f02779c",
+        "timestamp": 1796211026107
+      }
+    ],
+    "10. Final checkpoint: ensure all tests pass": [
+      {
+        "executionId": "8cef3405-fb9f-488e-b3c8-4474a61b3df0",
+        "chatSessionId": "sess_b0350bba-c8d8-498c-888f-47077f72ce77",
+        "timestamp": 1796211148653
+      },
+      {
+        "executionId": "8cef3405-fb9f-488e-b3c8-4474a61b3df0",
+        "chatSessionId": "sess_b0350bba-c8d8-498c-888f-47077f72ce77",
+        "timestamp": 1796211255049
+      }
+    ],
+    "11. Open the pull request": [
+      {
+        "executionId": "4030c2d5-339a-460b-831b-32fa697be48e",
+        "chatSessionId": "sess_cf2429ff-3c99-49f6-90bd-3b51cb0dc308",
+        "timestamp": 1796211488452
+      },
+      {
+        "executionId": "4030c2d5-339a-460b-831b-32fa697be48e",
+        "chatSessionId": "sess_cf2429ff-3c99-49f6-90bd-3b51cb0dc308",
+        "timestamp": 1796211602621
+      }
     ]
   }
 }
