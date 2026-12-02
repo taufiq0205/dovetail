@@ -1,10 +1,11 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ReactFlowProvider } from "@xyflow/react";
+import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
 import { X } from "lucide-react";
-import { Canvas } from "@/components/canvas/canvas";
+import { Canvas, buildNode } from "@/components/canvas/canvas";
 import { AppShell } from "@/components/layout/app-shell";
-import { EventPanel } from "@/components/panels/event-panel";
+import { EventLog } from "@/components/panels/event-panel";
+import { RecoveryCard } from "@/components/panels/recovery-card";
 import { FailureControls } from "@/components/panels/failure-controls";
 import { Button } from "@/components/ui/button";
 import { Inspector } from "@/components/panels/inspector";
@@ -16,7 +17,7 @@ import { useEventStream } from "@/hooks/use-event-stream";
 import { useGraphActions } from "@/hooks/use-graph-actions";
 import { ApiError, getActiveGraph, getComparison, getGraph, listOrgans } from "@/lib/api";
 import { useGraphStore } from "@/lib/store";
-import type { OrganMetadata } from "@/lib/types";
+import type { NodeKind, OrganMetadata } from "@/lib/types";
 
 // 404 means "nothing yet" (no active revision, no comparison), which is a normal start state.
 const unlessMissing = (what: string) => (err: unknown) => {
@@ -59,6 +60,11 @@ function EditorTopBar() {
   const onRunDemo = useCallback(async () => {
     if (await demoRun()) await showActive(useGraphStore.getState().activeRevisionId);
   }, [demoRun, showActive]);
+  const { screenToFlowPosition } = useReactFlow();
+  const onAddNode = useCallback((kind: NodeKind) => {
+    const { nodes, addNode } = useGraphStore.getState();
+    addNode(buildNode({ kind }, screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 }), nodes));
+  }, [screenToFlowPosition]);
   const onResetDemo = useCallback(async () => showActive(await demoReset()), [demoReset, showActive]);
   return (
     <TopBar
@@ -70,7 +76,7 @@ function EditorTopBar() {
       onRollback={() => void onRollback()}
       onRunDemo={() => void onRunDemo()}
       onResetDemo={() => void onResetDemo()}
-      onAddNode={() => {}} // temporary: task 8 wires this to buildNode
+      onAddNode={onAddNode}
       demoRunning={demoRunning}
       pending={pending}
       validationErrors={validationErrors}
@@ -116,10 +122,14 @@ export function EditorInspector({ organs, candidate, onTrained }: { organs: Orga
   );
 }
 
-function EditorEventPanel() {
-  const events = useGraphStore((s) => s.events);
+function EditorEventLog() {
+  return <EventLog events={useGraphStore((s) => s.events)} />;
+}
+
+function EditorRecovery() {
   const comparison = useGraphStore((s) => s.comparison);
-  return <EventPanel events={events} comparison={comparison} />;
+  const vitalSigns = useGraphStore((s) => s.vitalSigns);
+  return <RecoveryCard comparison={comparison} vitalSigns={vitalSigns} />;
 }
 
 /** The Editor page: all panels bound to the graph store and the Event_Stream (R18.1, R18.2, R16.3). */
@@ -162,8 +172,8 @@ export function Editor() {
         organLibrary={<OrganLibrary organs={organs} candidates={candidates} selectedCandidate={candidate} onSelectCandidate={setCandidate} />}
         canvas={<Canvas />}
         inspector={<EditorInspector organs={organs} candidate={candidate} onTrained={onTrained} />}
-        eventLog={<EditorEventPanel />}
-        recovery={null}
+        eventLog={<EditorEventLog />}
+        recovery={<EditorRecovery />}
       />
     </ReactFlowProvider>
   );

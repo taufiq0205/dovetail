@@ -1,7 +1,16 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { Comparison, RunEvent } from "@/lib/types";
-import { EventPanel } from "./event-panel";
+import { EventLog, RunComparison } from "./event-panel";
+import type { Comparison, RunEvent } from "@/lib/types";
+
+// Test-local stand-in for the removed EventPanel wrapper; task 9 reworks these tests.
+const EventPanel = ({ events, comparison }: { events: RunEvent[]; comparison: Comparison | null }) => (
+  <>
+    <EventLog events={events} />
+    <RunComparison comparison={comparison} />
+  </>
+);
 
 const comparison: Comparison = {
   rows: [

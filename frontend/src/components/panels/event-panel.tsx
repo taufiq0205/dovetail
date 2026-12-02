@@ -35,20 +35,6 @@ function formatTime(timestamp: string) {
     : date.toLocaleTimeString("en-GB", { hour12: false });
 }
 
-export interface EventPanelProps {
-  events: RunEvent[];
-  comparison: Comparison | null;
-}
-
-export function EventPanel({ events, comparison }: EventPanelProps) {
-  return (
-    <div className="grid h-full min-h-0 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <EventLog events={events} />
-      <RunComparison comparison={comparison} />
-    </div>
-  );
-}
-
 const num = (v: unknown) => (typeof v === "number" ? formatMetric(v) : "—");
 
 /** Summary line for demo events (R19.3); null for every other event type. */
