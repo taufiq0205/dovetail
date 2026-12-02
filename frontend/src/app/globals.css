@@ -117,26 +117,29 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
-/* Graphite theme (keep in sync with src/lib/theme.ts). The app is dark-only. */
+/* Near-black theme (keep in sync with src/lib/theme.ts). The app is dark-only. */
 .dark {
-  --background: #16181c;
-  --foreground: #e6e8eb;
-  --card: #1e2127;
-  --card-foreground: #e6e8eb;
-  --popover: #272b33;
-  --popover-foreground: #e6e8eb;
-  --secondary: #272b33;
-  --muted: #272b33;
-  --muted-foreground: #a3aab5;
-  --accent: #272b33;
-  --border: #363b45;
-  --input: #363b45;
-  --panel: #1e2127;
-  --panel-raised: #272b33;
-  --state-healthy: #2dd4bf;
-  --state-degraded: #f59e0b;
-  --state-failed: #f87171;
-  --state-recovering: #60a5fa;
+  --background: #08090a;
+  --foreground: #f7f8f8;
+  --card: #0f1011;
+  --card-foreground: #f7f8f8;
+  --popover: #141516;
+  --popover-foreground: #f7f8f8;
+  --primary: #5e6ad2;
+  --primary-foreground: #ffffff;
+  --secondary: #141516;
+  --muted: #141516;
+  --muted-foreground: #8a8f98;
+  --accent: #141516;
+  --border: #23252a;
+  --input: #23252a;
+  --ring: #7170ff;
+  --panel: #0f1011;
+  --panel-raised: #141516;
+  --state-healthy: #4cb782;
+  --state-degraded: #f2994a;
+  --state-failed: #eb5757;
+  --state-recovering: #7170ff;
   --state-idle: #9ca3af;
 }
 @theme inline {
@@ -158,5 +161,62 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+@utility surface-float {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--panel) 90%, transparent);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(8px);
+}
+
+@keyframes edge-march {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+.edge-march {
+  animation: edge-march 0.8s linear infinite;
+}
+
+/* Recovery stage bars fill from empty; copied from the prototype MOTION_CSS. */
+@keyframes l-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.l-grow {
+  transform-origin: left;
+  animation: l-grow 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Staggered node entrance in graph order; DOM order of .react-flow__node follows the nodes array. */
+.react-flow__node:nth-child(2) .node-enter { animation-delay: 60ms; }
+.react-flow__node:nth-child(3) .node-enter { animation-delay: 120ms; }
+.react-flow__node:nth-child(4) .node-enter { animation-delay: 180ms; }
+.react-flow__node:nth-child(5) .node-enter { animation-delay: 240ms; }
+.react-flow__node:nth-child(6) .node-enter { animation-delay: 300ms; }
+.react-flow__node:nth-child(7) .node-enter { animation-delay: 360ms; }
+.react-flow__node:nth-child(8) .node-enter { animation-delay: 420ms; }
+.react-flow__node:nth-child(n + 9) .node-enter { animation-delay: 480ms; }
+
+/* No colorMode prop in this @xyflow/react version: theme through its CSS variables. */
+.react-flow {
+  --xy-background-color: transparent;
+  --xy-background-pattern-color: rgb(255 255 255 / 0.07);
+  --xy-edge-stroke: rgb(255 255 255 / 0.16);
+  --xy-controls-button-background-color: var(--panel-raised);
+  --xy-controls-button-color: var(--foreground);
+  --xy-controls-button-border-color: var(--border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

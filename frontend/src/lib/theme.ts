@@ -1,18 +1,19 @@
-/** Dark graphite theme tokens. Mirrored in globals.css; the contrast test (task 9.15) imports these. */
+/** Near-black theme tokens. Mirrored in globals.css; theme.test.ts checks mirror and contrast. */
 export const theme = {
-  background: "#16181c",
-  panel: "#1e2127",
-  panelRaised: "#272b33",
-  border: "#363b45",
-  text: "#e6e8eb",
-  textMuted: "#a3aab5",
+  background: "#08090a",
+  panel: "#0f1011",
+  panelRaised: "#141516",
+  border: "#23252a",
+  text: "#f7f8f8",
+  textMuted: "#8a8f98",
+  accent: "#5e6ad2",
 } as const;
 
 export const stateColors = {
-  healthy: "#2dd4bf",
-  degraded: "#f59e0b",
-  failed: "#f87171",
-  recovering: "#60a5fa",
+  healthy: "#4cb782",
+  degraded: "#f2994a",
+  failed: "#eb5757",
+  recovering: "#7170ff",
   idle: "#9ca3af",
 } as const;
 
