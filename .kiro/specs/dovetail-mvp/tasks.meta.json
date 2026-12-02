@@ -1,0 +1,1923 @@
+{
+  "pbtResults": {
+    "2.2 Write property test for split disjointness and coverage": {
+      "status": "passed",
+      "lastRunTimestamp": 1796022312206
+    },
+    "2.4 Write property test for invalid scenario configs": {
+      "status": "passed",
+      "lastRunTimestamp": 1796022330879
+    },
+    "3.3 Write property test for unavailable artifacts": {
+      "status": "passed",
+      "lastRunTimestamp": 1796024137524
+    },
+    "3.6 Write property test for training determinism": {
+      "status": "passed",
+      "lastRunTimestamp": 1796024232454
+    },
+    "3.5 Write property test for artifact round-trip": {
+      "status": "passed",
+      "lastRunTimestamp": 1796024529104
+    },
+    "5.5 Write property test for missing organ references": {
+      "status": "passed",
+      "lastRunTimestamp": 1796036917319
+    },
+    "6.5 Write property test for the majority-class baseline": {
+      "status": "passed",
+      "lastRunTimestamp": 1796038232849
+    },
+    "6.11 Write property test for the row-count invariant": {
+      "status": "passed",
+      "lastRunTimestamp": 1796038646496
+    },
+    "6.12 Write property test for execution determinism": {
+      "status": "passed",
+      "lastRunTimestamp": 1796038660844
+    },
+    "6.13 Write property test for the history record count": {
+      "status": "passed",
+      "lastRunTimestamp": 1796038672458
+    },
+    "7.2 Write property test for revision retention": {
+      "status": "passed",
+      "lastRunTimestamp": 1796041077249
+    },
+    "11.3 Write property test for failure detection": {
+      "status": "passed",
+      "lastRunTimestamp": 1796053124642
+    },
+    "13.2 Write property test for adapter alignment": {
+      "status": "passed",
+      "lastRunTimestamp": 1796055100072
+    },
+    "13.3 Write property test for adapter round-trip": {
+      "status": "passed",
+      "lastRunTimestamp": 1796055110848
+    },
+    "13.6 Write property test for incompatible candidates": {
+      "status": "passed",
+      "lastRunTimestamp": 1796055307067
+    },
+    "13.7 Write property test for threshold-gated activation": {
+      "status": "passed",
+      "lastRunTimestamp": 1796055343826
+    },
+    "15.4 Write property test for student eligibility": {
+      "status": "passed",
+      "lastRunTimestamp": 1796097624215
+    },
+    "15.8 Write property test for the availability precondition": {
+      "status": "passed",
+      "lastRunTimestamp": 1796097840521
+    },
+    "15.7 Write property test for history scoping": {
+      "status": "passed",
+      "lastRunTimestamp": 1796097855639
+    },
+    "15.9 Write property test for the record-count precondition": {
+      "status": "passed",
+      "lastRunTimestamp": 1796097874820
+    },
+    "15.10 Write property test for label exclusion": {
+      "status": "passed",
+      "lastRunTimestamp": 1796097882601
+    },
+    "17.5 Write property test for Run_Event fields": {
+      "status": "failed",
+      "failingExample": "ops=['reconstruct'] -> RunEvent(event_type='reconstruction_step', revision_id='', run_id=None, node_ids=[], payload={'step': 'rejected_precondition', ...}); revision_id is empty (services/reconstruction.py:143 emits make_event(\"reconstruction_step\", \"\", None, [], ...))",
+      "lastRunTimestamp": 1796115433435
+    }
+  },
+  "executionHistory": {
+    "1.1 Scaffold the uv-managed FastAPI backend": [
+      {
+        "executionId": "f3a13d64-d7bc-47c6-89f9-294e1abeaf1a",
+        "chatSessionId": "sess_7bce801b-5d99-4ec9-8736-e9d84105cc3c",
+        "timestamp": 1796012270950
+      },
+      {
+        "executionId": "f3a13d64-d7bc-47c6-89f9-294e1abeaf1a",
+        "chatSessionId": "sess_7bce801b-5d99-4ec9-8736-e9d84105cc3c",
+        "timestamp": 1796013202321
+      }
+    ],
+    "1.2 Scaffold the pnpm-managed Next.js frontend": [
+      {
+        "executionId": "f3a13d64-d7bc-47c6-89f9-294e1abeaf1a",
+        "chatSessionId": "sess_7bce801b-5d99-4ec9-8736-e9d84105cc3c",
+        "timestamp": 1796012271002
+      },
+      {
+        "executionId": "f3a13d64-d7bc-47c6-89f9-294e1abeaf1a",
+        "chatSessionId": "sess_7bce801b-5d99-4ec9-8736-e9d84105cc3c",
+        "timestamp": 1796013202634
+      }
+    ],
+    "1.3 Commit the Dry Bean dataset and the Scenario_Config": [
+      {
+        "executionId": "f3a13d64-d7bc-47c6-89f9-294e1abeaf1a",
+        "chatSessionId": "sess_7bce801b-5d99-4ec9-8736-e9d84105cc3c",
+        "timestamp": 1796012271176
+      },
+      {
+        "executionId": "f3a13d64-d7bc-47c6-89f9-294e1abeaf1a",
+        "chatSessionId": "sess_7bce801b-5d99-4ec9-8736-e9d84105cc3c",
+        "timestamp": 1796013203215
+      }
+    ],
+    "1. Scaffold the project and commit the scenario": [
+      {
+        "executionId": "f3a13d64-d7bc-47c6-89f9-294e1abeaf1a",
+        "chatSessionId": "sess_7bce801b-5d99-4ec9-8736-e9d84105cc3c",
+        "timestamp": 1796013203262
+      }
+    ],
+    "2. Implement the scenario loader and deterministic splits": [
+      {
+        "executionId": "3076e089-6dcf-4c60-a5fc-3d9cffb28a12",
+        "chatSessionId": "sess_d4c983ef-a90d-46ae-8760-6583e116bc3b",
+        "timestamp": 1796022480863
+      },
+      {
+        "executionId": "3076e089-6dcf-4c60-a5fc-3d9cffb28a12",
+        "chatSessionId": "sess_d4c983ef-a90d-46ae-8760-6583e116bc3b",
+        "timestamp": 1796022558232
+      },
+      {
+        "executionId": "70fb8646-6d88-42d7-b45a-a7b8c3156ad3",
+        "chatSessionId": "sess_d4c983ef-a90d-46ae-8760-6583e116bc3b",
+        "timestamp": 1796022637543
+      },
+      {
+        "executionId": "70fb8646-6d88-42d7-b45a-a7b8c3156ad3",
+        "chatSessionId": "sess_d4c983ef-a90d-46ae-8760-6583e116bc3b",
+        "timestamp": 1796022696482
+      },
+      {
+        "executionId": "8fda49b8-4488-4384-8ec4-ad402ca5ef62",
+        "chatSessionId": "sess_d4c983ef-a90d-46ae-8760-6583e116bc3b",
+        "timestamp": 1796022730865
+      },
+      {
+        "executionId": "8fda49b8-4488-4384-8ec4-ad402ca5ef62",
+        "chatSessionId": "sess_d4c983ef-a90d-46ae-8760-6583e116bc3b",
+        "timestamp": 1796022757168
+      },
+      {
+        "executionId": "7614ee33-8b56-4553-89d7-fb3cd076d5b0",
+        "chatSessionId": "sess_d4c983ef-a90d-46ae-8760-6583e116bc3b",
+        "timestamp": 1796023270955
+      },
+      {
+        "executionId": "7614ee33-8b56-4553-89d7-fb3cd076d5b0",
+        "chatSessionId": "sess_d4c983ef-a90d-46ae-8760-6583e116bc3b",
+        "timestamp": 1796023306264
+      },
+      {
+        "executionId": "f701ed1e-a2f8-4226-8a01-fafcf1279b5d",
+        "chatSessionId": "sess_d4c983ef-a90d-46ae-8760-6583e116bc3b",
+        "timestamp": 1796023622977
+      },
+      {
+        "executionId": "f701ed1e-a2f8-4226-8a01-fafcf1279b5d",
+        "chatSessionId": "sess_d4c983ef-a90d-46ae-8760-6583e116bc3b",
+        "timestamp": 1796023691088
+      }
+    ],
+    "2.1 Implement `ScenarioConfig`, `Scenario`, and `load_scenario`": [
+      {
+        "executionId": "87fe45b1-3b43-41ad-ad78-e8ffd687cf47",
+        "chatSessionId": "sess_d4c983ef-a90d-46ae-8760-6583e116bc3b",
+        "timestamp": 1796021552093
+      },
+      {
+        "executionId": "87fe45b1-3b43-41ad-ad78-e8ffd687cf47",
+        "chatSessionId": "sess_d4c983ef-a90d-46ae-8760-6583e116bc3b",
+        "timestamp": 1796022278651
+      }
+    ],
+    "2.2 Write property test for split disjointness and coverage": [
+      {
+        "executionId": "87fe45b1-3b43-41ad-ad78-e8ffd687cf47",
+        "chatSessionId": "sess_d4c983ef-a90d-46ae-8760-6583e116bc3b",
+        "timestamp": 1796022285236
+      },
+      {
+        "executionId": "87fe45b1-3b43-41ad-ad78-e8ffd687cf47",
+        "chatSessionId": "sess_d4c983ef-a90d-46ae-8760-6583e116bc3b",
+        "timestamp": 1796022346952
+      }
+    ],
+    "2.3 Write property test for split determinism": [
+      {
+        "executionId": "87fe45b1-3b43-41ad-ad78-e8ffd687cf47",
+        "chatSessionId": "sess_d4c983ef-a90d-46ae-8760-6583e116bc3b",
+        "timestamp": 1796022285296
+      },
+      {
+        "executionId": "87fe45b1-3b43-41ad-ad78-e8ffd687cf47",
+        "chatSessionId": "sess_d4c983ef-a90d-46ae-8760-6583e116bc3b",
+        "timestamp": 1796022347729
+      }
+    ],
+    "2.4 Write property test for invalid scenario configs": [
+      {
+        "executionId": "87fe45b1-3b43-41ad-ad78-e8ffd687cf47",
+        "chatSessionId": "sess_d4c983ef-a90d-46ae-8760-6583e116bc3b",
+        "timestamp": 1796022285608
+      },
+      {
+        "executionId": "87fe45b1-3b43-41ad-ad78-e8ffd687cf47",
+        "chatSessionId": "sess_d4c983ef-a90d-46ae-8760-6583e116bc3b",
+        "timestamp": 1796022348081
+      }
+    ],
+    "3.1 Implement artifact storage and the Model_Registry": [
+      {
+        "executionId": "5234f0cd-cdb0-4010-9288-6700a45579e1",
+        "chatSessionId": "sess_7dca89c1-b439-4b13-bf30-d5c6ae98cca6",
+        "timestamp": 1796023815070
+      },
+      {
+        "executionId": "5234f0cd-cdb0-4010-9288-6700a45579e1",
+        "chatSessionId": "sess_7dca89c1-b439-4b13-bf30-d5c6ae98cca6",
+        "timestamp": 1796024074194
+      }
+    ],
+    "3.2 Write property test for registry versioning": [
+      {
+        "executionId": "5234f0cd-cdb0-4010-9288-6700a45579e1",
+        "chatSessionId": "sess_7dca89c1-b439-4b13-bf30-d5c6ae98cca6",
+        "timestamp": 1796024081474
+      },
+      {
+        "executionId": "5234f0cd-cdb0-4010-9288-6700a45579e1",
+        "chatSessionId": "sess_7dca89c1-b439-4b13-bf30-d5c6ae98cca6",
+        "timestamp": 1796024168177
+      }
+    ],
+    "3.3 Write property test for unavailable artifacts": [
+      {
+        "executionId": "5234f0cd-cdb0-4010-9288-6700a45579e1",
+        "chatSessionId": "sess_7dca89c1-b439-4b13-bf30-d5c6ae98cca6",
+        "timestamp": 1796024081510
+      },
+      {
+        "executionId": "5234f0cd-cdb0-4010-9288-6700a45579e1",
+        "chatSessionId": "sess_7dca89c1-b439-4b13-bf30-d5c6ae98cca6",
+        "timestamp": 1796024168224
+      }
+    ],
+    "3.4 Implement the Trainer for the three base organs": [
+      {
+        "executionId": "5234f0cd-cdb0-4010-9288-6700a45579e1",
+        "chatSessionId": "sess_7dca89c1-b439-4b13-bf30-d5c6ae98cca6",
+        "timestamp": 1796024081541
+      },
+      {
+        "executionId": "5234f0cd-cdb0-4010-9288-6700a45579e1",
+        "chatSessionId": "sess_7dca89c1-b439-4b13-bf30-d5c6ae98cca6",
+        "timestamp": 1796024168468
+      }
+    ],
+    "3.5 Write property test for artifact round-trip": [
+      {
+        "executionId": "5234f0cd-cdb0-4010-9288-6700a45579e1",
+        "chatSessionId": "sess_7dca89c1-b439-4b13-bf30-d5c6ae98cca6",
+        "timestamp": 1796024176009
+      },
+      {
+        "executionId": "485a6da7-5b4a-4aa9-a350-c557b0d3f158",
+        "chatSessionId": "sess_a9dbc32c-d491-4302-a04c-e02a12ca0ad0",
+        "timestamp": 1796024448424
+      },
+      {
+        "executionId": "b2a8cc0d-4f10-4a9b-9ee7-2888c5d22528",
+        "chatSessionId": "sess_ac9935d9-48f6-450f-98b2-5212bb3efb66",
+        "timestamp": 1796024479689
+      },
+      {
+        "executionId": "b2a8cc0d-4f10-4a9b-9ee7-2888c5d22528",
+        "chatSessionId": "sess_ac9935d9-48f6-450f-98b2-5212bb3efb66",
+        "timestamp": 1796024575820
+      }
+    ],
+    "3.6 Write property test for training determinism": [
+      {
+        "executionId": "5234f0cd-cdb0-4010-9288-6700a45579e1",
+        "chatSessionId": "sess_7dca89c1-b439-4b13-bf30-d5c6ae98cca6",
+        "timestamp": 1796024176055
+      },
+      {
+        "executionId": "b2a8cc0d-4f10-4a9b-9ee7-2888c5d22528",
+        "chatSessionId": "sess_ac9935d9-48f6-450f-98b2-5212bb3efb66",
+        "timestamp": 1796024479723
+      },
+      {
+        "executionId": "b2a8cc0d-4f10-4a9b-9ee7-2888c5d22528",
+        "chatSessionId": "sess_ac9935d9-48f6-450f-98b2-5212bb3efb66",
+        "timestamp": 1796024576598
+      }
+    ],
+    "3.7 Write timed integration test for base training": [
+      {
+        "executionId": "5234f0cd-cdb0-4010-9288-6700a45579e1",
+        "chatSessionId": "sess_7dca89c1-b439-4b13-bf30-d5c6ae98cca6",
+        "timestamp": 1796024176101
+      },
+      {
+        "executionId": "b2a8cc0d-4f10-4a9b-9ee7-2888c5d22528",
+        "chatSessionId": "sess_ac9935d9-48f6-450f-98b2-5212bb3efb66",
+        "timestamp": 1796024479762
+      },
+      {
+        "executionId": "b2a8cc0d-4f10-4a9b-9ee7-2888c5d22528",
+        "chatSessionId": "sess_ac9935d9-48f6-450f-98b2-5212bb3efb66",
+        "timestamp": 1796024577003
+      }
+    ],
+    "3. Implement the Model_Registry and base organ training": [
+      {
+        "executionId": "b2a8cc0d-4f10-4a9b-9ee7-2888c5d22528",
+        "chatSessionId": "sess_ac9935d9-48f6-450f-98b2-5212bb3efb66",
+        "timestamp": 1796024577040
+      }
+    ],
+    "4.1 Implement `GraphSpec`, `parse_graph_spec`, and `print_graph_spec`": [
+      {
+        "executionId": "bd5337fd-06f7-4dce-bef4-a3396325af64",
+        "chatSessionId": "sess_b8eec943-db26-4cea-a42d-fe79a2de94cf",
+        "timestamp": 1796026698813
+      },
+      {
+        "executionId": "bd5337fd-06f7-4dce-bef4-a3396325af64",
+        "chatSessionId": "sess_b8eec943-db26-4cea-a42d-fe79a2de94cf",
+        "timestamp": 1796026864252
+      }
+    ],
+    "4. Implement the Graph_Spec model, parser, and printer": [
+      {
+        "executionId": "bd5337fd-06f7-4dce-bef4-a3396325af64",
+        "chatSessionId": "sess_b8eec943-db26-4cea-a42d-fe79a2de94cf",
+        "timestamp": 1796026864318
+      }
+    ],
+    "4.2 Write property test for Graph_Spec round-trip": [
+      {
+        "executionId": "cd8176bc-410b-445a-b63e-b91735b0c67a",
+        "chatSessionId": "sess_a901959c-9556-4b9a-a80a-a10975785d2d",
+        "timestamp": 1796027288361
+      },
+      {
+        "executionId": "cd8176bc-410b-445a-b63e-b91735b0c67a",
+        "chatSessionId": "sess_a901959c-9556-4b9a-a80a-a10975785d2d",
+        "timestamp": 1796027341653
+      }
+    ],
+    "4.3 Write property test for parse-error JSON paths": [
+      {
+        "executionId": "f1fe3047-b0aa-40e9-8e94-ed8c5d5d8eef",
+        "chatSessionId": "sess_9d1cb30e-b48a-4e1f-9afb-13b7cf11658e",
+        "timestamp": 1796027483044
+      },
+      {
+        "executionId": "f1fe3047-b0aa-40e9-8e94-ed8c5d5d8eef",
+        "chatSessionId": "sess_9d1cb30e-b48a-4e1f-9afb-13b7cf11658e",
+        "timestamp": 1796027721550
+      }
+    ],
+    "5.1 Implement `validate_graph`": [
+      {
+        "executionId": "800abd97-6df3-4c87-8e91-ba9451595456",
+        "chatSessionId": "sess_c1032c4f-f94f-447a-94cf-63e0efba9ac6",
+        "timestamp": 1796034418681
+      },
+      {
+        "executionId": "800abd97-6df3-4c87-8e91-ba9451595456",
+        "chatSessionId": "sess_c1032c4f-f94f-447a-94cf-63e0efba9ac6",
+        "timestamp": 1796034512062
+      }
+    ],
+    "5. Implement the Graph_Validator": [
+      {
+        "executionId": "800abd97-6df3-4c87-8e91-ba9451595456",
+        "chatSessionId": "sess_c1032c4f-f94f-447a-94cf-63e0efba9ac6",
+        "timestamp": 1796034512093
+      }
+    ],
+    "5.2 Write shared graph strategies and fakes": [
+      {
+        "executionId": "7c667c5a-98b5-4d60-82a4-15ea539c3eb0",
+        "chatSessionId": "sess_b9f859d9-cd79-4d5b-9b36-b3e6001a1453",
+        "timestamp": 1796035428829
+      },
+      {
+        "executionId": "7c667c5a-98b5-4d60-82a4-15ea539c3eb0",
+        "chatSessionId": "sess_b9f859d9-cd79-4d5b-9b36-b3e6001a1453",
+        "timestamp": 1796035552468
+      }
+    ],
+    "5.3 Write property test for port-type mismatches": [
+      {
+        "executionId": "db27e78e-8cb5-4742-a4c1-46c4de85dbe4",
+        "chatSessionId": "sess_c6773219-65eb-4d85-b901-c71dda1de6ba",
+        "timestamp": 1796036579324
+      },
+      {
+        "executionId": "db27e78e-8cb5-4742-a4c1-46c4de85dbe4",
+        "chatSessionId": "sess_c6773219-65eb-4d85-b901-c71dda1de6ba",
+        "timestamp": 1796036659760
+      }
+    ],
+    "5.4 Write property test for cycles": [
+      {
+        "executionId": "19af5c41-377d-486d-a14c-ef8ab26acbdb",
+        "chatSessionId": "sess_8308ac3d-23ab-410a-8cb9-8e10ba15e832",
+        "timestamp": 1796036763778
+      },
+      {
+        "executionId": "19af5c41-377d-486d-a14c-ef8ab26acbdb",
+        "chatSessionId": "sess_8308ac3d-23ab-410a-8cb9-8e10ba15e832",
+        "timestamp": 1796036799462
+      }
+    ],
+    "5.5 Write property test for missing organ references": [
+      {
+        "executionId": "14360928-09d4-4627-a322-3c22cbf30f47",
+        "chatSessionId": "sess_f16166a4-0dc0-4076-b0ca-a034fb548cfd",
+        "timestamp": 1796036865729
+      },
+      {
+        "executionId": "14360928-09d4-4627-a322-3c22cbf30f47",
+        "chatSessionId": "sess_f16166a4-0dc0-4076-b0ca-a034fb548cfd",
+        "timestamp": 1796036931359
+      }
+    ],
+    "5.6 Write property test for feature-schema mismatches": [
+      {
+        "executionId": "d892b924-a943-4dc9-b520-2486e6f4236d",
+        "chatSessionId": "sess_40198108-1cb6-4c02-8b05-6fb97a171687",
+        "timestamp": 1796036970176
+      },
+      {
+        "executionId": "d892b924-a943-4dc9-b520-2486e6f4236d",
+        "chatSessionId": "sess_40198108-1cb6-4c02-8b05-6fb97a171687",
+        "timestamp": 1796037024975
+      }
+    ],
+    "5.7 Write property test for unconnected required ports": [
+      {
+        "executionId": "5b7d7570-5f4e-46fd-a396-cd9d25d22864",
+        "chatSessionId": "sess_215b812e-e620-47d6-afc2-ae2178e995fb",
+        "timestamp": 1796037041302
+      },
+      {
+        "executionId": "5b7d7570-5f4e-46fd-a396-cd9d25d22864",
+        "chatSessionId": "sess_215b812e-e620-47d6-afc2-ae2178e995fb",
+        "timestamp": 1796037192546
+      }
+    ],
+    "5.8 Write property test for validation idempotence": [
+      {
+        "executionId": "fdf6ecb0-9bae-4833-99d5-b51545317471",
+        "chatSessionId": "sess_71adf993-7269-4b0f-9cc6-9cff48741b23",
+        "timestamp": 1796037225799
+      },
+      {
+        "executionId": "fdf6ecb0-9bae-4833-99d5-b51545317471",
+        "chatSessionId": "sess_71adf993-7269-4b0f-9cc6-9cff48741b23",
+        "timestamp": 1796037273215
+      }
+    ],
+    "6.1 Implement the Combiner rule": [
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038127138
+      },
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038179089
+      }
+    ],
+    "6.3 Implement metric functions": [
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038127209
+      },
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038179871
+      }
+    ],
+    "6.6 Implement the Inference_History store": [
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038127369
+      },
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038180274
+      }
+    ],
+    "6.2 Write property test for the combiner mean": [
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038199604
+      },
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038248639
+      }
+    ],
+    "6.4 Write property test for the primary metric": [
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038199670
+      },
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038249433
+      }
+    ],
+    "6.5 Write property test for the majority-class baseline": [
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038199907
+      },
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038249991
+      }
+    ],
+    "6.7 Write property test for history storage round-trip": [
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038200422
+      },
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038250777
+      }
+    ],
+    "6.8 Write integration test for history durability": [
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038200783
+      },
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038251583
+      }
+    ],
+    "6.9 Implement the Executor for healthy runs": [
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038252036
+      },
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038351543
+      }
+    ],
+    "6.10 Write property test for topological execution order": [
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038351602
+      },
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038700758
+      }
+    ],
+    "6.11 Write property test for the row-count invariant": [
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038351735
+      },
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038701545
+      }
+    ],
+    "6.12 Write property test for execution determinism": [
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038351840
+      },
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038702158
+      }
+    ],
+    "6.13 Write property test for the history record count": [
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038352651
+      },
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038702896
+      }
+    ],
+    "6.14 Write unit tests for executor bookkeeping": [
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038353201
+      },
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038703323
+      }
+    ],
+    "6. Implement the combiner, metrics, inference history, and executor": [
+      {
+        "executionId": "39013714-fe7f-4301-bd09-6879c666fd49",
+        "chatSessionId": "sess_10269616-5693-48d7-922d-784393278b5f",
+        "timestamp": 1796038703366
+      }
+    ],
+    "7.1 Implement the revision store": [
+      {
+        "executionId": "a5582587-4d2c-49b4-9e73-5d913800ac9f",
+        "chatSessionId": "sess_02c9daf3-d62e-4533-9b09-6eb799d138d0",
+        "timestamp": 1796040365158
+      },
+      {
+        "executionId": "a5582587-4d2c-49b4-9e73-5d913800ac9f",
+        "chatSessionId": "sess_02c9daf3-d62e-4533-9b09-6eb799d138d0",
+        "timestamp": 1796040973526
+      }
+    ],
+    "7.3 Implement Run_Events, the event bus, and the WebSocket hub": [
+      {
+        "executionId": "a5582587-4d2c-49b4-9e73-5d913800ac9f",
+        "chatSessionId": "sess_02c9daf3-d62e-4533-9b09-6eb799d138d0",
+        "timestamp": 1796040365240
+      },
+      {
+        "executionId": "a5582587-4d2c-49b4-9e73-5d913800ac9f",
+        "chatSessionId": "sess_02c9daf3-d62e-4533-9b09-6eb799d138d0",
+        "timestamp": 1796040973977
+      }
+    ],
+    "7.2 Write property test for revision retention": [
+      {
+        "executionId": "a5582587-4d2c-49b4-9e73-5d913800ac9f",
+        "chatSessionId": "sess_02c9daf3-d62e-4533-9b09-6eb799d138d0",
+        "timestamp": 1796040983840
+      },
+      {
+        "executionId": "a5582587-4d2c-49b4-9e73-5d913800ac9f",
+        "chatSessionId": "sess_02c9daf3-d62e-4533-9b09-6eb799d138d0",
+        "timestamp": 1796041089134
+      }
+    ],
+    "7.4 Implement the API application and baseline routes": [
+      {
+        "executionId": "a5582587-4d2c-49b4-9e73-5d913800ac9f",
+        "chatSessionId": "sess_02c9daf3-d62e-4533-9b09-6eb799d138d0",
+        "timestamp": 1796041092309
+      },
+      {
+        "executionId": "a5582587-4d2c-49b4-9e73-5d913800ac9f",
+        "chatSessionId": "sess_02c9daf3-d62e-4533-9b09-6eb799d138d0",
+        "timestamp": 1796041320004
+      }
+    ],
+    "7.5 Write property test for Last_Working_Revision tracking": [
+      {
+        "executionId": "a5582587-4d2c-49b4-9e73-5d913800ac9f",
+        "chatSessionId": "sess_02c9daf3-d62e-4533-9b09-6eb799d138d0",
+        "timestamp": 1796041324611
+      },
+      {
+        "executionId": "a5582587-4d2c-49b4-9e73-5d913800ac9f",
+        "chatSessionId": "sess_02c9daf3-d62e-4533-9b09-6eb799d138d0",
+        "timestamp": 1796041489013
+      }
+    ],
+    "7.6 Write baseline integration tests": [
+      {
+        "executionId": "a5582587-4d2c-49b4-9e73-5d913800ac9f",
+        "chatSessionId": "sess_02c9daf3-d62e-4533-9b09-6eb799d138d0",
+        "timestamp": 1796041325420
+      },
+      {
+        "executionId": "a5582587-4d2c-49b4-9e73-5d913800ac9f",
+        "chatSessionId": "sess_02c9daf3-d62e-4533-9b09-6eb799d138d0",
+        "timestamp": 1796041489655
+      }
+    ],
+    "7.7 Write unit tests for graph routes": [
+      {
+        "executionId": "a5582587-4d2c-49b4-9e73-5d913800ac9f",
+        "chatSessionId": "sess_02c9daf3-d62e-4533-9b09-6eb799d138d0",
+        "timestamp": 1796041325815
+      },
+      {
+        "executionId": "a5582587-4d2c-49b4-9e73-5d913800ac9f",
+        "chatSessionId": "sess_02c9daf3-d62e-4533-9b09-6eb799d138d0",
+        "timestamp": 1796041490211
+      }
+    ],
+    "7. Implement revision storage, the event stream, and baseline API routes": [
+      {
+        "executionId": "a5582587-4d2c-49b4-9e73-5d913800ac9f",
+        "chatSessionId": "sess_02c9daf3-d62e-4533-9b09-6eb799d138d0",
+        "timestamp": 1796041490258
+      }
+    ],
+    "8. Checkpoint - backend baseline": [
+      {
+        "executionId": "52f68a71-f0ba-4b4f-a2f1-1019539dedc1",
+        "chatSessionId": "sess_413a5819-819a-48f1-ae00-7165f8b98fe0",
+        "timestamp": 1796044838230
+      },
+      {
+        "executionId": "52f68a71-f0ba-4b4f-a2f1-1019539dedc1",
+        "chatSessionId": "sess_413a5819-819a-48f1-ae00-7165f8b98fe0",
+        "timestamp": 1796045985751
+      }
+    ],
+    "9.1 Implement frontend types and the API client": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046173680
+      },
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046185197
+      },
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046266292
+      }
+    ],
+    "9.2 Implement the graph store": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046173729
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046452094
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046694916
+      }
+    ],
+    "9.3 Implement the dark graphite theme and the five-region layout shell": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046173778
+      },
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046276949
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046446265
+      }
+    ],
+    "9.4 Implement status badges and custom node components": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046173844
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046452494
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046695215
+      }
+    ],
+    "9.5 Implement the Canvas": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046173918
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046706017
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796047189345
+      }
+    ],
+    "9.6 Implement the Organ_Library panel": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046173963
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046706067
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796047189480
+      }
+    ],
+    "9.7 Implement the Inspector panel": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046173999
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046706330
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796047191074
+      }
+    ],
+    "9.8 Implement the Event_Panel": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046174045
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046706376
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796047191263
+      }
+    ],
+    "9.9 Implement the Event_Stream client": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046174085
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796047197897
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796047469414
+      }
+    ],
+    "9.10 Implement graph actions": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046174145
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796047198167
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796047469518
+      }
+    ],
+    "9.11 Implement the Top_Bar": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046174187
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796047475624
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796047781740
+      }
+    ],
+    "9.12 Compose the Editor page": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046174230
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796047788429
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796048140954
+      }
+    ],
+    "9.13 Write component tests for nodes and connections": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046174269
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796047789351
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796048141951
+      }
+    ],
+    "9.14 Write component tests for panels": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046174341
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796047790846
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796048143439
+      }
+    ],
+    "9.15 Write a contrast test for the theme": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046174381
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796047791140
+      },
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796048144302
+      }
+    ],
+    "10. Checkpoint - baseline runnable from the Editor": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046174420
+      },
+      {
+        "executionId": "c3e17377-aeff-443d-b965-6d10675af90b",
+        "chatSessionId": "sess_34354609-2b71-4ee9-bafd-3f105935d716",
+        "timestamp": 1796052423031
+      },
+      {
+        "executionId": "c3e17377-aeff-443d-b965-6d10675af90b",
+        "chatSessionId": "sess_34354609-2b71-4ee9-bafd-3f105935d716",
+        "timestamp": 1796052548465
+      }
+    ],
+    "11.1 Implement the Failure_Injector": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046174465
+      },
+      {
+        "executionId": "f19e4ae1-6bf7-4faf-aa73-1a3271d66803",
+        "chatSessionId": "sess_92b0abac-3ed5-4e51-9521-0b632b9c6bb1",
+        "timestamp": 1796052587338
+      },
+      {
+        "executionId": "f19e4ae1-6bf7-4faf-aa73-1a3271d66803",
+        "chatSessionId": "sess_92b0abac-3ed5-4e51-9521-0b632b9c6bb1",
+        "timestamp": 1796052715879
+      }
+    ],
+    "11.2 Add health detection and the Fallback_Rule to the Executor": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046174510
+      },
+      {
+        "executionId": "f19e4ae1-6bf7-4faf-aa73-1a3271d66803",
+        "chatSessionId": "sess_92b0abac-3ed5-4e51-9521-0b632b9c6bb1",
+        "timestamp": 1796052716280
+      },
+      {
+        "executionId": "f19e4ae1-6bf7-4faf-aa73-1a3271d66803",
+        "chatSessionId": "sess_92b0abac-3ed5-4e51-9521-0b632b9c6bb1",
+        "timestamp": 1796053048663
+      }
+    ],
+    "11.3 Write property test for failure detection": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046174552
+      },
+      {
+        "executionId": "f19e4ae1-6bf7-4faf-aa73-1a3271d66803",
+        "chatSessionId": "sess_92b0abac-3ed5-4e51-9521-0b632b9c6bb1",
+        "timestamp": 1796053053910
+      },
+      {
+        "executionId": "f19e4ae1-6bf7-4faf-aa73-1a3271d66803",
+        "chatSessionId": "sess_92b0abac-3ed5-4e51-9521-0b632b9c6bb1",
+        "timestamp": 1796053291690
+      }
+    ],
+    "11.4 Write property test for fallback coverage": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046174603
+      },
+      {
+        "executionId": "f19e4ae1-6bf7-4faf-aa73-1a3271d66803",
+        "chatSessionId": "sess_92b0abac-3ed5-4e51-9521-0b632b9c6bb1",
+        "timestamp": 1796053054157
+      },
+      {
+        "executionId": "f19e4ae1-6bf7-4faf-aa73-1a3271d66803",
+        "chatSessionId": "sess_92b0abac-3ed5-4e51-9521-0b632b9c6bb1",
+        "timestamp": 1796053292473
+      }
+    ],
+    "11.5 Write property test for total organ loss": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046174647
+      },
+      {
+        "executionId": "f19e4ae1-6bf7-4faf-aa73-1a3271d66803",
+        "chatSessionId": "sess_92b0abac-3ed5-4e51-9521-0b632b9c6bb1",
+        "timestamp": 1796053054322
+      },
+      {
+        "executionId": "f19e4ae1-6bf7-4faf-aa73-1a3271d66803",
+        "chatSessionId": "sess_92b0abac-3ed5-4e51-9521-0b632b9c6bb1",
+        "timestamp": 1796053292970
+      }
+    ],
+    "11.6 Add failure, restore, and rollback API routes": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046174686
+      },
+      {
+        "executionId": "f19e4ae1-6bf7-4faf-aa73-1a3271d66803",
+        "chatSessionId": "sess_92b0abac-3ed5-4e51-9521-0b632b9c6bb1",
+        "timestamp": 1796053054986
+      },
+      {
+        "executionId": "f19e4ae1-6bf7-4faf-aa73-1a3271d66803",
+        "chatSessionId": "sess_92b0abac-3ed5-4e51-9521-0b632b9c6bb1",
+        "timestamp": 1796053293621
+      }
+    ],
+    "11.7 Write unit tests for failure and rollback behavior": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046174730
+      },
+      {
+        "executionId": "f19e4ae1-6bf7-4faf-aa73-1a3271d66803",
+        "chatSessionId": "sess_92b0abac-3ed5-4e51-9521-0b632b9c6bb1",
+        "timestamp": 1796053296762
+      },
+      {
+        "executionId": "f19e4ae1-6bf7-4faf-aa73-1a3271d66803",
+        "chatSessionId": "sess_92b0abac-3ed5-4e51-9521-0b632b9c6bb1",
+        "timestamp": 1796053497007
+      }
+    ],
+    "11.8 Add failure controls and degraded rendering to the Editor": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046174766
+      },
+      {
+        "executionId": "f19e4ae1-6bf7-4faf-aa73-1a3271d66803",
+        "chatSessionId": "sess_92b0abac-3ed5-4e51-9521-0b632b9c6bb1",
+        "timestamp": 1796053297405
+      },
+      {
+        "executionId": "f19e4ae1-6bf7-4faf-aa73-1a3271d66803",
+        "chatSessionId": "sess_92b0abac-3ed5-4e51-9521-0b632b9c6bb1",
+        "timestamp": 1796053497564
+      }
+    ],
+    "11.9 Write component tests for failure controls": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046174819
+      },
+      {
+        "executionId": "f19e4ae1-6bf7-4faf-aa73-1a3271d66803",
+        "chatSessionId": "sess_92b0abac-3ed5-4e51-9521-0b632b9c6bb1",
+        "timestamp": 1796053500536
+      },
+      {
+        "executionId": "f19e4ae1-6bf7-4faf-aa73-1a3271d66803",
+        "chatSessionId": "sess_92b0abac-3ed5-4e51-9521-0b632b9c6bb1",
+        "timestamp": 1796053584411
+      }
+    ],
+    "12. Checkpoint - failure and fallback demo stage": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046174864
+      },
+      {
+        "executionId": "91dce847-891e-4576-9ae4-5a9ff560a058",
+        "chatSessionId": "sess_ad226ece-20e8-4ca6-8aee-4579125e7cc7",
+        "timestamp": 1796054284260
+      },
+      {
+        "executionId": "91dce847-891e-4576-9ae4-5a9ff560a058",
+        "chatSessionId": "sess_ad226ece-20e8-4ca6-8aee-4579125e7cc7",
+        "timestamp": 1796054805443
+      }
+    ],
+    "13.1 Implement the Adapter": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046174902
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796054963776
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796055064043
+      }
+    ],
+    "13.2 Write property test for adapter alignment": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046174945
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796055068041
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796055256106
+      }
+    ],
+    "13.3 Write property test for adapter round-trip": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046174986
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796055068843
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796055256175
+      }
+    ],
+    "13.4 Train the Transplant_Candidate": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046175031
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796054963823
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796055064355
+      }
+    ],
+    "13.5 Implement the Transplant_Service": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046175084
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796055069255
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796055256607
+      }
+    ],
+    "13.6 Write property test for incompatible candidates": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046175145
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796055260886
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796055449618
+      }
+    ],
+    "13.7 Write property test for threshold-gated activation": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046175181
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796055261735
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796055450462
+      }
+    ],
+    "13.8 Add transplant API routes and Recovering state": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046175224
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796055262173
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796055450845
+      }
+    ],
+    "13.9 Write unit tests for transplant behavior": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046175265
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796055453990
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796055637957
+      }
+    ],
+    "13.10 Write transplant integration test": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046175312
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796055454758
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796055638753
+      }
+    ],
+    "13.11 Add transplant controls to the Editor": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046175353
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796055455157
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796055639191
+      }
+    ],
+    "13.12 Write component tests for the transplant section": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046175401
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796055643123
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796055726473
+      }
+    ],
+    "14. Checkpoint - transplant demo stage": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046175461
+      },
+      {
+        "executionId": "1fd13b48-ae9a-4092-9ddf-7210cca37ffb",
+        "chatSessionId": "sess_f41938c8-9047-40ea-9706-ac6ddd4a9677",
+        "timestamp": 1796055980555
+      },
+      {
+        "executionId": "1fd13b48-ae9a-4092-9ddf-7210cca37ffb",
+        "chatSessionId": "sess_f41938c8-9047-40ea-9706-ac6ddd4a9677",
+        "timestamp": 1796056731625
+      }
+    ],
+    "15.1 Implement reconstruction domain functions": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046175498
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796097444524
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796097589671
+      }
+    ],
+    "15.2 Write property test for the history partition": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046175536
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796097593754
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796097795883
+      }
+    ],
+    "15.3 Write property test for agreement metrics": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046175581
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796097594546
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796097795939
+      }
+    ],
+    "15.4 Write property test for student eligibility": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046175620
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796097595028
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796097795985
+      }
+    ],
+    "15.5 Write property test for gap recovery": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046175664
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796097595839
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796097796676
+      }
+    ],
+    "15.6 Implement the Reconstruction_Trainer": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046175716
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796097596338
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796097797294
+      }
+    ],
+    "15.7 Write property test for history scoping": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046175779
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796097803063
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796098028263
+      }
+    ],
+    "15.8 Write property test for the availability precondition": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046175826
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796097803111
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796098029070
+      }
+    ],
+    "15.9 Write property test for the record-count precondition": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046175864
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796097803267
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796098029850
+      }
+    ],
+    "15.10 Write property test for label exclusion": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046175903
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796097803954
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796098030298
+      }
+    ],
+    "15.11 Write unit tests for the Reconstruction_Trainer": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046175948
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796098038378
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796098152834
+      }
+    ],
+    "15.12 Add reconstruction API routes and comparison metrics": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046175996
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796097804507
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796098030921
+      }
+    ],
+    "15.13 Write property test for Test_Split isolation": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046176039
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796098156522
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796104826048
+      }
+    ],
+    "15.14 Write property test for identical comparison rows": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046176102
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796098157303
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796104826103
+      }
+    ],
+    "15.15 Write reconstruction unit and integration tests": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046176148
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796098158190
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796104826339
+      }
+    ],
+    "15.16 Add reconstruction controls to the Editor": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046176187
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796098158583
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796104827145
+      }
+    ],
+    "15.17 Write component tests for reconstruction UI": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046176230
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796104831030
+      },
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796104907403
+      }
+    ],
+    "16. Checkpoint - reconstruction demo stage": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046176278
+      },
+      {
+        "executionId": "a4774e6b-6dbf-46e3-bfa1-11f99d9277cb",
+        "chatSessionId": "sess_7d7a8dd4-a95c-4585-a8d9-302c54aa54d2",
+        "timestamp": 1796110706120
+      },
+      {
+        "executionId": "a4774e6b-6dbf-46e3-bfa1-11f99d9277cb",
+        "chatSessionId": "sess_7d7a8dd4-a95c-4585-a8d9-302c54aa54d2",
+        "timestamp": 1796111678095
+      }
+    ],
+    "17.1 Implement the DemoRunner": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046176314
+      },
+      {
+        "executionId": "b895d62b-40dc-48dd-b317-074c91eaf3ce",
+        "chatSessionId": "sess_84bb0523-911a-41bd-a06b-cafb1bc7cc5e",
+        "timestamp": 1796113058886
+      },
+      {
+        "executionId": "b895d62b-40dc-48dd-b317-074c91eaf3ce",
+        "chatSessionId": "sess_84bb0523-911a-41bd-a06b-cafb1bc7cc5e",
+        "timestamp": 1796113835887
+      }
+    ],
+    "17.2 Add demo API routes": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046176353
+      },
+      {
+        "executionId": "b895d62b-40dc-48dd-b317-074c91eaf3ce",
+        "chatSessionId": "sess_84bb0523-911a-41bd-a06b-cafb1bc7cc5e",
+        "timestamp": 1796113841665
+      },
+      {
+        "executionId": "b895d62b-40dc-48dd-b317-074c91eaf3ce",
+        "chatSessionId": "sess_84bb0523-911a-41bd-a06b-cafb1bc7cc5e",
+        "timestamp": 1796113995262
+      }
+    ],
+    "17.3 Add demo controls to the Editor": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046176398
+      },
+      {
+        "executionId": "b895d62b-40dc-48dd-b317-074c91eaf3ce",
+        "chatSessionId": "sess_84bb0523-911a-41bd-a06b-cafb1bc7cc5e",
+        "timestamp": 1796114003152
+      },
+      {
+        "executionId": "b895d62b-40dc-48dd-b317-074c91eaf3ce",
+        "chatSessionId": "sess_84bb0523-911a-41bd-a06b-cafb1bc7cc5e",
+        "timestamp": 1796114154843
+      }
+    ],
+    "17.4 Write Demo_Sequence integration tests": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046176448
+      },
+      {
+        "executionId": "b895d62b-40dc-48dd-b317-074c91eaf3ce",
+        "chatSessionId": "sess_84bb0523-911a-41bd-a06b-cafb1bc7cc5e",
+        "timestamp": 1796114161095
+      },
+      {
+        "executionId": "b895d62b-40dc-48dd-b317-074c91eaf3ce",
+        "chatSessionId": "sess_84bb0523-911a-41bd-a06b-cafb1bc7cc5e",
+        "timestamp": 1796115281191
+      }
+    ],
+    "17.5 Write property test for Run_Event fields": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046176520
+      },
+      {
+        "executionId": "b895d62b-40dc-48dd-b317-074c91eaf3ce",
+        "chatSessionId": "sess_84bb0523-911a-41bd-a06b-cafb1bc7cc5e",
+        "timestamp": 1796114161144
+      },
+      {
+        "executionId": "a8f87fc0-bd19-4883-bd1a-6a882108f9a2",
+        "chatSessionId": "sess_cc081fe2-2862-4eb3-86ee-5da4ab570873",
+        "timestamp": 1796115538371
+      },
+      {
+        "executionId": "c4eb3c88-d875-4a4a-aef5-4bd6d2f1e343",
+        "chatSessionId": "sess_cc081fe2-2862-4eb3-86ee-5da4ab570873",
+        "timestamp": 1796140187481
+      }
+    ],
+    "17.6 Implement the Smoke_Test_Suite": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046176565
+      },
+      {
+        "executionId": "b895d62b-40dc-48dd-b317-074c91eaf3ce",
+        "chatSessionId": "sess_84bb0523-911a-41bd-a06b-cafb1bc7cc5e",
+        "timestamp": 1796114161196
+      },
+      {
+        "executionId": "b895d62b-40dc-48dd-b317-074c91eaf3ce",
+        "chatSessionId": "sess_84bb0523-911a-41bd-a06b-cafb1bc7cc5e",
+        "timestamp": 1796115281269
+      }
+    ],
+    "17.7 Write Playwright end-to-end tests": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046176610
+      },
+      {
+        "executionId": "b895d62b-40dc-48dd-b317-074c91eaf3ce",
+        "chatSessionId": "sess_84bb0523-911a-41bd-a06b-cafb1bc7cc5e",
+        "timestamp": 1796114161300
+      },
+      {
+        "executionId": "b895d62b-40dc-48dd-b317-074c91eaf3ce",
+        "chatSessionId": "sess_84bb0523-911a-41bd-a06b-cafb1bc7cc5e",
+        "timestamp": 1796115281803
+      }
+    ],
+    "18. Final checkpoint - full demo sequence": [
+      {
+        "executionId": "822037f3-7c72-48fe-976b-e49f07b0e7c4",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796046176648
+      },
+      {
+        "executionId": "a8f87fc0-bd19-4883-bd1a-6a882108f9a2",
+        "chatSessionId": "sess_cc081fe2-2862-4eb3-86ee-5da4ab570873",
+        "timestamp": 1796115538433
+      },
+      {
+        "executionId": "a8f87fc0-bd19-4883-bd1a-6a882108f9a2",
+        "chatSessionId": "sess_cc081fe2-2862-4eb3-86ee-5da4ab570873",
+        "timestamp": 1796139941774
+      }
+    ],
+    "9. Build the Editor and connect the baseline flow": [
+      {
+        "executionId": "f7302c6c-53bb-4256-910c-23cff1b61136",
+        "chatSessionId": "sess_20912c08-1a7a-44be-8fa7-0de11af6535c",
+        "timestamp": 1796048144337
+      }
+    ],
+    "11. Implement failure injection, fallback, and rollback": [
+      {
+        "executionId": "f19e4ae1-6bf7-4faf-aa73-1a3271d66803",
+        "chatSessionId": "sess_92b0abac-3ed5-4e51-9521-0b632b9c6bb1",
+        "timestamp": 1796053584471
+      }
+    ],
+    "13. Implement the transplant path": [
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796054958363
+      },
+      {
+        "executionId": "e7ead79e-c173-431f-8397-5be42930e3df",
+        "chatSessionId": "sess_0f8acf48-44c2-47cb-ad01-f592def83d08",
+        "timestamp": 1796055726504
+      }
+    ],
+    "15. Implement the reconstruction path": [
+      {
+        "executionId": "3609d25a-0f41-4020-ae3c-1ac6610c19d4",
+        "chatSessionId": "sess_8178b2a9-c26b-4ba6-a2bb-59eca09c40b2",
+        "timestamp": 1796104907453
+      }
+    ],
+    "17. Implement the Demo_Sequence and the smoke suite": [
+      {
+        "executionId": "c4eb3c88-d875-4a4a-aef5-4bd6d2f1e343",
+        "chatSessionId": "sess_cc081fe2-2862-4eb3-86ee-5da4ab570873",
+        "timestamp": 1796140187532
+      }
+    ]
+  }
+}

@@ -14,7 +14,7 @@ Rules for every task:
 
 ## Tasks
 
-- [-] 1. Create the feature branch from an up-to-date main
+- [x] 1. Create the feature branch from an up-to-date main
   - Skills: none beyond the always-on ones (git only, no code).
   - Confirm `git status` shows no tracked changes on `prototype/ui-redesign` (only the untracked `.kiro/specs/canvas-first-redesign/` and `.kiro/specs/dovetail-mvp/tasks.meta.json`).
   - Run `git fetch origin`, `git checkout main`, `git pull --rebase`, then `git checkout -b feature/canvas-first-redesign`. Untracked files carry over unchanged.
