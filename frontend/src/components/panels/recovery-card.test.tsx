@@ -1,0 +1,124 @@
+import userEvent from "@testing-library/user-event";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Comparison, VitalSigns } from "@/lib/types";
+import { RecoveryCard } from "./recovery-card";
+
+const vitals: VitalSigns = {
+  primary_metric: 0.9123,
+  mean_confidence: 0.8456,
+  total_latency_ms: 12.34,
+  per_node_latency_ms: { organ: 10 },
+  completed_predictions: 30,
+  peak_memory_bytes: 5 * 1024 ** 2,
+};
+
+const row = (stage: string, primary_metric: number) => ({
+  stage,
+  revision_id: `rev-${stage}`,
+  primary_metric,
+  total_latency_ms: 1,
+  completed_predictions: 30,
+});
+
+// Baseline, degraded and transplanted ran; reconstructed did not. Delta = 0.8 - 0.9.
+const comparison: Comparison = {
+  rows: [row("baseline", 0.9), row("degraded", 0.5), row("transplanted", 0.8)],
+  majority_class_baseline: 0.3333,
+  beats_majority: true,
+};
+
+const stageItem = (container: HTMLElement, stage: string) =>
+  container.querySelector(`li[data-stage="${stage}"]`) as HTMLElement;
+
+describe("RecoveryCard details", () => {
+  it("expands and collapses with aria-expanded (R7.4)", async () => {
+    render(<RecoveryCard comparison={comparison} vitalSigns={vitals} />);
+    const button = screen.getByRole("button", { name: "Details" });
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText("Run comparison")).not.toBeInTheDocument();
+    await userEvent.click(button);
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("Run comparison")).toBeInTheDocument();
+    await userEvent.click(button);
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText("Run comparison")).not.toBeInTheDocument();
+  });
+
+  it("shows comparison rows, majority baseline and the beats-majority badge (R7.5, R7.6)", async () => {
+    render(<RecoveryCard comparison={comparison} vitalSigns={vitals} />);
+    await userEvent.click(screen.getByRole("button", { name: "Details" }));
+    expect(screen.getByText("rev-baseline")).toBeInTheDocument();
+    expect(screen.getByText("rev-transplanted")).toBeInTheDocument();
+    expect(screen.getByText("Not run yet")).toBeInTheDocument();
+    expect(screen.getByText("Baseline beats majority class")).toBeInTheDocument();
+    // Majority baseline appears in the comparison header and the vitals label.
+    expect(screen.getAllByText("0.333").length).toBeGreaterThan(0);
+  });
+
+  it("shows every Vital_Signs field (R7.7)", async () => {
+    render(<RecoveryCard comparison={comparison} vitalSigns={vitals} />);
+    await userEvent.click(screen.getByRole("button", { name: "Details" }));
+    const list = within(screen.getByLabelText("Vital signs"));
+    expect(list.getByText("Primary metric (majority 0.333)")).toBeInTheDocument();
+    expect(list.getByText("0.912")).toBeInTheDocument();
+    expect(list.getByText("Mean confidence")).toBeInTheDocument();
+    expect(list.getByText("0.846")).toBeInTheDocument();
+    expect(list.getByText("Total latency")).toBeInTheDocument();
+    expect(list.getByText("12.3 ms")).toBeInTheDocument();
+    expect(list.getByText("Rows completed")).toBeInTheDocument();
+    expect(list.getByText("30")).toBeInTheDocument();
+    expect(list.getByText("Peak memory")).toBeInTheDocument();
+    expect(list.getByText("5.0 MB")).toBeInTheDocument();
+  });
+
+  it("shows placeholders before any run (R7.8)", async () => {
+    render(<RecoveryCard comparison={null} vitalSigns={null} />);
+    await userEvent.click(screen.getByRole("button", { name: "Details" }));
+    const list = within(screen.getByLabelText("Vital signs"));
+    expect(list.getByText("Primary metric")).toBeInTheDocument();
+    expect(list.getAllByText("—")).toHaveLength(5);
+  });
+});
+
+describe("RecoveryCard motion", () => {
+  const original = window.matchMedia;
+  afterEach(() => {
+    window.matchMedia = original;
+    vi.restoreAllMocks();
+  });
+
+  it("shows final text at once and never calls requestAnimationFrame under reduced motion (R11.10)", () => {
+    const raf = vi.spyOn(window, "requestAnimationFrame");
+    const { container } = render(<RecoveryCard comparison={comparison} vitalSigns={vitals} />);
+    expect(stageItem(container, "transplanted")).toHaveTextContent("0.800");
+    expect(screen.getByText(/vs baseline/)).toHaveTextContent("−0.100 vs baseline");
+    // Recharts schedules its own frames; only CountUp's `tick` callback matters here.
+    expect(raf.mock.calls.filter(([cb]) => cb.name === "tick")).toHaveLength(0);
+  });
+
+  it("counts up from 0.000 to the final value when motion is allowed (R11.8)", async () => {
+    window.matchMedia = ((query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+    const { container } = render(<RecoveryCard comparison={comparison} vitalSigns={vitals} />);
+    const item = stageItem(container, "transplanted");
+    expect(item).toHaveTextContent("0.000");
+    await waitFor(() => expect(item).toHaveTextContent("0.800"), { timeout: 3000 });
+  });
+
+  it("draws staggered fills only for ran stages, primary on the latest (R11.9)", () => {
+    const { container } = render(<RecoveryCard comparison={comparison} vitalSigns={vitals} />);
+    const fill = (stage: string) => stageItem(container, stage).querySelector(".l-grow") as HTMLElement | null;
+    ["baseline", "degraded", "transplanted"].forEach((stage, i) => {
+      const el = fill(stage)!;
+      expect(el).toHaveClass("w-full");
+      expect(el.style.animationDelay).toBe(`${i * 150}ms`);
+      expect(el.classList.contains("bg-primary")).toBe(stage === "transplanted");
+    });
+    expect(fill("reconstructed")).toBeNull();
+  });
+});
