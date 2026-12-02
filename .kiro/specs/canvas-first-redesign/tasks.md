@@ -22,7 +22,7 @@ Rules for every task:
   - Stage `.kiro/specs/canvas-first-redesign/.config.kiro`, `requirements.md`, `design.md` and `tasks.md` by name. Commit: `Add canvas-first redesign spec`.
   - _Requirements: 1.5, 12.2_
 
-- [ ] 2. Swap the theme tokens and fonts
+- [x] 2. Swap the theme tokens and fonts
   - Skills: ponytail, tailwind-design-system, frontend-design.
   - `frontend/src/lib/theme.ts`: replace the Graphite values with the near-black `theme` and `stateColors` from the design, and add `accent: "#5e6ad2"`.
   - `frontend/src/app/globals.css`: replace the `.dark` block values (`--primary`, `--primary-foreground`, `--ring`, and `--secondary`/`--muted`/`--accent`/`--popover` = panelRaised, `--input` = border). Add the `surface-float` utility, the `edge-march` and `l-grow` keyframes (the latter copied from the prototype `MOTION_CSS`), the `.react-flow__node:nth-child(n) .node-enter` stagger delays, the `--xy-*` React Flow variables, and the `prefers-reduced-motion` kill switch.
