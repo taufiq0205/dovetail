@@ -18,7 +18,16 @@ test.afterAll(async () => {
 });
 
 const connection = (page: Page) => page.getByRole("status", { name: /Event stream/ });
-const activeRevision = (page: Page) => page.getByText("Active revision").locator("xpath=following-sibling::dd");
+// The revision id is the mono span in the Identity_Pill, next to the "Dovetail" label.
+const activeRevision = (page: Page) => page.getByText("Dovetail", { exact: true }).locator("xpath=..").locator(".font-mono");
+
+// Node kinds live in the Library_Popover, opened from the "Add node" toolbar button.
+const openLibrary = (page: Page) => page.getByRole("button", { name: "Add node" }).click();
+
+async function submitGraph(page: Page) {
+  await page.getByRole("button", { name: /^Actions/ }).click();
+  await page.getByRole("option", { name: "Submit graph" }).click();
+}
 
 async function openLive(page: Page) {
   await page.goto("/");
@@ -28,8 +37,10 @@ async function openLive(page: Page) {
 
 test("drags a node from the library onto the canvas (R17.1)", async ({ page }) => {
   await openLive(page);
+  await openLibrary(page);
+  // x is past the popover (left-16, w-72) so the drop lands on the pane.
   await page.getByLabel("Node type Data source").dragTo(page.locator(".react-flow__pane"), {
-    targetPosition: { x: 200, y: 300 },
+    targetPosition: { x: 500, y: 300 },
   });
   await expect(page.locator('[data-node-kind="Data_Source"]')).toHaveCount(2);
 });
@@ -37,11 +48,12 @@ test("drags a node from the library onto the canvas (R17.1)", async ({ page }) =
 test("an invalid graph is rejected and the offending node is highlighted (R17.4)", async ({ page }) => {
   await openLive(page);
   // A dropped Output has an unconnected input, which the Graph_Validator rejects.
+  await openLibrary(page);
   await page.getByLabel("Node type Output").dragTo(page.locator(".react-flow__pane"), {
-    targetPosition: { x: 200, y: 300 },
+    targetPosition: { x: 500, y: 300 },
   });
   await expect(page.locator('[data-node-kind="Output"]')).toHaveCount(2);
-  await page.getByRole("button", { name: "Submit graph" }).click();
+  await submitGraph(page);
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(page.locator('.react-flow__node[data-id="output"]')).toHaveClass(/outline-2/);
   await expect(page.locator('.react-flow__node[data-id="out"]')).not.toHaveClass(/outline-2/);

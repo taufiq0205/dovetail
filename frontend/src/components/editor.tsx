@@ -1,10 +1,13 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ReactFlowProvider } from "@xyflow/react";
-import { Canvas } from "@/components/canvas/canvas";
+import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
+import { X } from "lucide-react";
+import { Canvas, buildNode } from "@/components/canvas/canvas";
 import { AppShell } from "@/components/layout/app-shell";
-import { EventPanel } from "@/components/panels/event-panel";
+import { EventLog } from "@/components/panels/event-panel";
+import { RecoveryCard } from "@/components/panels/recovery-card";
 import { FailureControls } from "@/components/panels/failure-controls";
+import { Button } from "@/components/ui/button";
 import { Inspector } from "@/components/panels/inspector";
 import { ReconstructControls } from "@/components/panels/reconstruct-controls";
 import { TransplantControls } from "@/components/panels/transplant-controls";
@@ -14,7 +17,7 @@ import { useEventStream } from "@/hooks/use-event-stream";
 import { useGraphActions } from "@/hooks/use-graph-actions";
 import { ApiError, getActiveGraph, getComparison, getGraph, listOrgans } from "@/lib/api";
 import { useGraphStore } from "@/lib/store";
-import type { OrganMetadata } from "@/lib/types";
+import type { NodeKind, OrganMetadata } from "@/lib/types";
 
 // 404 means "nothing yet" (no active revision, no comparison), which is a normal start state.
 const unlessMissing = (what: string) => (err: unknown) => {
@@ -30,8 +33,6 @@ function EditorTopBar() {
   const activeRevisionId = useGraphStore((s) => s.activeRevisionId);
   const lastWorkingRevisionId = useGraphStore((s) => s.lastWorkingRevisionId);
   const connection = useGraphStore((s) => s.connection);
-  const vitalSigns = useGraphStore((s) => s.vitalSigns);
-  const majorityBaseline = useGraphStore((s) => s.comparison?.majority_class_baseline ?? null);
   const { submit, activate, run, rollback, demoRun, demoReset, demoRunning, validationErrors, requestError, pending } = useGraphActions();
 
   // Top_Bar has no Activate button and Run needs an Active_Revision, so Submit activates on success.
@@ -59,19 +60,23 @@ function EditorTopBar() {
   const onRunDemo = useCallback(async () => {
     if (await demoRun()) await showActive(useGraphStore.getState().activeRevisionId);
   }, [demoRun, showActive]);
+  const { screenToFlowPosition } = useReactFlow();
+  const onAddNode = useCallback((kind: NodeKind) => {
+    const { nodes, addNode } = useGraphStore.getState();
+    addNode(buildNode({ kind }, screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 }), nodes));
+  }, [screenToFlowPosition]);
   const onResetDemo = useCallback(async () => showActive(await demoReset()), [demoReset, showActive]);
   return (
     <TopBar
       activeRevisionId={activeRevisionId}
       lastWorkingRevisionId={lastWorkingRevisionId}
       connection={connection}
-      vitalSigns={vitalSigns}
-      majorityBaseline={majorityBaseline}
       onSubmit={() => void onSubmit()}
       onRun={() => void onRun()}
       onRollback={() => void onRollback()}
       onRunDemo={() => void onRunDemo()}
       onResetDemo={() => void onResetDemo()}
+      onAddNode={onAddNode}
       demoRunning={demoRunning}
       pending={pending}
       validationErrors={validationErrors}
@@ -84,7 +89,7 @@ interface CandidateProps {
   candidate?: OrganMetadata;
   onTrained: (c: OrganMetadata) => void;
 }
-function EditorInspector({ organs, candidate, onTrained }: { organs: OrganMetadata[] } & CandidateProps) {
+export function EditorInspector({ organs, candidate, onTrained }: { organs: OrganMetadata[] } & CandidateProps) {
   // Select node data, not the node, so dragging (position-only changes) does not re-render this panel.
   const node = useGraphStore((s) => s.nodes.find((n) => n.id === s.selectedNodeId)?.data ?? null);
   const organId = node?.contract.organ_id;
@@ -93,6 +98,7 @@ function EditorInspector({ organs, candidate, onTrained }: { organs: OrganMetada
     () => (organId ? organs.find((o) => o.organ_id === organId && o.version === organVersion) : undefined),
     [organs, organId, organVersion],
   );
+  const selectNode = useGraphStore((s) => s.selectNode);
   const actions =
     node?.contract.kind === "Organ_Node" ? (
       <>
@@ -101,13 +107,29 @@ function EditorInspector({ organs, candidate, onTrained }: { organs: OrganMetada
         <ReconstructControls contract={node.contract} organ={organ} onChanged={() => void refreshComparison()} />
       </>
     ) : undefined;
-  return <Inspector node={node} organ={organ} actions={actions} />;
+  if (!node) return null;
+  return (
+    <aside
+      data-region="inspector"
+      aria-label="Inspector"
+      className="surface-float absolute right-4 top-16 max-h-[calc(100vh-6rem)] w-80 overflow-y-auto animate-in fade-in slide-in-from-right-2 duration-200"
+    >
+      <Button variant="ghost" size="icon-sm" aria-label="Close inspector" className="absolute right-2 top-2" onClick={() => selectNode(null)}>
+        <X aria-hidden />
+      </Button>
+      <Inspector node={node} organ={organ} actions={actions} />
+    </aside>
+  );
 }
 
-function EditorEventPanel() {
-  const events = useGraphStore((s) => s.events);
+function EditorEventLog() {
+  return <EventLog events={useGraphStore((s) => s.events)} />;
+}
+
+function EditorRecovery() {
   const comparison = useGraphStore((s) => s.comparison);
-  return <EventPanel events={events} comparison={comparison} />;
+  const vitalSigns = useGraphStore((s) => s.vitalSigns);
+  return <RecoveryCard comparison={comparison} vitalSigns={vitalSigns} />;
 }
 
 /** The Editor page: all panels bound to the graph store and the Event_Stream (R18.1, R18.2, R16.3). */
@@ -150,7 +172,8 @@ export function Editor() {
         organLibrary={<OrganLibrary organs={organs} candidates={candidates} selectedCandidate={candidate} onSelectCandidate={setCandidate} />}
         canvas={<Canvas />}
         inspector={<EditorInspector organs={organs} candidate={candidate} onTrained={onTrained} />}
-        eventPanel={<EditorEventPanel />}
+        eventLog={<EditorEventLog />}
+        recovery={<EditorRecovery />}
       />
     </ReactFlowProvider>
   );

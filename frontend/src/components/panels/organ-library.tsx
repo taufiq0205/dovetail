@@ -1,13 +1,17 @@
 "use client";
 
 import type { DragEvent, ReactNode } from "react";
-import { DND_MIME, contractFor, encodeDragPayload, type DragPayload } from "@/components/canvas/dnd";
+import {
+  DND_MIME,
+  contractFor,
+  encodeDragPayload,
+  type DragPayload,
+} from "@/components/canvas/dnd";
 import { StatusBadge } from "@/components/canvas/status-badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import type { NodeKind, OrganMetadata, PortType } from "@/lib/types";
 
-const NODE_TYPES: { kind: NodeKind; label: string }[] = [
+export const NODE_TYPES: { kind: NodeKind; label: string }[] = [
   { kind: "Data_Source", label: "Data source" },
   { kind: "Preprocessor", label: "Preprocessor" },
   { kind: "Combiner", label: "Combiner" },
@@ -29,7 +33,8 @@ function startDrag(e: DragEvent, payload: DragPayload) {
 /** Port types the dropped node will get, read from the same contract the Canvas builds. */
 function Ports({ payload }: { payload: DragPayload }) {
   const { inputs, outputs } = contractFor("preview", payload);
-  const types = (ports: { port_type: PortType }[]) => [...new Set(ports.map((p) => p.port_type))].join(", ");
+  const types = (ports: { port_type: PortType }[]) =>
+    [...new Set(ports.map((p) => p.port_type))].join(", ");
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-2 font-port text-[11px] text-muted-foreground">
       <dt>in</dt>
@@ -74,73 +79,92 @@ export function OrganLibrary({
       role={candidate ? "option" : undefined}
       aria-selected={candidate ? organ === selectedCandidate : undefined}
       onClick={candidate ? () => onSelectCandidate?.(organ) : undefined}
-      onKeyDown={candidate ? (e) => e.key === "Enter" && onSelectCandidate?.(organ) : undefined}
+      onKeyDown={
+        candidate
+          ? (e) => e.key === "Enter" && onSelectCandidate?.(organ)
+          : undefined
+      }
       onDragStart={(e) => startDrag(e, { kind: "Organ_Node", organ })}
       className={`${itemClass} ${candidate && organ === selectedCandidate ? "border-ring" : ""}`}
     >
       <div className="flex items-center justify-between gap-2">
         <span className="truncate font-port text-foreground">
-          {organ.organ_id} <span className="text-muted-foreground">v{organ.version}</span>
+          {organ.organ_id}{" "}
+          <span className="text-muted-foreground">v{organ.version}</span>
         </span>
-        <StatusBadge state={organ.availability === "available" ? "Healthy" : "Failed"} />
+        <StatusBadge
+          state={organ.availability === "available" ? "Healthy" : "Failed"}
+        />
       </div>
-      <span className="text-xs text-muted-foreground">{organ.model_family}</span>
+      <span className="text-xs text-muted-foreground">
+        {organ.model_family}
+      </span>
       <Ports payload={{ kind: "Organ_Node", organ }} />
     </li>
   );
 
   return (
-    <ScrollArea className="h-full">
-      <div className="flex flex-col gap-4 p-3">
-        <h2 className="text-sm font-medium">Organ library</h2>
+    <div className="flex flex-col gap-4 p-3">
+      <h2 className="text-sm font-medium">Organ library</h2>
 
-        <Section title="Node types">
+      <Section title="Node types">
+        <ul className="flex flex-col gap-1.5">
+          {NODE_TYPES.map((t) => (
+            <li
+              key={t.kind}
+              draggable
+              tabIndex={0}
+              aria-label={`Node type ${t.label}`}
+              onDragStart={(e) => startDrag(e, { kind: t.kind })}
+              className={itemClass}
+            >
+              <span>{t.label}</span>
+              <Ports payload={{ kind: t.kind }} />
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section title="Registered organs">
+        {organs.length ? (
           <ul className="flex flex-col gap-1.5">
-            {NODE_TYPES.map((t) => (
-              <li
-                key={t.kind}
-                draggable
-                tabIndex={0}
-                aria-label={`Node type ${t.label}`}
-                onDragStart={(e) => startDrag(e, { kind: t.kind })}
-                className={itemClass}
-              >
-                <span>{t.label}</span>
-                <Ports payload={{ kind: t.kind }} />
-              </li>
-            ))}
+            {organs.map((o) => organItem(o))}
           </ul>
-        </Section>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            No organs yet. Train the base organs to fill this list.
+          </p>
+        )}
+      </Section>
 
-        <Section title="Registered organs">
-          {organs.length ? (
-            <ul className="flex flex-col gap-1.5">{organs.map((o) => organItem(o))}</ul>
-          ) : (
-            <p className="text-xs text-muted-foreground">No organs yet. Train the base organs to fill this list.</p>
-          )}
-        </Section>
+      <Section title="Transplant candidates">
+        {candidates.length ? (
+          <ul
+            role="listbox"
+            aria-label="Transplant candidates"
+            className="flex flex-col gap-1.5"
+          >
+            {candidates.map((c) => organItem(c, true))}
+          </ul>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            Candidates appear here after an organ fails.
+          </p>
+        )}
+      </Section>
 
-        <Section title="Transplant candidates">
-          {candidates.length ? (
-            <ul role="listbox" aria-label="Transplant candidates" className="flex flex-col gap-1.5">{candidates.map((c) => organItem(c, true))}</ul>
-          ) : (
-            <p className="text-xs text-muted-foreground">Candidates appear here after an organ fails.</p>
-          )}
-        </Section>
+      <Separator />
 
-        <Separator />
-
-        <Section title="Port types">
-          <dl className="flex flex-col gap-1.5 text-xs">
-            {PORT_LEGEND.map((p) => (
-              <div key={p.type}>
-                <dt className="font-port text-foreground">{p.type}</dt>
-                <dd className="text-muted-foreground">{p.meaning}</dd>
-              </div>
-            ))}
-          </dl>
-        </Section>
-      </div>
-    </ScrollArea>
+      <Section title="Port types">
+        <dl className="flex flex-col gap-1.5 text-xs">
+          {PORT_LEGEND.map((p) => (
+            <div key={p.type}>
+              <dt className="font-port text-foreground">{p.type}</dt>
+              <dd className="text-muted-foreground">{p.meaning}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+    </div>
   );
 }

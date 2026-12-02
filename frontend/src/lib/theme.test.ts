@@ -51,6 +51,7 @@ describe("globals.css mirrors theme.ts", () => {
     "--popover": theme.panelRaised,
     "--panel-raised": theme.panelRaised,
     "--border": theme.border,
+    "--primary": theme.accent,
     "--foreground": theme.text,
     "--card-foreground": theme.text,
     "--popover-foreground": theme.text,
