@@ -21,12 +21,12 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { stateColors, theme } from "@/lib/theme";
 import type { Comparison, RunComparisonRow, RunEvent } from "@/lib/types";
 
-const STAGES = ["baseline", "degraded", "transplanted", "reconstructed"] as const;
+export const STAGES = ["baseline", "degraded", "transplanted", "reconstructed"] as const;
 
 const CHART_WIDTH = 440;
 const CHART_HEIGHT = 160;
 
-const formatMetric = (value: number) => value.toFixed(3);
+export const formatMetric = (value: number) => value.toFixed(3);
 
 function formatTime(timestamp: string) {
   const date = new Date(timestamp);
@@ -76,7 +76,7 @@ function demoSummary(event: RunEvent) {
   return null;
 }
 
-function EventLog({ events }: { events: RunEvent[] }) {
+export function EventLog({ events }: { events: RunEvent[] }) {
   return (
     <Card size="sm" className="min-h-0">
       <CardHeader>
@@ -127,7 +127,7 @@ function EventLog({ events }: { events: RunEvent[] }) {
   );
 }
 
-function RunComparison({ comparison }: { comparison: Comparison | null }) {
+export function RunComparison({ comparison }: { comparison: Comparison | null }) {
   const byStage = new Map(comparison?.rows.map((row) => [row.stage, row]));
   const chartData = STAGES.flatMap((stage) => {
     const metric = byStage.get(stage)?.primary_metric;
