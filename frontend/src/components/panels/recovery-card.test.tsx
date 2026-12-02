@@ -122,3 +122,77 @@ describe("RecoveryCard motion", () => {
     expect(fill("reconstructed")).toBeNull();
   });
 });
+
+// Bug condition exploration (recovery-card-overlap-fix, task 2).
+// Encodes the FIXED behavior, so it FAILS on unfixed code. Validates: Requirements 2.1, 2.2, 2.3, 2.4
+describe("RecoveryCard expanded layout (bug condition)", () => {
+  const run = (stage: string, revision_id: string, primary_metric: number) => ({
+    stage,
+    revision_id,
+    primary_metric,
+    total_latency_ms: 1,
+    completed_predictions: 30,
+  });
+  const exampleRun: Comparison = {
+    rows: [
+      run("baseline", "rev-b", 0.932),
+      run("degraded", "rev-d", 0.929),
+      run("transplanted", "rev-t", 0.93),
+      run("reconstructed", "rev-r", 0.93),
+    ],
+    majority_class_baseline: 0.058,
+    beats_majority: true,
+    agreement: 0.97,
+    majority_prediction_agreement: 0.5,
+    gap_recovery: 0.9,
+    meets_recovery_threshold: true,
+  };
+
+  const renderExpanded = async () => {
+    const view = render(<RecoveryCard comparison={exampleRun} vitalSigns={vitals} />);
+    await userEvent.click(screen.getByRole("button", { name: "Details" }));
+    return view;
+  };
+
+  it("shows readable reconstruction labels, not raw snake_case keys (2.1)", async () => {
+    await renderExpanded();
+    expect(screen.getByText("Majority prediction agreement")).toBeInTheDocument();
+    expect(screen.getByText("Gap recovery")).toBeInTheDocument();
+    expect(screen.queryByText("Majority_Prediction_Agreement")).not.toBeInTheDocument();
+    expect(screen.queryByText("Gap_Recovery")).not.toBeInTheDocument();
+  });
+
+  it("does not place the Majority reference label at insideTopRight (2.2)", async () => {
+    const { container } = await renderExpanded();
+    const label = Array.from(container.querySelectorAll("text")).find((t) => t.textContent === "Majority 0.058");
+    expect(label).toBeDefined();
+    // insideTopRight right-aligns the text against the line, over the y-axis category labels.
+    expect(label!.getAttribute("text-anchor")).not.toBe("end");
+  });
+
+  it("lays out vital signs without a single non-wrapping flex row (2.3)", async () => {
+    await renderExpanded();
+    const dl = screen.getByLabelText("Vital signs");
+    const cls = dl.className.split(/\s+/);
+    expect(cls.includes("flex") && !cls.includes("flex-wrap")).toBe(false);
+    const list = within(dl);
+    [
+      "Primary metric (majority 0.058)",
+      "Mean confidence",
+      "Total latency",
+      "Rows completed",
+      "Peak memory",
+      "0.912",
+      "0.846",
+      "12.3 ms",
+      "30",
+      "5.0 MB",
+    ].forEach((text) => expect(list.getByText(text)).toBeInTheDocument());
+  });
+
+  it("sizes the sparkline to the expanded inner width, not 296 (2.4)", async () => {
+    await renderExpanded();
+    const svg = screen.getByRole("img", { name: "Primary metric by stage" }).querySelector("svg")!;
+    expect(svg.getAttribute("width")).toBe("456"); // 480px card - 2 * 12px padding
+  });
+});

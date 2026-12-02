@@ -1,0 +1,132 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Create the bug-fix branch": [
+      {
+        "executionId": "1f6cf400-69d8-4e49-a099-0c1069aaaf4e",
+        "chatSessionId": "sess_f8a06b4c-7ac5-433e-8aba-8248e8978925",
+        "timestamp": 1796212572269
+      },
+      {
+        "executionId": "1f6cf400-69d8-4e49-a099-0c1069aaaf4e",
+        "chatSessionId": "sess_f8a06b4c-7ac5-433e-8aba-8248e8978925",
+        "timestamp": 1796212608253
+      }
+    ],
+    "2. Write bug condition exploration test": [
+      {
+        "executionId": "c3fd3d41-a022-41be-8bc8-2f341dd81f85",
+        "chatSessionId": "sess_0f0edda1-5dd3-4555-9edf-d79eefd5196e",
+        "timestamp": 1796212629149
+      },
+      {
+        "executionId": "c3fd3d41-a022-41be-8bc8-2f341dd81f85",
+        "chatSessionId": "sess_0f0edda1-5dd3-4555-9edf-d79eefd5196e",
+        "timestamp": 1796212696597
+      }
+    ],
+    "3. Write preservation property tests (BEFORE implementing fix)": [
+      {
+        "executionId": "b86f2588-1460-47f9-8976-6c7d3fa19bc4",
+        "chatSessionId": "sess_a07a5b6d-2da6-4288-b731-5b5c5a167b21",
+        "timestamp": 1796212886327
+      },
+      {
+        "executionId": "b86f2588-1460-47f9-8976-6c7d3fa19bc4",
+        "chatSessionId": "sess_a07a5b6d-2da6-4288-b731-5b5c5a167b21",
+        "timestamp": 1796212982602
+      }
+    ],
+    "4. Fix recovery card overlap and clipping": [
+      {
+        "executionId": "0a535bae-3e24-4a4f-a023-1080601d1509",
+        "chatSessionId": "sess_03ad1d3b-c9f3-4e75-a12e-1f351904a852",
+        "timestamp": 1796213018661
+      },
+      {
+        "executionId": "0a535bae-3e24-4a4f-a023-1080601d1509",
+        "chatSessionId": "sess_03ad1d3b-c9f3-4e75-a12e-1f351904a852",
+        "timestamp": 1796213231580
+      }
+    ],
+    "4.1 Implement the fix": [
+      {
+        "executionId": "0a535bae-3e24-4a4f-a023-1080601d1509",
+        "chatSessionId": "sess_03ad1d3b-c9f3-4e75-a12e-1f351904a852",
+        "timestamp": 1796213023911
+      },
+      {
+        "executionId": "0a535bae-3e24-4a4f-a023-1080601d1509",
+        "chatSessionId": "sess_03ad1d3b-c9f3-4e75-a12e-1f351904a852",
+        "timestamp": 1796213071152
+      }
+    ],
+    "4.2 Update event-panel.test.tsx queries": [
+      {
+        "executionId": "0a535bae-3e24-4a4f-a023-1080601d1509",
+        "chatSessionId": "sess_03ad1d3b-c9f3-4e75-a12e-1f351904a852",
+        "timestamp": 1796213071498
+      },
+      {
+        "executionId": "0a535bae-3e24-4a4f-a023-1080601d1509",
+        "chatSessionId": "sess_03ad1d3b-c9f3-4e75-a12e-1f351904a852",
+        "timestamp": 1796213164080
+      }
+    ],
+    "4.3 Verify bug condition exploration test now passes": [
+      {
+        "executionId": "0a535bae-3e24-4a4f-a023-1080601d1509",
+        "chatSessionId": "sess_03ad1d3b-c9f3-4e75-a12e-1f351904a852",
+        "timestamp": 1796213164779
+      },
+      {
+        "executionId": "0a535bae-3e24-4a4f-a023-1080601d1509",
+        "chatSessionId": "sess_03ad1d3b-c9f3-4e75-a12e-1f351904a852",
+        "timestamp": 1796213231149
+      }
+    ],
+    "4.4 Verify preservation tests still pass": [
+      {
+        "executionId": "0a535bae-3e24-4a4f-a023-1080601d1509",
+        "chatSessionId": "sess_03ad1d3b-c9f3-4e75-a12e-1f351904a852",
+        "timestamp": 1796213165299
+      },
+      {
+        "executionId": "0a535bae-3e24-4a4f-a023-1080601d1509",
+        "chatSessionId": "sess_03ad1d3b-c9f3-4e75-a12e-1f351904a852",
+        "timestamp": 1796213231547
+      }
+    ],
+    "5. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "c9b75c28-7feb-4036-bec5-96e0f8214ec4",
+        "chatSessionId": "sess_a641f2c5-cc85-4061-bc73-7786a2ff5e16",
+        "timestamp": 1796213271711
+      },
+      {
+        "executionId": "c9b75c28-7feb-4036-bec5-96e0f8214ec4",
+        "chatSessionId": "sess_a641f2c5-cc85-4061-bc73-7786a2ff5e16",
+        "timestamp": 1796213349733
+      }
+    ],
+    "6. Manual visual check at ~700px viewport": [
+      {
+        "executionId": "e3085203-4a82-4d9a-80f4-628da5e747eb",
+        "chatSessionId": "sess_5bc22a54-e806-4d41-942e-1a204c183599",
+        "timestamp": 1796213387766
+      },
+      {
+        "executionId": "e3085203-4a82-4d9a-80f4-628da5e747eb",
+        "chatSessionId": "sess_5bc22a54-e806-4d41-942e-1a204c183599",
+        "timestamp": 1796215119002
+      }
+    ],
+    "7. Commit and open the pull request": [
+      {
+        "executionId": "9f6eb4db-50c1-443b-b3ec-5442b2878eaa",
+        "chatSessionId": "sess_97b4a61f-8603-4a71-9858-354efbbbf1fb",
+        "timestamp": 1796215165622
+      }
+    ]
+  }
+}

@@ -24,7 +24,7 @@ import type { Comparison, RunComparisonRow, RunEvent } from "@/lib/types";
 export const STAGES = ["baseline", "degraded", "transplanted", "reconstructed"] as const;
 
 const CHART_WIDTH = 440;
-const CHART_HEIGHT = 160;
+const CHART_HEIGHT = 176;
 
 export const formatMetric = (value: number) => value.toFixed(3);
 
@@ -176,7 +176,7 @@ export function RunComparison({ comparison }: { comparison: Comparison | null })
               height={CHART_HEIGHT}
               data={chartData}
               layout="vertical"
-              margin={{ top: 4, right: 48, bottom: 4, left: 8 }}
+              margin={{ top: 20, right: 48, bottom: 4, left: 8 }}
             >
               <XAxis
                 type="number"
@@ -209,7 +209,7 @@ export function RunComparison({ comparison }: { comparison: Comparison | null })
                   strokeDasharray="4 3"
                   label={{
                     value: `Majority ${formatMetric(majority)}`,
-                    position: "insideTopRight",
+                    position: "top",
                     fill: stateColors.degraded,
                     fontSize: 11,
                   }}
@@ -256,18 +256,18 @@ function ReconstructionMetrics({ comparison }: { comparison: Comparison | null }
   if (c?.agreement == null && c?.majority_prediction_agreement == null && c?.gap_recovery == null && !c?.gap_recovery_undefined) return null;
   const show = (v: number | null | undefined) => (v == null ? "n/a" : formatMetric(v));
   return (
-    <dl aria-label="Reconstruction metrics" className="grid grid-cols-3 gap-2 text-sm">
+    <dl aria-label="Reconstruction metrics" className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-2 text-sm">
       <div>
-        <dt className="text-xs text-muted-foreground">Agreement</dt>
+        <dt className="break-words text-xs text-muted-foreground">Agreement</dt>
         <dd className="font-mono tabular-nums">{show(c.agreement)}</dd>
       </div>
       <div>
-        <dt className="text-xs text-muted-foreground">Majority_Prediction_Agreement</dt>
+        <dt className="break-words text-xs text-muted-foreground">Majority prediction agreement</dt>
         <dd className="font-mono tabular-nums">{show(c.majority_prediction_agreement)}</dd>
       </div>
       <div>
-        <dt className="text-xs text-muted-foreground">Gap_Recovery</dt>
-        <dd className="font-mono tabular-nums">
+        <dt className="break-words text-xs text-muted-foreground">Gap recovery</dt>
+        <dd className="break-words font-mono tabular-nums">
           {c.gap_recovery_undefined ? "undefined" : show(c.gap_recovery)}
           {c.meets_recovery_threshold == null ? null : (
             <Badge variant={c.meets_recovery_threshold ? "secondary" : "destructive"} className="ml-2">
@@ -277,8 +277,8 @@ function ReconstructionMetrics({ comparison }: { comparison: Comparison | null }
         </dd>
       </div>
       {c.gap_recovery_undefined ? (
-        <p className="col-span-3 text-xs text-muted-foreground">
-          No baseline-to-degraded gap, so Gap_Recovery is undefined.
+        <p className="col-span-full text-xs text-muted-foreground">
+          No baseline-to-degraded gap, so Gap recovery is undefined.
         </p>
       ) : null}
     </dl>
