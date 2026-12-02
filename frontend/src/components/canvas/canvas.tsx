@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState, type DragEvent } from "react";
 import {
   Background,
+  BackgroundVariant,
   Controls,
   MarkerType,
   Panel,
@@ -10,14 +11,18 @@ import {
   useReactFlow,
   type Connection,
   type Edge,
+  type XYPosition,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 
 import { useGraphStore, type GraphEdge, type GraphNode } from "@/lib/store";
 import type { NodeState, PortType } from "@/lib/types";
 
-import { contractFor, decodeDragPayload, DND_MIME } from "./dnd";
+import { contractFor, decodeDragPayload, DND_MIME, type DragPayload } from "./dnd";
+import { edgeTypes, type Route } from "./flow-edge";
 import { nodeTypes } from "./node-types";
+
+export type { Route } from "./flow-edge";
 
 export type PortCheck =
   | { ok: true }
@@ -50,8 +55,20 @@ export function nextNodeId(base: string, nodes: readonly GraphNode[]): string {
   return `${base}_${i}`;
 }
 
-const FLOWED: ReadonlySet<NodeState> = new Set(["Healthy", "Degraded"]);
+/** Unique id and Idle contract for a library payload; shared by drag-and-drop and the palette. */
+export function buildNode(payload: DragPayload, position: XYPosition, nodes: readonly GraphNode[]): GraphNode {
+  const id = nextNodeId(payload.organ?.organ_id ?? payload.kind.toLowerCase(), nodes);
+  return {
+    id,
+    type: payload.kind,
+    position,
+    data: { contract: contractFor(id, payload), state: "Idle", failureReason: null, modelFamily: payload.organ?.model_family },
+  };
+}
+
+const ROUTE: Partial<Record<NodeState, Route>> = { Healthy: "healthy", Degraded: "degraded", Failed: "failed" };
 const FLOW_COLOR = "var(--state-healthy)";
+const DEGRADED_COLOR = "var(--state-degraded)";
 const FAILED_COLOR = "var(--state-failed)";
 const HIGHLIGHT_COLOR = "var(--state-degraded)";
 const HIGHLIGHT_NODE_CLASS = "rounded-xl outline-2 outline-offset-4 outline-[var(--state-degraded)]";
@@ -64,33 +81,30 @@ export function styleEdges(
 ): Edge[] {
   return edges.map((e) => {
     const source = stateOf(e.source);
+    const route = source && ROUTE[source];
     const isHighlighted = highlighted.has(e.id);
-    if (source === "Failed") {
+    const strokeWidth = isHighlighted ? 3 : 2;
+    if (!route) {
+      if (!isHighlighted) return e;
+      return { ...e, style: { stroke: HIGHLIGHT_COLOR, strokeWidth } };
+    }
+    // FlowEdge owns the motion, so React Flow's own animation stays off.
+    const routed = { ...e, type: "flow", animated: false, data: { ...e.data, route } };
+    if (route === "failed") {
       return {
-        ...e,
-        animated: false,
+        ...routed,
         label: "✕",
         ariaLabel: `Failed route from ${e.source}`,
         labelStyle: { fill: FAILED_COLOR, fontWeight: 700 },
         labelBgStyle: { fill: "var(--background)" },
         markerEnd: { type: MarkerType.ArrowClosed, color: FAILED_COLOR },
-        style: {
-          stroke: isHighlighted ? HIGHLIGHT_COLOR : FAILED_COLOR,
-          strokeDasharray: "6 4",
-          strokeWidth: isHighlighted ? 3 : 2,
-        },
+        style: { stroke: isHighlighted ? HIGHLIGHT_COLOR : FAILED_COLOR, strokeDasharray: "6 4", strokeWidth },
       };
     }
-    const flowed = source !== undefined && FLOWED.has(source);
-    if (!flowed && !isHighlighted) return e;
-    return {
-      ...e,
-      animated: flowed,
-      style: {
-        stroke: isHighlighted ? HIGHLIGHT_COLOR : FLOW_COLOR,
-        strokeWidth: isHighlighted ? 3 : 2,
-      },
-    };
+    if (route === "degraded") {
+      return { ...routed, style: { stroke: isHighlighted ? HIGHLIGHT_COLOR : DEGRADED_COLOR, strokeDasharray: "4 4", strokeWidth } };
+    }
+    return { ...routed, style: { stroke: isHighlighted ? HIGHLIGHT_COLOR : FLOW_COLOR, strokeWidth } };
   });
 }
 
@@ -99,6 +113,7 @@ export function Canvas() {
   const nodes = useGraphStore((s) => s.nodes);
   const edges = useGraphStore((s) => s.edges);
   const highlights = useGraphStore((s) => s.highlights);
+  const revision = useGraphStore((s) => s.displayedRevisionId); // keys the remount that replays node entrance (R11.5)
   const onNodesChange = useGraphStore((s) => s.onNodesChange);
   const onEdgesChange = useGraphStore((s) => s.onEdgesChange);
   const onConnect = useGraphStore((s) => s.onConnect);
@@ -136,28 +151,21 @@ export function Canvas() {
       const payload = decodeDragPayload(event.dataTransfer.getData(DND_MIME));
       if (!payload) return;
       event.preventDefault();
-      const id = nextNodeId(payload.organ?.organ_id ?? payload.kind.toLowerCase(), useGraphStore.getState().nodes);
-      addNode({
-        id,
-        type: payload.kind,
-        position: screenToFlowPosition({ x: event.clientX, y: event.clientY }),
-        data: {
-          contract: contractFor(id, payload),
-          state: "Idle",
-          failureReason: null,
-          modelFamily: payload.organ?.model_family,
-        },
-      });
+      const position = screenToFlowPosition({ x: event.clientX, y: event.clientY });
+      addNode(buildNode(payload, position, useGraphStore.getState().nodes));
     },
     [addNode, screenToFlowPosition],
   );
 
   return (
     <div className="size-full" onDragOver={onDragOver} onDrop={onDrop}>
+      {/* shortcut: remount also refits the viewport after Submit (displayedRevisionId changes); add a load counter to the store if that annoys users. */}
       <ReactFlow<GraphNode, Edge>
+        key={revision ?? "draft"}
         nodes={displayNodes}
         edges={displayEdges}
         nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
@@ -167,10 +175,10 @@ export function Canvas() {
         onPaneClick={() => selectNode(null)}
         fitView
       >
-        <Background />
+        <Background variant={BackgroundVariant.Dots} gap={22} size={1} />
         <Controls />
         {refusal && (
-          <Panel position="top-center">
+          <Panel position="bottom-center">
             <p role="alert" className="rounded-md border border-[var(--state-failed)] bg-panel px-3 py-1.5 font-port text-xs">
               {refusal}
             </p>

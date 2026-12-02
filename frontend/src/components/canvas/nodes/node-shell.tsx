@@ -47,7 +47,10 @@ export function NodeShell({
     <Card
       size="sm"
       data-node-kind={contract.kind}
-      className={cn("min-w-48 gap-2 overflow-visible bg-panel", selected && "ring-2 ring-ring")}
+      className={cn(
+        "node-enter min-w-44 gap-2 overflow-visible rounded-lg border border-border bg-panel-raised transition-[border-color,box-shadow,translate] duration-200 hover:-translate-y-0.5 animate-in fade-in slide-in-from-bottom-2 fill-mode-both",
+        selected && "border-ring shadow-[0_0_0_4px_color-mix(in_oklab,var(--ring)_15%,transparent)]",
+      )}
     >
       <CardHeader className="grid-cols-[1fr_auto] items-center gap-2">
         <CardTitle className="truncate text-sm">{title}</CardTitle>
