@@ -147,7 +147,8 @@ export function Editor() {
         organLibrary={<OrganLibrary organs={organs} candidates={candidates} selectedCandidate={candidate} onSelectCandidate={setCandidate} />}
         canvas={<Canvas />}
         inspector={<EditorInspector organs={organs} candidate={candidate} onTrained={onTrained} />}
-        eventPanel={<EditorEventPanel />}
+        eventLog={<EditorEventPanel />}
+        recovery={null}
       />
     </ReactFlowProvider>
   );

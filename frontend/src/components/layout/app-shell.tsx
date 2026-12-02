@@ -1,31 +1,70 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useReactFlow } from "@xyflow/react";
+import { History, Maximize, Plus, type LucideIcon } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface AppShellProps {
-  topBar: ReactNode;
+  topBar: ReactNode; // renders its own absolutely positioned pieces
   organLibrary: ReactNode;
   canvas: ReactNode;
-  inspector: ReactNode;
-  eventPanel: ReactNode;
+  inspector: ReactNode; // renders null when nothing is selected
+  eventLog: ReactNode;
+  recovery: ReactNode;
 }
 
-/** Five-region single-screen grid; designed for viewports >= 1280 px. */
-export function AppShell({ topBar, organLibrary, canvas, inspector, eventPanel }: AppShellProps) {
+type Tool = "library" | "history" | null;
+
+function ToolButton({ label, icon: Icon, active, onClick }: { label: string; icon: LucideIcon; active?: boolean; onClick: () => void }) {
   return (
-    <div className="grid h-screen min-w-[1280px] grid-cols-[240px_minmax(0,1fr)_320px] grid-rows-[auto_minmax(0,1fr)_220px] overflow-hidden bg-background text-foreground">
-      <header data-region="top-bar" className="col-span-3 border-b border-border bg-panel">
-        {topBar}
-      </header>
-      <aside data-region="organ-library" className="overflow-y-auto border-r border-border bg-panel">
-        {organLibrary}
-      </aside>
-      <main data-region="canvas" className="relative min-h-0 min-w-0 bg-background">
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <button
+            type="button"
+            aria-label={label}
+            aria-pressed={active}
+            onClick={onClick}
+            className="grid size-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-pressed:bg-accent aria-pressed:text-foreground"
+          >
+            <Icon className="size-4" aria-hidden />
+          </button>
+        }
+      />
+      <TooltipContent side="right">{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+/** Full-viewport canvas with floating chrome. */
+export function AppShell({ topBar, organLibrary, canvas, inspector, eventLog, recovery }: AppShellProps) {
+  const [tool, setTool] = useState<Tool>(null);
+  const { fitView } = useReactFlow();
+  const toggle = (t: Exclude<Tool, null>) => setTool((cur) => (cur === t ? null : t));
+  return (
+    <div className="relative h-screen w-screen overflow-hidden bg-background text-foreground">
+      <main data-region="canvas" className="absolute inset-0">
         {canvas}
       </main>
-      <aside data-region="inspector" className="overflow-y-auto border-l border-border bg-panel">
-        {inspector}
-      </aside>
-      <section data-region="event-panel" className="col-span-3 overflow-y-auto border-t border-border bg-panel">
-        {eventPanel}
+      {topBar}
+      <nav data-region="toolbar" aria-label="Canvas tools" className="surface-float absolute left-4 top-1/2 flex -translate-y-1/2 flex-col gap-1 p-1">
+        <ToolButton label="Add node" icon={Plus} active={tool === "library"} onClick={() => toggle("library")} />
+        <ToolButton label="Event history" icon={History} active={tool === "history"} onClick={() => toggle("history")} />
+        <ToolButton label="Fit view" icon={Maximize} onClick={() => void fitView()} />
+      </nav>
+      {tool && (
+        <div
+          key={tool}
+          data-region={tool === "library" ? "organ-library" : "event-panel"}
+          className="surface-float absolute left-16 top-1/2 max-h-[70vh] w-72 -translate-y-1/2 overflow-y-auto animate-in fade-in slide-in-from-left-2 duration-200"
+        >
+          {tool === "library" ? organLibrary : eventLog}
+        </div>
+      )}
+      {inspector}
+      <section data-region="recovery" className="absolute bottom-4 right-4">
+        {recovery}
       </section>
     </div>
   );
