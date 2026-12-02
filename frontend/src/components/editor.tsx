@@ -112,7 +112,7 @@ export function EditorInspector({ organs, candidate, onTrained }: { organs: Orga
     <aside
       data-region="inspector"
       aria-label="Inspector"
-      className="surface-float absolute right-4 top-16 max-h-[calc(100vh-6rem)] w-80 overflow-y-auto animate-in fade-in slide-in-from-right-2 duration-200"
+      className="surface-float relative min-h-0 w-80 overflow-y-auto animate-in fade-in slide-in-from-right-2 duration-200"
     >
       <Button variant="ghost" size="icon-sm" aria-label="Close inspector" className="absolute right-2 top-2" onClick={() => selectNode(null)}>
         <X aria-hidden />
