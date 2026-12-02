@@ -31,7 +31,7 @@ describe("canvas helpers", () => {
     ];
     const states: Record<string, NodeState> = { ok: "Healthy", dead: "Failed", idle: "Idle" };
     const [a, b, c, d] = styleEdges(edges, (id) => states[id], new Set(["d"]));
-    expect(a.animated).toBe(true);
+    expect(a.data?.route).toBe("healthy");
     expect(b).toMatchObject({ animated: false, label: "✕", style: { strokeDasharray: "6 4" } });
     expect(c).toBe(edges[2]);
     expect(d.style?.strokeWidth).toBe(3);
