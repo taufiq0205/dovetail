@@ -30,22 +30,22 @@ Rules for every task:
   - Commit: `Switch theme to near-black palette and Inter`.
   - _Requirements: 10.1, 10.2, 10.3, 10.4, 11.3, 11.5, 11.7, 11.9_
 
-- [ ] 3. Restyle the canvas
+- [x] 3. Restyle the canvas
   - Skills: ponytail, react-flow.
-  - [ ] 3.1 Add the custom flow edge
+  - [x] 3.1 Add the custom flow edge
     - Create `frontend/src/components/canvas/flow-edge.tsx` with `FlowEdge` and `edgeTypes = { flow: FlowEdge }`, ported from the prototype and passing `style`, `markerEnd`, `label`, `labelStyle` and `labelBgStyle` through `BaseEdge`.
     - Healthy routes render the travelling `<circle className="fill-primary motion-reduce:hidden">` with `animateMotion`; degraded and failed routes get `className="edge-march"`. Wrap in `<g data-route={route}>`.
     - Commit: `Add flow edge with travelling dot and marching dash`.
     - _Requirements: 11.2, 11.3, 11.4, 11.7_
 
-  - [ ] 3.2 Restyle StatusBadge and NodeShell
+  - [x] 3.2 Restyle StatusBadge and NodeShell
     - Skills: ponytail, react-flow, shadcn, tailwind-design-system.
     - `canvas/status-badge.tsx`: add `pulse` to `STATE_META` (Degraded, Failed, Recovering); borderless `variant="ghost"`; the glyph span becomes `relative inline-grid place-items-center` with an empty `animate-ping … motion-reduce:hidden` halo for pulsing states. Keep `aria-label`, `data-state`, glyph and text.
     - `canvas/nodes/node-shell.tsx`: apply the new Card classes, entrance classes and `node-enter`, and the selected-state border and shadow in place of `ring-2`. Keep `data-node-kind`, port rows and handle labels.
     - Commit: `Restyle node shell and status badge for the new theme`.
     - _Requirements: 11.1, 11.5, 11.7_
 
-  - [ ] 3.3 Update canvas.tsx: routed edges, buildNode, entrance remount
+  - [x] 3.3 Update canvas.tsx: routed edges, buildNode, entrance remount
     - Export `Route` and extend `styleEdges` so routed edges get `type: "flow"`, `animated: false` and `data.route`, with the failed, degraded and healthy styles from the design. Keep the failed label, aria-label, marker and highlight rules; edges with no route and no highlight stay the same object.
     - Extract and export `buildNode(payload, position, nodes)` and call it from `onDrop`.
     - Pass `edgeTypes`, key `<ReactFlow>` by `displayedRevisionId ?? "draft"` with the `shortcut:` comment from the design, switch to the dotted `Background`, and move the refusal `<Panel>` to `bottom-center`.
