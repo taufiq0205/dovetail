@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "cn";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Area, AreaChart } from "recharts";
 import { RunComparison, STAGES, formatMetric } from "@/components/panels/event-panel";
 import { Button } from "@/components/ui/button";
@@ -69,6 +69,21 @@ export function RecoveryCard({
   vitalSigns: VitalSigns | null;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const sparkRef = useRef<HTMLDivElement>(null);
+  // Fallbacks match card width minus padding when layout can't be measured (jsdom, SSR).
+  const [measured, setMeasured] = useState<number | null>(null);
+  const sparkWidth = measured ?? (expanded ? 456 : 296);
+  const hasPoints = recoverySummary(comparison).points.length > 0;
+  useEffect(() => {
+    const el = sparkRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([entry]) => {
+      const w = Math.floor(entry.contentRect.width);
+      if (w > 0) setMeasured(w);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [hasPoints]);
   const { points, delta } = recoverySummary(comparison);
   const metricOf = new Map(points.map((p) => [p.stage, p.metric]));
   const latestStage = points.at(-1)?.stage;
@@ -98,8 +113,8 @@ export function RecoveryCard({
       </div>
       {points.length > 0 ? (
         <div className="mt-2">
-          <div role="img" aria-label="Primary metric by stage">
-            <AreaChart width={296} height={40} data={points} margin={{ top: 2, right: 2, bottom: 2, left: 2 }}>
+          <div ref={sparkRef} role="img" aria-label="Primary metric by stage">
+            <AreaChart width={sparkWidth} height={40} data={points} margin={{ top: 2, right: 2, bottom: 2, left: 2 }}>
               <Area
                 type="monotone"
                 dataKey="metric"
@@ -152,9 +167,9 @@ export function RecoveryCard({
 
 function Field({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
-    <div className="flex flex-col">
+    <div className="flex min-w-0 flex-col">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className={cn("truncate text-sm", mono && "font-mono tabular-nums")}>{value}</dd>
+      <dd title={value} className={cn("break-words text-sm", mono && "font-mono tabular-nums")}>{value}</dd>
     </div>
   );
 }
@@ -168,7 +183,7 @@ export function VitalSignsList({
 }) {
   const metric = vitals?.primary_metric;
   return (
-    <dl aria-label="Vital signs" className="flex items-center gap-4 text-xs">
+    <dl aria-label="Vital signs" className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
       <Field
         label={majorityBaseline == null ? "Primary metric" : `Primary metric (majority ${formatMetric(majorityBaseline)})`}
         value={metric == null ? PLACEHOLDER : formatMetric(metric)}

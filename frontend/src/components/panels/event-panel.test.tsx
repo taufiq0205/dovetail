@@ -61,7 +61,7 @@ describe("EventLog and RunComparison", () => {
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
 
-  it("shows Agreement, Majority_Prediction_Agreement and Gap_Recovery (R15.3)", () => {
+  it("shows Agreement, Majority prediction agreement and Gap recovery (R15.3)", () => {
     render(
       <RunComparison
         comparison={{ ...comparison, agreement: 0.9, majority_prediction_agreement: 0.4, gap_recovery: 0.75 }}
@@ -69,15 +69,15 @@ describe("EventLog and RunComparison", () => {
     );
     const m = within(screen.getByLabelText("Reconstruction metrics"));
     expect(m.getByText("Agreement").nextSibling).toHaveTextContent("0.900");
-    expect(m.getByText("Majority_Prediction_Agreement").nextSibling).toHaveTextContent("0.400");
-    expect(m.getByText("Gap_Recovery").nextSibling).toHaveTextContent("0.750");
+    expect(m.getByText("Majority prediction agreement").nextSibling).toHaveTextContent("0.400");
+    expect(m.getByText("Gap recovery").nextSibling).toHaveTextContent("0.750");
   });
 
-  it("explains an undefined Gap_Recovery (R15.3)", () => {
+  it("explains an undefined Gap recovery (R15.3)", () => {
     render(<><EventLog events={[]} /><RunComparison comparison={{ ...comparison, gap_recovery_undefined: true }} /></>);
     const m = screen.getByLabelText("Reconstruction metrics");
-    expect(within(m).getByText("Gap_Recovery").nextSibling).toHaveTextContent("undefined");
-    expect(screen.getByText(/Gap_Recovery is undefined/)).toBeInTheDocument();
+    expect(within(m).getByText("Gap recovery").nextSibling).toHaveTextContent("undefined");
+    expect(screen.getByText(/Gap recovery is undefined/)).toBeInTheDocument();
   });
   it("shows demo step entries with revision and metric, and a dash for null (R19.3)", () => {
     const demo = (step: string, primary_metric: number | null, revision_id: string): RunEvent => ({
