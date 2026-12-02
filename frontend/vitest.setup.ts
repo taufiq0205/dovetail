@@ -7,3 +7,11 @@ afterEach(cleanup);
 
 // jsdom lacks getAnimations, which Base UI ScrollArea calls on mount.
 Element.prototype.getAnimations ??= () => [];
+// jsdom lacks matchMedia. Report reduced motion so CountUp shows final values.
+window.matchMedia ??= (query: string) =>
+  ({
+    matches: query.includes("prefers-reduced-motion"),
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }) as unknown as MediaQueryList;
