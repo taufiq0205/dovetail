@@ -1,5 +1,5 @@
 """Reconstruction_Trainer: distill a failed organ's recorded behavior into a student (R13, R14, R16.1)."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Protocol
 import numpy as np
 import pandas as pd
@@ -90,7 +90,8 @@ class ReconstructionTrainer:
         self._revision_id = revision_id  # stamped on every Run_Event (R16.1)
 
     def reconstruct(self, failed_organ_id: str, failed_version: int,
-                    scenario: Scenario) -> ReconstructionOutcome:
+                    scenario: Scenario,
+                    hard_labels: bool = False) -> ReconstructionOutcome:
         cfg = scenario.config
         failed = self._registry.get_meta(failed_organ_id, failed_version)
         if failed.availability != "unavailable":
@@ -110,6 +111,8 @@ class ReconstructionTrainer:
         train, holdout = partition_history(records, cfg.random_seed, self._holdout_fraction)
         self._step("partition", failed, {"train": len(train), "holdout": len(holdout)})
 
+        if hard_labels:  # drop probabilities so build_training_set takes its hard-label branch
+            train = [replace(r, proba=None) for r in train]
         X, y, weight, mode = build_training_set(
             train, failed.feature_schema, failed.class_ordering)
         forest = RandomForestClassifier(random_state=cfg.random_seed, n_jobs=1)  # n_jobs>1 reorders float sums, breaking replay equality

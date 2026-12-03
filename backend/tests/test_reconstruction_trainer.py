@@ -87,6 +87,13 @@ def test_hard_distillation_when_classes_only(registry):
     assert out.eligible
 
 
+def test_hard_labels_flag_forces_hard_distillation(registry):
+    reg, meta = registry
+    out = _trainer(reg, _records(with_proba=True), []).reconstruct(
+        FAILED, meta.version, _scenario(), hard_labels=True)
+    assert out.distillation == "hard"  # R10.1
+
+
 def test_build_training_set_modes():
     soft_X, soft_y, w, mode = build_training_set(_records(5), FEATURES, ORDER)
     assert mode == "soft" and len(soft_y) == 15 and len(w) == 15 and len(soft_X) == 15
