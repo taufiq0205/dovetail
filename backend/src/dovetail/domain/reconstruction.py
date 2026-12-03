@@ -1,6 +1,7 @@
 """Pure reconstruction rules: history partition, agreement, eligibility, gap recovery (R13, R14)."""
 from collections import Counter
 from collections.abc import Sequence
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -56,3 +57,56 @@ def gap_recovery(baseline: float, degraded: float, reconstructed: float) -> floa
 
 def meets_recovery_threshold(gap: float | None, threshold: float) -> bool:
     return gap is not None and gap >= threshold
+
+
+@dataclass(frozen=True)
+class ExampleRow:
+    """One holdout row; both vectors are already in the failed organ's class order."""
+    row_index: int
+    recorded_class: str
+    original_proba: Sequence[float]
+    student_proba: Sequence[float]
+
+
+def align_proba(proba: Sequence[float], record_order: Sequence[str], class_order: Sequence[str]) -> list[float]:
+    """Reorder a record's vector from its own class_ordering into class_order."""
+    by_class = dict(zip(record_order, proba))
+    if len(by_class) != len(proba) or set(by_class) != set(class_order):
+        raise ValueError("record class_ordering does not match the failed organ's classes")
+    return [float(by_class[c]) for c in class_order]
+
+
+EXAMPLE_RULES = ("confident_agreement", "uncertain", "disagreement")
+
+
+
+def select_examples(rows: Sequence[ExampleRow], class_order: Sequence[str]) -> tuple[list[dict], list[str]]:
+    """Pick up to one row per rule, in order, skipping earlier picks. Returns (examples, missing_rules)."""
+    info = {}
+    for r in rows:
+        orig, stu = np.asarray(r.original_proba, float), np.asarray(r.student_proba, float)
+        # np.argmax returns the first maximum, i.e. the first class in class_order.
+        info[r.row_index] = (r, class_order[int(np.argmax(stu))], float(orig.max()), 0.5 * float(np.abs(orig - stu).sum()))
+    # (candidate filter, score to maximize); uncertain negates the top probability to minimize it.
+    rules = {
+        "confident_agreement": (lambda r, s, top, d: s == r.recorded_class, lambda r, s, top, d: top),
+        "uncertain": (lambda r, s, top, d: True, lambda r, s, top, d: -top),
+        "disagreement": (lambda r, s, top, d: s != r.recorded_class, lambda r, s, top, d: d),
+    }
+    picked: set[int] = set()
+    examples, missing = [], []
+    for name in EXAMPLE_RULES:
+        keep, score = rules[name]
+        cands = [i for i, v in info.items() if i not in picked and keep(*v)]
+        if not cands:
+            missing.append(name)
+            continue
+        best = min(cands, key=lambda i: (-score(*info[i]), i))
+        picked.add(best)
+        r, s, _, _ = info[best]
+        examples.append({
+            "rule": name, "row_index": best, "recorded_class": r.recorded_class, "student_class": s,
+            "original_proba": [float(x) for x in r.original_proba],
+            "student_proba": [float(x) for x in r.student_proba],
+        })
+    return examples, missing
