@@ -159,7 +159,7 @@ class DemoRunner:
         # History is recorded while every organ still works; reconstruction needs it later.
         self._run("history")
         organ_id, version = s.organ_for_node(FAILED_NODE)
-        s.injector.disable_node(FAILED_NODE, organ_id=organ_id)
+        s.failure_injected_at = s.injector.disable_node(FAILED_NODE, organ_id=organ_id)
         s.injector.make_artifact_unavailable(organ_id, version, node_id=FAILED_NODE)
         return StepResult("failure", s.active_revision_id, None, {"node_id": FAILED_NODE})
 
