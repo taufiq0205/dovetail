@@ -12,7 +12,7 @@ from dovetail.domain.metrics import mean_confidence, primary_metric
 from dovetail.domain.run import (
     EventEmitter, GraphRevision, Prediction, RunResult, VitalSigns,
 )
-from dovetail.domain.events import EventType, make_event
+from dovetail.domain.events import EventType, RunEvent, make_event
 from dovetail.domain.scenario import Scenario
 from dovetail.infra.history_store import HistoryStore
 from dovetail.domain.organs import ArtifactUnavailableError
@@ -50,8 +50,10 @@ class Executor:
             for nid in nodes
         }
 
-        def send(kind: EventType, node_ids: list[str], payload: dict) -> None:
-            emit(make_event(kind, revision.revision_id, run_id, node_ids, payload))
+        def send(kind: EventType, node_ids: list[str], payload: dict) -> RunEvent:
+            event = make_event(kind, revision.revision_id, run_id, node_ids, payload)
+            emit(event)
+            return event
 
         started_tracing = not tracemalloc.is_tracing()
         if started_tracing:
@@ -155,7 +157,8 @@ class Executor:
             executed_node_ids=executed, degraded=controller.degraded,
             failed_node_ids=controller.failed_node_ids,
         )
-        send("run_completed", [], {"completed_predictions": len(predictions)})
+        result.completed_at = send(
+            "run_completed", [], {"completed_predictions": len(predictions)}).timestamp
         return result
 
     def _run_organ(self, node: NodeContract, frame, revision: GraphRevision,

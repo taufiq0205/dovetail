@@ -40,6 +40,7 @@ class RunResult(BaseModel):
     metric_diff_vs_baseline: float | None = None
     # Primary_Metric(transplanted Test_Split run) - Primary_Metric(degraded run) (R12.4)
     metric_diff_vs_degraded: float | None = None
+    completed_at: str | None = None  # ISO-8601 of the run_completed event
 
 
 
