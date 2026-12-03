@@ -1,5 +1,6 @@
 """Run and comparison routes (R5.2, R6, R15.1, R15.2)."""
 import logging
+from datetime import datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -137,4 +138,35 @@ async def comparison(state: State) -> dict:
     if state.transplanted_run_id is not None:
         tdiff = state.run_results[state.transplanted_run_id].metric_diff_vs_degraded
     return {**_reconstruction_metrics(state, cfg.recovery_threshold), "rows": rows, "transplanted_vs_degraded": tdiff, "majority_class_baseline": majority, "beats_majority": beats,
-            "degraded_vs_baseline": diff}
+            "degraded_vs_baseline": diff, "test_rows": len(splits["test"]),
+            "recovery_threshold": cfg.recovery_threshold, "repairs": _repairs(state)}
+
+
+def _seconds_between(start: str | None, end: str | None) -> float | None:
+    if start is None or end is None:
+        return None
+    parse = lambda t: datetime.fromisoformat(t.replace("Z", "+00:00"))  # noqa: E731
+    return (parse(end) - parse(start)).total_seconds()
+
+
+def _repairs(state: AppState) -> list[dict]:
+    """Per-repair comparison data for the transplanted and reconstructed stages (R4, R6, R8.2)."""
+    runs = {s: state.run_results[i] for s, i in (("transplanted", state.transplanted_run_id),
+                                                  ("reconstructed", state.reconstructed_run_id))
+            if i is not None}
+    out = []
+    for stage, r in runs.items():
+        t = runs.get("transplanted")
+        out.append({
+            "stage": stage,
+            "started_from_revision_id": state.repair_started_from.get(stage),
+            "evaluated_rows": r.vital_signs.completed_predictions,
+            "failure_injected_at": state.failure_injected_at,
+            "recovered_at": r.completed_at,
+            "time_to_recover_s": _seconds_between(state.failure_injected_at, r.completed_at),
+            # reconstruction ran after the transplant stage finished (R8.2)
+            "includes_transplant": (stage == "reconstructed" and t is not None
+                                    and t.completed_at is not None and r.completed_at is not None
+                                    and t.completed_at < r.completed_at),
+        })
+    return out
