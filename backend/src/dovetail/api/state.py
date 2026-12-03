@@ -49,6 +49,10 @@ class AppState:
     last_reconstruction_id: str | None = None
     recovering_node_id: str | None = None  # Recovering until its first successful run (R12.5)
     run_results: dict[str, RunResult] = field(default_factory=dict)
+    demo_completed: list[str] = field(default_factory=list)
+    failure_injected_at: str | None = None
+    repair_started_from: dict[str, str] = field(default_factory=dict)
+    distillation: dict | None = None
     run_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
     @classmethod

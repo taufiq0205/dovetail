@@ -99,6 +99,10 @@ class DemoRunner:
     def reset(self) -> None:
         """Restore base organs and artifacts, re-enable nodes, reactivate the baseline revision."""
         s = self._s
+        s.demo_completed.clear()
+        s.failure_injected_at = None
+        s.repair_started_from.clear()
+        s.distillation = None
         if s.demo_revision_id is None:  # nothing has run yet
             return
         spec = s.revisions.get(s.demo_revision_id)
