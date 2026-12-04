@@ -82,10 +82,10 @@ export function stageCaption(completed: readonly string[]): string | null {
   return latest ? CAPTIONS[latest] : null;
 }
 
-/** Label for the Step demo button: names the next unfinished stage, or "Done" after the last. */
+/** Label for the Step demo button: names the next unfinished stage, or "Start again" after the last (the demo loops). */
 export function nextStepLabel(completed: readonly string[]): string {
   const next = DEMO_STAGES.find((s) => !completed.includes(s));
-  if (!next) return "Done";
+  if (!next) return "Start again";
   const name = next[0].toUpperCase() + next.slice(1);
   return `${completed.length === 0 ? "Start" : "Next"}: ${name}`;
 }

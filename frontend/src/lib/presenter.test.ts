@@ -37,10 +37,13 @@ describe("presenterKeyAction", () => {
       expect(presenterKeyAction(press(k), { ...ctx, paletteOpen: true })).toBeNull();
     }
   });
-  it("does not step after the last stage but still resets", () => {
+  it("loops to reset after the last stage instead of stepping", () => {
     const all = { ...ctx, demoCompleted: DEMO_STAGES };
-    expect(presenterKeyAction(press(" "), all)).toBeNull();
+    expect(presenterKeyAction(press(" "), all)).toBe("reset");
+    expect(presenterKeyAction(press("ArrowRight"), all)).toBe("reset");
     expect(presenterKeyAction(press("r"), all)).toBe("reset");
+    expect(presenterKeyAction(press(" ", { repeat: true }), all)).toBeNull();
+    expect(presenterKeyAction(press(" "), { ...all, busy: true })).toBeNull();
   });
   it("ignores key repeat", () => expect(presenterKeyAction(press(" ", { repeat: true }), ctx)).toBeNull());
 });

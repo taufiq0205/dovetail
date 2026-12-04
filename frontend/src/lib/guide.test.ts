@@ -7,7 +7,7 @@ describe("nextStepLabel", () => {
     [2, "Next: Fallback"],
     [3, "Next: Transplant"],
     [4, "Next: Reconstruction"],
-    [5, "Done"],
+    [5, "Start again"],
   ])("after %i stages -> %s", (n, label) => {
     expect(nextStepLabel(DEMO_STAGES.slice(0, n))).toBe(label);
   });

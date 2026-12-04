@@ -119,7 +119,9 @@ export function TopBar({
   const explainKey = demoCompleted.length > 0 ? caption : null;
   const explainOpen = explainedFor !== null && explainedFor === explainKey;
   const allDone = DEMO_STAGES.every((s) => demoCompleted.includes(s));
-  const cueStep = !allDone && !pending && !demoRunning && !!onStepDemo;
+  // After the last stage the step button restarts the demo (same handler as Reset demo).
+  const onStep = allDone ? onResetDemo : onStepDemo;
+  const cueStep = !pending && !demoRunning && !!onStep;
   const hasMessage = requestError != null || validationErrors.length > 0;
 
   return (
@@ -159,8 +161,8 @@ export function TopBar({
         </div>
         <Button
           variant="outline"
-          onClick={onStepDemo}
-          disabled={pending || !onStepDemo || allDone}
+          onClick={onStep}
+          disabled={pending || !onStep}
           className={cn(cueStep && "animate-cue-ring motion-reduce:animate-none")}
         >
           {nextStepLabel(demoCompleted)}

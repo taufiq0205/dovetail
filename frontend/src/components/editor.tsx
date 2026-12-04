@@ -46,6 +46,11 @@ const refreshActiveGraph = () =>
       loadRevision(rev);
     })
     .catch(unlessMissing("active revision"));
+const showActive = async (id: string | null | undefined) => {
+  if (!id) return;
+  await getGraph(id).then((r) => useGraphStore.getState().loadRevision(r)).catch(unlessMissing("revision"));
+  await refreshComparison();
+};
 function EditorTopBar({ onOpenDatasets }: { onOpenDatasets: () => void }) {
   const demoCompleted = useGraphStore((s) => s.demoCompleted);
   const activeRevisionId = useGraphStore((s) => s.activeRevisionId);
@@ -75,28 +80,23 @@ function EditorTopBar({ onOpenDatasets }: { onOpenDatasets: () => void }) {
     await getGraph(id).then((r) => useGraphStore.getState().loadRevision(r)).catch(unlessMissing("revision"));
   }, [rollback]);
 
-  const showActive = useCallback(async (id: string | null | undefined) => {
-    if (!id) return;
-    await getGraph(id).then((r) => useGraphStore.getState().loadRevision(r)).catch(unlessMissing("revision"));
-    await refreshComparison();
-  }, []);
   const onRunDemo = useCallback(async () => {
     if (!(await demoRun())) return;
     await showActive(useGraphStore.getState().activeRevisionId);
     await refreshExamples();
-  }, [demoRun, showActive]);
+  }, [demoRun]);
   const onStepDemo = useCallback(async () => {
     const result = await demoStep();
     if (!result) return;
     await showActive(useGraphStore.getState().activeRevisionId);
     if (result.step === "reconstruction") await refreshExamples();
-  }, [demoStep, showActive]);
+  }, [demoStep]);
   const { screenToFlowPosition } = useReactFlow();
   const onAddNode = useCallback((kind: NodeKind) => {
     const { nodes, addNode } = useGraphStore.getState();
     addNode(buildNode({ kind }, screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 }), nodes));
   }, [screenToFlowPosition]);
-  const onResetDemo = useCallback(async () => showActive(await demoReset()), [demoReset, showActive]);
+  const onResetDemo = useCallback(async () => showActive(await demoReset()), [demoReset]);
   return (
     <>
     <FirstRunCard
@@ -191,7 +191,16 @@ export function EditorPresenterNotes() {
   const presenterMode = useGraphStore((s) => s.presenterMode);
   const demoCompleted = useGraphStore((s) => s.demoCompleted);
   const comparison = useGraphStore((s) => s.comparison);
-  return presenterMode ? <PresenterNotes demoCompleted={demoCompleted} comparison={comparison} /> : null;
+  const { demoReset, pending, demoRunning } = useGraphActions();
+  if (!presenterMode) return null;
+  return (
+    <PresenterNotes
+      demoCompleted={demoCompleted}
+      comparison={comparison}
+      onRestart={() => void demoReset().then(showActive)}
+      restartDisabled={pending || demoRunning}
+    />
+  );
 }
 
 /** The Editor page: all panels bound to the graph store and the Event_Stream (R18.1, R18.2, R16.3). */

@@ -30,7 +30,17 @@ export function usePresenterTimer(completed: number, total: number): number {
   return seconds;
 }
 
-export function PresenterNotes({ demoCompleted, comparison }: { demoCompleted: readonly string[]; comparison: Comparison | null }) {
+export function PresenterNotes({
+  demoCompleted,
+  comparison,
+  onRestart,
+  restartDisabled = false,
+}: {
+  demoCompleted: readonly string[];
+  comparison: Comparison | null;
+  onRestart?: () => void;
+  restartDisabled?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const done = DEMO_STAGES.filter((s) => demoCompleted.includes(s));
   const current = done.at(-1);
@@ -39,7 +49,7 @@ export function PresenterNotes({ demoCompleted, comparison }: { demoCompleted: r
   const scoreStage = current && current in STAGE_SCORE ? STAGE_SCORE[current as keyof typeof STAGE_SCORE] : undefined;
   const score = comparison?.rows.find((r) => r.stage === scoreStage)?.primary_metric;
   const over = elapsed > TIMER_BUDGET_S;
-  const hint = next ? `Space: Next: ${cap(next)}` : "Demo finished";
+  const hint = next ? `Space: Next: ${cap(next)}` : "Space: Start again";
 
   return (
     <section role="region" aria-label="Presenter notes" className="surface-float text-sm">
@@ -61,10 +71,20 @@ export function PresenterNotes({ demoCompleted, comparison }: { demoCompleted: r
         >
           {formatElapsed(elapsed)} / {formatElapsed(TIMER_BUDGET_S)}
         </span>
+        {!next && onRestart && (
+          <button
+            type="button"
+            onClick={onRestart}
+            disabled={restartDisabled}
+            className="rounded border border-border px-2 py-0.5 font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
+          >
+            Start again
+          </button>
+        )}
       </div>
       <div id="presenter-notes-body" hidden={!open} className="space-y-2 border-t border-border px-3 py-2 motion-safe:animate-in motion-safe:fade-in">
         <p className="text-xs text-muted-foreground">
-          Keys: Space or → next step, ← or R reset. Shortcuts pause while you type or the command palette is open.
+          Keys: Space or → next step (start again at the end), ← or R reset. Shortcuts pause while you type or the command palette is open.
         </p>
         <p className="max-w-prose text-base leading-relaxed">{current ? PRESENTER_NOTES[current] : PRESENTER_INTRO}</p>
         {scoreStage && score != null && (

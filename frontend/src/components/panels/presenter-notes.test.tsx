@@ -56,7 +56,18 @@ describe("PresenterNotes", () => {
 
   it("has no next stage after the last one", () => {
     render(<PresenterNotes demoCompleted={["baseline", "failure", "fallback", "transplant", "reconstruction"]} comparison={null} />);
-    expect(screen.getByRole("region")).toHaveTextContent("Demo finished");
+    expect(screen.getByRole("region")).toHaveTextContent("Space: Start again");
+  });
+  it("shows a Start again button only at the end, and it restarts", async () => {
+    const onRestart = vi.fn();
+    const done = ["baseline", "failure", "fallback", "transplant", "reconstruction"];
+    const { rerender } = render(<PresenterNotes demoCompleted={["baseline"]} comparison={null} onRestart={onRestart} />);
+    expect(screen.queryByRole("button", { name: "Start again" })).toBeNull();
+    rerender(<PresenterNotes demoCompleted={done} comparison={null} onRestart={onRestart} />);
+    await userEvent.click(screen.getByRole("button", { name: "Start again" }));
+    expect(onRestart).toHaveBeenCalledTimes(1);
+    rerender(<PresenterNotes demoCompleted={done} comparison={null} onRestart={onRestart} restartDisabled />);
+    expect(screen.getByRole("button", { name: "Start again" })).toBeDisabled();
   });
 });
 
