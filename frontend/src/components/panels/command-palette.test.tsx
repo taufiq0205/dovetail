@@ -61,6 +61,7 @@ describe("CommandPalette via TopBar", () => {
       "Reset demo",
       "Use different dataset",
       "Show guide",
+      "Presenter mode",
       "Add Data source",
       "Add Preprocessor",
       "Add Combiner",

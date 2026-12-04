@@ -52,6 +52,8 @@ interface GraphStore {
   demoCompleted: string[];
   /** First-run guide hidden by the user; kept in memory only. */
   guideDismissed: boolean;
+  /** Presenter mode (keyboard shortcuts + notes strip); in memory only, kept across resetSession. */
+  presenterMode: boolean;
   examples: Examples | null;
   events: RunEvent[];
   connection: ConnectionStatus;
@@ -73,6 +75,7 @@ interface GraphStore {
   setComparison: (comparison: Comparison | null) => void;
   setDemoCompleted: (steps: string[]) => void;
   setGuideDismissed: (dismissed: boolean) => void;
+  setPresenterMode: (on: boolean) => void;
   setExamples: (examples: Examples | null) => void;
   appendEvent: (event: RunEvent) => void;
   /** Apply one Event_Stream event: log it and update states, ids and vitals it carries. */
@@ -171,6 +174,7 @@ export const useGraphStore = create<GraphStore>()((set) => ({
   comparison: null,
   demoCompleted: [],
   guideDismissed: false,
+  presenterMode: false,
   examples: null,
   events: [],
   connection: "connecting",
@@ -225,6 +229,7 @@ export const useGraphStore = create<GraphStore>()((set) => ({
   setComparison: (comparison) => set({ comparison }),
   setDemoCompleted: (demoCompleted) => set({ demoCompleted }),
   setGuideDismissed: (guideDismissed) => set({ guideDismissed }),
+  setPresenterMode: (presenterMode) => set({ presenterMode }),
   setExamples: (examples) => set({ examples }),
   appendEvent: (event) => set((s) => ({ events: [...s.events, event] })),
   applyRunEvent: (event) => set((s) => runEventPatch(s, event)),

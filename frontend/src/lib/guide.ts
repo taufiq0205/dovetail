@@ -49,6 +49,15 @@ export const STAGE_EXPLAINERS: Record<DemoStepName, StageExplainer> = {
   },
 };
 
+// What to say aloud at each stage, 1-2 short sentences. No scores: the notes strip shows the live ones.
+export const PRESENTER_NOTES: Record<DemoStepName, string> = {
+  baseline: "Three separately trained models vote on every test row. This healthy score is what we measure every repair against.",
+  failure: "Now one model breaks: it is switched off and its saved file is gone. Watch how the system reacts.",
+  fallback: "The other two models keep answering, so nothing stops. The score dips, and that dip is the gap we want to close.",
+  transplant: "A model trained separately is checked first: right features, right outputs, good validation score. It goes live only if it passes.",
+  reconstruction: "If no replacement exists, a new model learns from the lost one's recorded answers. It rebuilds the behavior without the original.",
+};
+
 function latestStage(completed: readonly string[]): DemoStepName | undefined {
   return [...DEMO_STAGES].reverse().find((s) => completed.includes(s));
 }

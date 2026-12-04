@@ -6,6 +6,7 @@ import { CommandPalette, type PaletteAction } from "@/components/panels/command-
 import { NODE_TYPES } from "@/components/panels/organ-library";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { presenterKeyAction } from "@/lib/presenter";
 import type { ConnectionStatus } from "@/lib/store";
 import { currentExplainer, DEMO_STAGES, nextStepLabel, STAGE_EXPLAINERS, stageCaption } from "@/lib/guide";
 import type { NodeKind, SchemaViolation, ValidationError } from "@/lib/types";
@@ -40,6 +41,8 @@ export interface TopBarProps {
   onHideGuide?: () => void;
   onShowGuide?: () => void;
   guideDismissed?: boolean;
+  presenterMode?: boolean;
+  onTogglePresenter?: () => void;
   pending: boolean;
   validationErrors?: (ValidationError | SchemaViolation)[];
   requestError?: string | null;
@@ -64,6 +67,8 @@ export function TopBar({
   onHideGuide,
   onShowGuide,
   guideDismissed = false,
+  presenterMode = false,
+  onTogglePresenter,
   pending,
   validationErrors = [],
   requestError = null,
@@ -83,6 +88,21 @@ export function TopBar({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // Presenter shortcuts reuse the Step/Reset handlers and their busy guards.
+  const busy = pending || demoRunning;
+  useEffect(() => {
+    if (!presenterMode) return;
+    const onKey = (e: KeyboardEvent) => {
+      const action = presenterKeyAction(e, { busy, demoCompleted, paletteOpen: open });
+      if (action === "step" && onStepDemo) onStepDemo();
+      else if (action === "reset") onResetDemo();
+      else return;
+      if (e.key !== "r" && e.key !== "R") e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [presenterMode, busy, demoCompleted, open, onStepDemo, onResetDemo]);
+
   const actions: PaletteAction[] = [
     { label: "Submit graph", onSelect: onSubmit, disabled: pending },
     { label: "Run test split", onSelect: onRun, disabled: pending || !activeRevisionId },
@@ -91,6 +111,7 @@ export function TopBar({
     { label: "Reset demo", onSelect: onResetDemo, disabled: pending || demoRunning },
     { label: "Use different dataset", onSelect: () => onOpenDatasets?.(), disabled: !onOpenDatasets },
     { label: "Show guide", onSelect: () => onShowGuide?.() },
+    { label: "Presenter mode", onSelect: () => onTogglePresenter?.(), disabled: !onTogglePresenter },
     ...NODE_TYPES.map((t) => ({ label: `Add ${t.label}`, onSelect: () => onAddNode(t.kind) })),
   ];
   const caption = guideDismissed ? null : stageCaption(demoCompleted);
