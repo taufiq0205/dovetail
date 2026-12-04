@@ -50,7 +50,7 @@ describe("CommandPalette via TopBar", () => {
     expect(palette()).toBeNull();
   });
 
-  it("lists the five actions and four Add entries (R3.4)", async () => {
+  it("lists the six actions and four Add entries (R3.4)", async () => {
     render(<TopBar {...topBarProps()} />);
     await userEvent.click(screen.getByRole("button", { name: /Actions/ }));
     expect(options()).toEqual([
@@ -59,6 +59,7 @@ describe("CommandPalette via TopBar", () => {
       "Roll back",
       "Run demo",
       "Reset demo",
+      "Use different dataset",
       "Show guide",
       "Add Data source",
       "Add Preprocessor",

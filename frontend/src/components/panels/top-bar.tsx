@@ -27,6 +27,7 @@ export interface TopBarProps {
   onRollback: () => void;
   onRunDemo: () => void;
   onResetDemo: () => void;
+  onOpenDatasets?: () => void;
   onAddNode: (kind: NodeKind) => void;
   /** True while POST /demo/run is in flight. */
   demoRunning?: boolean;
@@ -54,6 +55,7 @@ export function TopBar({
   onRollback,
   onRunDemo,
   onResetDemo,
+  onOpenDatasets,
   onAddNode,
   demoRunning = false,
   demoCompleted = [],
@@ -84,6 +86,7 @@ export function TopBar({
     { label: "Roll back", onSelect: onRollback, disabled: pending || !lastWorkingRevisionId },
     { label: demoRunning ? "Running demo…" : "Run demo", onSelect: onRunDemo, disabled: pending || demoRunning },
     { label: "Reset demo", onSelect: onResetDemo, disabled: pending || demoRunning },
+    { label: "Use different dataset", onSelect: () => onOpenDatasets?.(), disabled: !onOpenDatasets },
     { label: "Show guide", onSelect: () => onShowGuide?.() },
     ...NODE_TYPES.map((t) => ({ label: `Add ${t.label}`, onSelect: () => onAddNode(t.kind) })),
   ];
