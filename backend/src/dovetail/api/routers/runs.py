@@ -143,7 +143,8 @@ async def comparison(state: State) -> dict:
         tdiff = state.run_results[state.transplanted_run_id].metric_diff_vs_degraded
     return {**_reconstruction_metrics(state, cfg.recovery_threshold), "rows": rows, "transplanted_vs_degraded": tdiff, "majority_class_baseline": majority, "beats_majority": beats,
             "degraded_vs_baseline": diff, "test_rows": len(splits["test"]),
-            "recovery_threshold": cfg.recovery_threshold, "repairs": _repairs(state)}
+            "recovery_threshold": cfg.recovery_threshold, "repairs": _repairs(state),
+            "distillation": state.distillation}
 
 
 @router.get("/comparison/examples")

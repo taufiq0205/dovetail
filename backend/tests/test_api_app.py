@@ -62,6 +62,9 @@ def test_baseline_flow(client):
     cmp = client.get("/comparison").json()
     assert cmp["rows"][0]["revision_id"] == rid
     assert cmp["beats_majority"] is True
+    assert cmp["distillation"] is None  # R10.2: absent when the flag was off
+    client.app.state.dovetail.distillation = {"soft": {"a": 1}, "hard": {"a": 2}}
+    assert client.get("/comparison").json()["distillation"] == {"soft": {"a": 1}, "hard": {"a": 2}}
     assert client.app.state.dovetail.last_working_revision_id == rid
 
 
