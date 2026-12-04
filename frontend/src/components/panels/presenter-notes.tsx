@@ -2,12 +2,15 @@
 
 import { cn } from "cn";
 import { useEffect, useState } from "react";
-import { formatMetric, STAGES } from "@/components/panels/event-panel";
-import { DEMO_STAGES, PRESENTER_NOTES } from "@/lib/guide";
+import { formatMetric } from "@/components/panels/event-panel";
+import { DEMO_STAGES, PRESENTER_INTRO, PRESENTER_NOTES } from "@/lib/guide";
 import { formatElapsed, TIMER_BUDGET_S } from "@/lib/presenter";
 import type { Comparison } from "@/lib/types";
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+// Comparison stage whose score belongs to each demo stage; failure has none.
+const STAGE_SCORE = { baseline: "baseline", fallback: "degraded", transplant: "transplanted", reconstruction: "reconstructed" } as const;
 
 /** Whole seconds since the first stage finished; stops at the last stage, zero before the first. */
 export function usePresenterTimer(completed: number, total: number): number {
@@ -33,11 +36,8 @@ export function PresenterNotes({ demoCompleted, comparison }: { demoCompleted: r
   const current = done.at(-1);
   const next = DEMO_STAGES.find((s) => !demoCompleted.includes(s));
   const elapsed = usePresenterTimer(done.length, DEMO_STAGES.length);
-  const rows = new Map(comparison?.rows.map((r) => [r.stage, r.primary_metric]));
-  const scores = STAGES.flatMap((s) => {
-    const v = rows.get(s);
-    return v == null ? [] : [{ stage: s, value: formatMetric(v) }];
-  });
+  const scoreStage = current && current in STAGE_SCORE ? STAGE_SCORE[current as keyof typeof STAGE_SCORE] : undefined;
+  const score = comparison?.rows.find((r) => r.stage === scoreStage)?.primary_metric;
   const over = elapsed > TIMER_BUDGET_S;
   const hint = next ? `Space: Next: ${cap(next)}` : "Demo finished";
 
@@ -66,29 +66,16 @@ export function PresenterNotes({ demoCompleted, comparison }: { demoCompleted: r
         <p className="text-xs text-muted-foreground">
           Keys: Space or → next step, ← or R reset. Shortcuts pause while you type or the command palette is open.
         </p>
-        {current && (
-          <p>
-            <span className="font-medium">Now, {cap(current)}: </span>
-            {PRESENTER_NOTES[current]}
-          </p>
+        <p className="max-w-prose text-base leading-relaxed">{current ? PRESENTER_NOTES[current] : PRESENTER_INTRO}</p>
+        {scoreStage && score != null && (
+          <>
+            <dl aria-label="Live scores" className="flex gap-1.5">
+              <dt className="text-muted-foreground">{cap(scoreStage)}</dt>
+              <dd className="font-mono tabular-nums">{formatMetric(score)}</dd>
+            </dl>
+            <p className="text-xs text-muted-foreground">Primary metric, test split.</p>
+          </>
         )}
-        {next && (
-          <p>
-            <span className="font-medium">Next, {cap(next)}: </span>
-            {PRESENTER_NOTES[next]}
-          </p>
-        )}
-        {scores.length > 0 && (
-          <dl aria-label="Live scores" className="flex flex-wrap gap-x-4 gap-y-1">
-            {scores.map((s) => (
-              <div key={s.stage} className="flex gap-1.5">
-                <dt className="text-muted-foreground">{cap(s.stage)}</dt>
-                <dd className="font-mono tabular-nums">{s.value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        {scores.length > 0 && <p className="text-xs text-muted-foreground">Primary metric, test split.</p>}
       </div>
     </section>
   );

@@ -49,13 +49,21 @@ export const STAGE_EXPLAINERS: Record<DemoStepName, StageExplainer> = {
   },
 };
 
-// What to say aloud at each stage, 1-2 short sentences. No scores: the notes strip shows the live ones.
+// Spoken storytelling beats, one per stage (hook, what happens, why it matters, bridge). No scores: the notes strip shows the live ones.
+export const PRESENTER_INTRO =
+  "Picture a small team of three models. Each was trained on its own, and together they vote on every answer. Over the next few steps we will break one of them and then repair the team. Press Space and meet the healthy team.";
+
 export const PRESENTER_NOTES: Record<DemoStepName, string> = {
-  baseline: "Three separately trained models vote on every test row. This healthy score is what we measure every repair against.",
-  failure: "Now one model breaks: it is switched off and its saved file is gone. Watch how the system reacts.",
-  fallback: "The other two models keep answering, so nothing stops. The score dips, and that dip is the gap we want to close.",
-  transplant: "A model trained separately is checked first: right features, right outputs, good validation score. It goes live only if it passes.",
-  reconstruction: "If no replacement exists, a new model learns from the lost one's recorded answers. It rebuilds the behavior without the original.",
+  baseline:
+    "Here is our healthy team: three models, each trained separately, voting on every test row. This score is the mark we measure every repair against. Right now nothing is broken, so it is the best the team can do. Next, one of them goes down.",
+  failure:
+    "Suddenly one member is gone. The logistic regression model is switched off, and its saved file is no longer available. Nothing can bring it back from disk. Real systems lose parts like this too, through a bad deploy or a missing file. So what does the team do?",
+  fallback:
+    "The other two models carry on, so answers keep coming and nothing crashes. The score dips a little, because the team has lost one voice. That small dip is the gap we want to close. Next, we try to bring in a stand-in.",
+  transplant:
+    "A stand-in model, trained somewhere else, is offered as a replacement. We do not trust it yet. First we check that it reads the same features, gives the same output shape and lists classes in the same order. Then we score it on validation data. It goes live only if it passes.",
+  reconstruction:
+    "Now suppose no stand-in exists. We train an apprentice model on the lost model's recorded answers, much like learning from an old logbook. The apprentice wins back only part of the lost accuracy, and how much depends on the dataset. It is a fair repair, not a perfect copy.",
 };
 
 function latestStage(completed: readonly string[]): DemoStepName | undefined {
