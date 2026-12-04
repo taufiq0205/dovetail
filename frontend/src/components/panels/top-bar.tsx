@@ -6,8 +6,8 @@ import { CommandPalette, type PaletteAction } from "@/components/panels/command-
 import { NODE_TYPES } from "@/components/panels/organ-library";
 import { Button } from "@/components/ui/button";
 import type { ConnectionStatus } from "@/lib/store";
-import type { DemoStepName, NodeKind, SchemaViolation, ValidationError } from "@/lib/types";
-const DEMO_STAGES: DemoStepName[] = ["baseline", "failure", "fallback", "transplant", "reconstruction"];
+import { DEMO_STAGES, stageCaption } from "@/lib/guide";
+import type { NodeKind, SchemaViolation, ValidationError } from "@/lib/types";
 
 const PLACEHOLDER = "—";
 
@@ -34,6 +34,10 @@ export interface TopBarProps {
   demoCompleted?: string[];
   /** Advance the demo by one stage. */
   onStepDemo?: () => void;
+  /** Hide the stage caption. */
+  onHideGuide?: () => void;
+  onShowGuide?: () => void;
+  guideDismissed?: boolean;
   pending: boolean;
   validationErrors?: (ValidationError | SchemaViolation)[];
   requestError?: string | null;
@@ -54,6 +58,9 @@ export function TopBar({
   demoRunning = false,
   demoCompleted = [],
   onStepDemo,
+  onHideGuide,
+  onShowGuide,
+  guideDismissed = false,
   pending,
   validationErrors = [],
   requestError = null,
@@ -77,8 +84,10 @@ export function TopBar({
     { label: "Roll back", onSelect: onRollback, disabled: pending || !lastWorkingRevisionId },
     { label: demoRunning ? "Running demo…" : "Run demo", onSelect: onRunDemo, disabled: pending || demoRunning },
     { label: "Reset demo", onSelect: onResetDemo, disabled: pending || demoRunning },
+    { label: "Show guide", onSelect: () => onShowGuide?.() },
     ...NODE_TYPES.map((t) => ({ label: `Add ${t.label}`, onSelect: () => onAddNode(t.kind) })),
   ];
+  const caption = guideDismissed ? null : stageCaption(demoCompleted);
   const hasMessage = requestError != null || validationErrors.length > 0;
 
   return (
@@ -118,6 +127,16 @@ export function TopBar({
         <Button onClick={onRun} disabled={pending || !activeRevisionId}>
           Run
         </Button>
+      </div>
+      <div aria-live="polite" className="absolute right-4 top-16 max-w-sm">
+        {caption && (
+          <p className="surface-float flex items-start gap-2 px-3 py-2 text-xs text-muted-foreground">
+            <span>{caption}</span>
+            <button type="button" onClick={onHideGuide} className="shrink-0 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring">
+              Hide
+            </button>
+          </p>
+        )}
       </div>
       {hasMessage ? (
         <div role="alert" className="surface-float absolute left-1/2 top-16 max-w-xl -translate-x-1/2 px-3 py-2 text-xs text-destructive">

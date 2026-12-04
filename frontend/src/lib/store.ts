@@ -49,6 +49,8 @@ interface GraphStore {
   vitalSigns: VitalSigns | null;
   comparison: Comparison | null;
   demoCompleted: string[];
+  /** First-run guide hidden by the user; kept in memory only. */
+  guideDismissed: boolean;
   examples: Examples | null;
   events: RunEvent[];
   connection: ConnectionStatus;
@@ -69,6 +71,7 @@ interface GraphStore {
   setVitalSigns: (vitals: VitalSigns | null) => void;
   setComparison: (comparison: Comparison | null) => void;
   setDemoCompleted: (steps: string[]) => void;
+  setGuideDismissed: (dismissed: boolean) => void;
   setExamples: (examples: Examples | null) => void;
   appendEvent: (event: RunEvent) => void;
   /** Apply one Event_Stream event: log it and update states, ids and vitals it carries. */
@@ -165,6 +168,7 @@ export const useGraphStore = create<GraphStore>()((set) => ({
   vitalSigns: null,
   comparison: null,
   demoCompleted: [],
+  guideDismissed: false,
   examples: null,
   events: [],
   connection: "connecting",
@@ -217,6 +221,7 @@ export const useGraphStore = create<GraphStore>()((set) => ({
   setVitalSigns: (vitalSigns) => set({ vitalSigns }),
   setComparison: (comparison) => set({ comparison }),
   setDemoCompleted: (demoCompleted) => set({ demoCompleted }),
+  setGuideDismissed: (guideDismissed) => set({ guideDismissed }),
   setExamples: (examples) => set({ examples }),
   appendEvent: (event) => set((s) => ({ events: [...s.events, event] })),
   applyRunEvent: (event) => set((s) => runEventPatch(s, event)),

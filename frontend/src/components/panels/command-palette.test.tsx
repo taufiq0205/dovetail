@@ -59,6 +59,7 @@ describe("CommandPalette via TopBar", () => {
       "Roll back",
       "Run demo",
       "Reset demo",
+      "Show guide",
       "Add Data source",
       "Add Preprocessor",
       "Add Combiner",

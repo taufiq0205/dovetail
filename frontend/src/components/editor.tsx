@@ -12,6 +12,7 @@ import { Inspector } from "@/components/panels/inspector";
 import { ReconstructControls } from "@/components/panels/reconstruct-controls";
 import { TransplantControls } from "@/components/panels/transplant-controls";
 import { OrganLibrary } from "@/components/panels/organ-library";
+import { FirstRunCard } from "@/components/panels/first-run-card";
 import { TopBar } from "@/components/panels/top-bar";
 import { useEventStream } from "@/hooks/use-event-stream";
 import { useGraphActions } from "@/hooks/use-graph-actions";
@@ -39,6 +40,9 @@ function EditorTopBar() {
   const activeRevisionId = useGraphStore((s) => s.activeRevisionId);
   const lastWorkingRevisionId = useGraphStore((s) => s.lastWorkingRevisionId);
   const connection = useGraphStore((s) => s.connection);
+  const hasGraph = useGraphStore((s) => s.nodes.length > 0);
+  const guideDismissed = useGraphStore((s) => s.guideDismissed);
+  const setGuideDismissed = useGraphStore((s) => s.setGuideDismissed);
   const { submit, activate, run, rollback, demoRun, demoReset, demoStep, demoRunning, validationErrors, requestError, pending } = useGraphActions();
 
   // Top_Bar has no Activate button and Run needs an Active_Revision, so Submit activates on success.
@@ -81,6 +85,15 @@ function EditorTopBar() {
   }, [screenToFlowPosition]);
   const onResetDemo = useCallback(async () => showActive(await demoReset()), [demoReset, showActive]);
   return (
+    <>
+    <FirstRunCard
+      hasGraph={hasGraph}
+      dismissed={guideDismissed}
+      pending={pending || demoRunning}
+      onStepDemo={() => void onStepDemo()}
+      onRunDemo={() => void onRunDemo()}
+      onDismiss={() => setGuideDismissed(true)}
+    />
     <TopBar
       activeRevisionId={activeRevisionId}
       lastWorkingRevisionId={lastWorkingRevisionId}
@@ -94,10 +107,14 @@ function EditorTopBar() {
       demoRunning={demoRunning}
       demoCompleted={demoCompleted}
       onStepDemo={() => void onStepDemo()}
+      onHideGuide={() => setGuideDismissed(true)}
+      onShowGuide={() => setGuideDismissed(false)}
+      guideDismissed={guideDismissed}
       pending={pending}
       validationErrors={validationErrors}
       requestError={requestError}
     />
+    </>
   );
 }
 
