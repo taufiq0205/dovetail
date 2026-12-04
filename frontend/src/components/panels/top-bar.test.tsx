@@ -84,7 +84,15 @@ describe("TopBar step demo button", () => {
     rerender(<TopBar {...props} onStepDemo={() => {}} demoCompleted={["baseline"]} demoRunning />);
     expect(screen.getByRole("button", { name: "Next: Failure" })).not.toHaveClass("animate-cue-ring");
     rerender(<TopBar {...props} onStepDemo={() => {}} demoCompleted={["baseline", "failure", "fallback", "transplant", "reconstruction"]} />);
-    expect(screen.getByRole("button", { name: "Done" })).not.toHaveClass("animate-cue-ring");
+    expect(screen.getByRole("button", { name: "Start again" })).toHaveClass("animate-cue-ring");
+  });
+  it("restarts instead of stepping after the last stage", async () => {
+    const onStepDemo = vi.fn();
+    const onResetDemo = vi.fn();
+    render(<TopBar {...props} onStepDemo={onStepDemo} onResetDemo={onResetDemo} demoCompleted={["baseline", "failure", "fallback", "transplant", "reconstruction"]} />);
+    await userEvent.click(screen.getByRole("button", { name: "Start again" }));
+    expect(onResetDemo).toHaveBeenCalledTimes(1);
+    expect(onStepDemo).not.toHaveBeenCalled();
   });
 });
 

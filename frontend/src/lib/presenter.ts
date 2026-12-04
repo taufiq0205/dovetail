@@ -20,7 +20,8 @@ export function presenterKeyAction(e: KeyboardEvent, ctx: PresenterKeyContext): 
   // Space on a focused button or link already clicks it; handling it too would fire twice.
   if (e.key === " " && target?.closest("button, a[href], [role='button']")) return null;
   if (e.key === " " || e.key === "ArrowRight") {
-    return DEMO_STAGES.every((s) => ctx.demoCompleted.includes(s)) ? null : "step";
+    // After the last stage the demo loops: the same keys start it again.
+    return DEMO_STAGES.every((s) => ctx.demoCompleted.includes(s)) ? "reset" : "step";
   }
   if (e.key === "ArrowLeft" || e.key.toLowerCase() === "r") return "reset";
   return null;

@@ -2,7 +2,7 @@ import { act, render, renderHook, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EditorPresenterNotes } from "@/components/editor";
-import { PRESENTER_NOTES } from "@/lib/guide";
+import { PRESENTER_INTRO, PRESENTER_NOTES } from "@/lib/guide";
 import { useGraphStore } from "@/lib/store";
 import type { Comparison } from "@/lib/types";
 import { PresenterNotes, usePresenterTimer } from "./presenter-notes";
@@ -21,25 +21,53 @@ describe("PresenterNotes", () => {
     expect(screen.getByRole("button", { name: "Hide notes" })).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("shows current and next talking points", async () => {
-    render(<PresenterNotes demoCompleted={["baseline", "failure"]} comparison={null} />);
+  it("shows the intro before any step", async () => {
+    render(<PresenterNotes demoCompleted={[]} comparison={null} />);
     await userEvent.click(screen.getByRole("button", { name: "Show notes" }));
-    expect(screen.getByText(PRESENTER_NOTES.failure, { exact: false })).toBeInTheDocument();
-    expect(screen.getByText(PRESENTER_NOTES.fallback, { exact: false })).toBeInTheDocument();
+    expect(screen.getByText(PRESENTER_INTRO)).toBeInTheDocument();
     expect(screen.queryByText(PRESENTER_NOTES.baseline, { exact: false })).toBeNull();
   });
 
-  it("shows only available scores with four decimals", async () => {
-    render(<PresenterNotes demoCompleted={["baseline"]} comparison={comparison([["baseline", 0.91234], ["degraded", null]])} />);
+  it("shows only the current stage note, no Next paragraph, and the hint names the next stage", async () => {
+    render(<PresenterNotes demoCompleted={["baseline", "failure"]} comparison={null} />);
+    await userEvent.click(screen.getByRole("button", { name: "Show notes" }));
+    expect(screen.getByText(PRESENTER_NOTES.failure)).toBeInTheDocument();
+    expect(screen.queryByText(PRESENTER_NOTES.fallback, { exact: false })).toBeNull();
+    expect(screen.queryByText(PRESENTER_NOTES.baseline, { exact: false })).toBeNull();
+    expect(screen.queryByText(PRESENTER_INTRO)).toBeNull();
+    expect(screen.queryByText(/Next,/)).toBeNull();
+    expect(screen.getByRole("region")).toHaveTextContent("Space: Next: Fallback");
+  });
+
+  it("shows only the current stage score with four decimals", async () => {
+    const rows: [string, number | null][] = [["baseline", 0.91234], ["degraded", 0.8], ["transplanted", 0.9]];
+    const { rerender } = render(<PresenterNotes demoCompleted={["baseline"]} comparison={comparison(rows)} />);
     await userEvent.click(screen.getByRole("button", { name: "Show notes" }));
     const scores = screen.getByLabelText("Live scores");
     expect(scores).toHaveTextContent("Baseline0.9123");
     expect(scores).not.toHaveTextContent("Degraded");
+    rerender(<PresenterNotes demoCompleted={["baseline", "failure"]} comparison={comparison(rows)} />);
+    expect(screen.queryByLabelText("Live scores")).toBeNull();
+    rerender(<PresenterNotes demoCompleted={["baseline", "failure", "fallback"]} comparison={comparison(rows)} />);
+    const degraded = screen.getByLabelText("Live scores");
+    expect(degraded).toHaveTextContent("Degraded0.8000");
+    expect(degraded).not.toHaveTextContent("Baseline");
   });
 
   it("has no next stage after the last one", () => {
     render(<PresenterNotes demoCompleted={["baseline", "failure", "fallback", "transplant", "reconstruction"]} comparison={null} />);
-    expect(screen.getByRole("region")).toHaveTextContent("Demo finished");
+    expect(screen.getByRole("region")).toHaveTextContent("Space: Start again");
+  });
+  it("shows a Start again button only at the end, and it restarts", async () => {
+    const onRestart = vi.fn();
+    const done = ["baseline", "failure", "fallback", "transplant", "reconstruction"];
+    const { rerender } = render(<PresenterNotes demoCompleted={["baseline"]} comparison={null} onRestart={onRestart} />);
+    expect(screen.queryByRole("button", { name: "Start again" })).toBeNull();
+    rerender(<PresenterNotes demoCompleted={done} comparison={null} onRestart={onRestart} />);
+    await userEvent.click(screen.getByRole("button", { name: "Start again" }));
+    expect(onRestart).toHaveBeenCalledTimes(1);
+    rerender(<PresenterNotes demoCompleted={done} comparison={null} onRestart={onRestart} restartDisabled />);
+    expect(screen.getByRole("button", { name: "Start again" })).toBeDisabled();
   });
 });
 

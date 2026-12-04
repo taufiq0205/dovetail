@@ -47,12 +47,23 @@ describe("TopBar presenter shortcuts", () => {
     expect(p.onResetDemo).not.toHaveBeenCalled();
   });
 
-  it("does nothing after the last stage for step, but reset works", async () => {
+  it("loops to reset after the last stage and never steps", async () => {
     const p = base({ demoCompleted: ["baseline", "failure", "fallback", "transplant", "reconstruction"] });
     render(<TopBar {...p} />);
+    await userEvent.keyboard(" ");
     await userEvent.keyboard("{ArrowRight}");
-    expect(p.onStepDemo).not.toHaveBeenCalled();
     await userEvent.keyboard("r");
+    expect(p.onStepDemo).not.toHaveBeenCalled();
+    expect(p.onResetDemo).toHaveBeenCalledTimes(3);
+  });
+  it("ignores key repeat and busy state at the end", async () => {
+    const done = ["baseline", "failure", "fallback", "transplant", "reconstruction"];
+    const p = base({ demoCompleted: done });
+    const { rerender } = render(<TopBar {...p} />);
+    await userEvent.keyboard("{ArrowRight>3/}");
+    expect(p.onResetDemo).toHaveBeenCalledTimes(1);
+    rerender(<TopBar {...p} pending />);
+    await userEvent.keyboard(" ");
     expect(p.onResetDemo).toHaveBeenCalledTimes(1);
   });
 
