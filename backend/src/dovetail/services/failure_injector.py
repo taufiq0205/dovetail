@@ -20,6 +20,9 @@ class FailureInjector:
     def is_disabled(self, node_id: str) -> bool:
         return node_id in self._disabled
 
+    def clear(self) -> None:
+        self._disabled.clear()
+
     def disabled_nodes(self) -> frozenset[str]:
         return frozenset(self._disabled)
 

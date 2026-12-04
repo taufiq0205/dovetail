@@ -25,6 +25,11 @@ class RevisionStore:
             with open(self._dir / f"{revision_id}.json", "x", encoding="utf-8") as f:
                 f.write(text)
         return revision_id
+    def clear(self) -> None:
+        """Delete every revision; ids start again at rev-0001."""
+        with self._lock:
+            for i in self.list_ids():
+                (self._dir / f"{i}.json").unlink()
     def get(self, revision_id: str) -> GraphSpec:
         if not _ID.fullmatch(revision_id):  # blocks path traversal
             raise KeyError(revision_id)

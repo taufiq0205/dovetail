@@ -12,7 +12,6 @@ from dovetail.domain.reconstruction import gap_recovery
 from dovetail.domain.revisions import next_last_working
 from dovetail.domain.run import GraphRevision, RunResult
 from dovetail.domain.validation import validate_graph
-from dovetail.infra.scenario_loader import load_scenario
 from dovetail.services.reconstruction import ReconstructionPreconditionError, ReconstructionTrainer
 from dovetail.services.trainer import BASE_ORGANS, Trainer
 from dovetail.services.transplant import TransplantService
@@ -153,9 +152,7 @@ class DemoRunner:
     def _prepare(self) -> None:
         """Load the scenario, train base organs, and store the baseline revision, once each."""
         s = self._s
-        if s.scenario is None:
-            s.scenario = load_scenario(s.data_dir / "scenario" / "scenario_config.json",
-                                       s.data_dir)
+        s.ensure_scenario()
         if s.demo_revision_id is not None:
             return
         # Version 1 of each base organ; train only when the registry has none.

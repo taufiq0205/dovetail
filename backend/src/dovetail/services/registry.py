@@ -42,5 +42,8 @@ class ModelRegistry:
             raise ArtifactUnavailableError(organ_id, version)
         return self._store.load_artifact(meta)
 
+    def clear(self) -> None:
+        self._store.clear()
+
     def snapshot(self) -> RegistrySnapshot:
         return RegistrySnapshot(self.list_organs())

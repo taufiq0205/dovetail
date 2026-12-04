@@ -9,3 +9,5 @@ node_modules/
 .next/
 __pycache__/
 *.pyc
+data/custom/
+data/custom.tmp-*/
