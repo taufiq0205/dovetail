@@ -1,6 +1,7 @@
 """SQLite organ table and joblib artifact files for the Model_Registry."""
 
 import json
+import shutil
 import sqlite3
 from pathlib import Path
 
@@ -122,6 +123,13 @@ class RegistryStore:
             )
         if cur.rowcount == 0:
             raise KeyError((organ_id, version))
+
+    def clear(self) -> None:
+        """Forget every organ and delete its artifacts, quarantined ones included."""
+        with self._connect() as con:
+            con.execute("DELETE FROM organs")
+        for name in ("artifacts", "quarantine"):
+            shutil.rmtree(self.data_dir / name, ignore_errors=True)
 
     def load_artifact(self, meta: OrganMetadata) -> object:
         return joblib.load(self.data_dir / meta.artifact_location)

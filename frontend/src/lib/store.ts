@@ -80,6 +80,8 @@ interface GraphStore {
   setConnection: (status: ConnectionStatus) => void;
   setHighlights: (highlights: ValidationHighlights) => void;
   selectNode: (nodeId: string | null) => void;
+  /** Back to the empty start state after the backend wiped everything (dataset swap). */
+  resetSession: () => void;
 }
 
 const NODE_STATES: readonly NodeState[] = ["Idle", "Running", "Healthy", "Degraded", "Failed", "Recovering"];
@@ -229,4 +231,22 @@ export const useGraphStore = create<GraphStore>()((set) => ({
   setConnection: (connection) => set({ connection }),
   setHighlights: (highlights) => set({ highlights }),
   selectNode: (selectedNodeId) => set({ selectedNodeId }),
+  resetSession: () =>
+    set({
+      nodes: [],
+      edges: [],
+      displayedRevisionId: null,
+      activeRevisionId: null,
+      lastWorkingRevisionId: null,
+      nodeStates: {},
+      failureReasons: {},
+      vitalSigns: null,
+      comparison: null,
+      demoCompleted: [],
+      guideDismissed: false,
+      examples: null,
+      events: [],
+      highlights: { nodeIds: [], edgeIds: [] },
+      selectedNodeId: null,
+    }),
 }));

@@ -10,10 +10,14 @@ from dovetail.domain.run import RunResult
 from dovetail.domain.scenario import Scenario
 from dovetail.infra.history_store import HistoryStore
 from dovetail.infra.revision_store import RevisionStore
+from dovetail.infra.scenario_loader import load_scenario
 from dovetail.services.executor import Executor
 from dovetail.services.failure_injector import FailureInjector
 from dovetail.services.reconstruction import ReconstructionOutcome
 from dovetail.services.registry import ModelRegistry
+
+
+CUSTOM_DIR = "custom"  # <data_dir>/custom/scenario/ holds an uploaded dataset; scenario/ stays bundled
 
 
 @dataclass
@@ -54,6 +58,19 @@ class AppState:
     repair_started_from: dict[str, str] = field(default_factory=dict)
     distillation: dict | None = None
     run_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+    # Folder whose `scenario/` subfolder holds the active dataset: data_dir (bundled) or data_dir/custom.
+    scenario_root: Path | None = None
+
+    def __post_init__(self) -> None:
+        if self.scenario_root is None:
+            self.scenario_root = self.data_dir
+
+    def ensure_scenario(self) -> Scenario:
+        """Load the active scenario once; swapping datasets resets it to None."""
+        if self.scenario is None:
+            self.scenario = load_scenario(
+                self.scenario_root / "scenario" / "scenario_config.json", self.scenario_root)
+        return self.scenario
 
     @classmethod
     def create(cls, data_dir: Path) -> "AppState":
@@ -65,10 +82,13 @@ class AppState:
             data_dir, registry, bus,
             lambda: holder["s"].active_revision_id or "",
         )
+        custom = data_dir / CUSTOM_DIR  # an uploaded dataset survives restarts, with its organs
+        has_custom = (custom / "scenario" / "scenario_config.json").is_file()
         holder["s"] = cls(
             data_dir=data_dir, registry=registry, injector=injector,
             executor=Executor(registry, history, injector),
             revisions=RevisionStore(data_dir), history=history, bus=bus,
+            scenario_root=custom if has_custom else data_dir,
         )
         return holder["s"]
 

@@ -89,6 +89,8 @@ export interface DemoCheckFailure {
   step: DemoStepName;
   measured: number;
   threshold: number;
+  /** Plain-language note that the demo's own check stopped, not the dataset. */
+  hint?: string;
 }
 
 export type DemoRunResult =
@@ -332,3 +334,55 @@ export interface Examples {
   }[];
   missing_rules: string[];
 }
+
+/** GET /scenario/datasets */
+export interface DatasetPreset {
+  id: string;
+  name: string;
+  domain: string;
+  rows: number;
+  features: number;
+  classes: number;
+  license: string;
+  download_url: string;
+  label_column: string;
+  verified_score: number;
+  notes: string[];
+}
+export interface DatasetLimits {
+  min_rows: number;
+  max_rows: number;
+  max_features: number;
+  min_classes: number;
+  max_upload_mb: number;
+  rules: string[];
+  demo_note: string;
+}
+export interface ActiveDataset {
+  dataset_id: string;
+  name: string;
+  source: "bundled" | "preset" | "upload";
+  rows: number;
+  features: number;
+  classes: string[];
+  label_column: string;
+}
+export interface DatasetsInfo {
+  presets: DatasetPreset[];
+  limits: DatasetLimits;
+  active: ActiveDataset;
+}
+export interface DatasetIssue {
+  code: string;
+  message: string;
+}
+/** 200 body of POST /scenario/upload. */
+export interface UploadReport {
+  warnings: DatasetIssue[];
+  rows: number;
+  feature_count: number;
+  active: ActiveDataset;
+}
+export type UploadOutcome =
+  | { ok: true; report: UploadReport }
+  | { ok: false; busy: boolean; errors: DatasetIssue[]; warnings: DatasetIssue[] };

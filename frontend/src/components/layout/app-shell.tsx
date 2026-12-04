@@ -13,6 +13,8 @@ interface AppShellProps {
   inspector: ReactNode; // renders null when nothing is selected
   eventLog: ReactNode;
   recovery: ReactNode;
+  /** Floating dataset panel; replaces the library/history panel while present. */
+  datasetPanel?: ReactNode;
 }
 
 type Tool = "library" | "history" | null;
@@ -39,7 +41,7 @@ function ToolButton({ label, hint, icon: Icon, active, onClick }: { label: strin
 }
 
 /** Full-viewport canvas with floating chrome. */
-export function AppShell({ topBar, organLibrary, canvas, inspector, eventLog, recovery }: AppShellProps) {
+export function AppShell({ topBar, organLibrary, canvas, inspector, eventLog, recovery, datasetPanel }: AppShellProps) {
   const [tool, setTool] = useState<Tool>(null);
   const { fitView } = useReactFlow();
   const toggle = (t: Exclude<Tool, null>) => setTool((cur) => (cur === t ? null : t));
@@ -54,7 +56,11 @@ export function AppShell({ topBar, organLibrary, canvas, inspector, eventLog, re
         <ToolButton label="Event history" hint={EVENT_LOG_GUIDE} icon={History} active={tool === "history"} onClick={() => toggle("history")} />
         <ToolButton label="Fit view" icon={Maximize} onClick={() => void fitView()} />
       </nav>
-      {tool && (
+      {datasetPanel ? (
+        <div className="surface-float absolute left-16 top-1/2 max-h-[80vh] w-80 -translate-y-1/2 overflow-y-auto animate-in fade-in slide-in-from-left-2 duration-200">
+          {datasetPanel}
+        </div>
+      ) : tool && (
         <div
           key={tool}
           data-region={tool === "library" ? "organ-library" : "event-panel"}

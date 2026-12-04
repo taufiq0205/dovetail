@@ -1,6 +1,9 @@
 import { API_URL } from "./config";
 import type {
+  ActiveDataset,
   Comparison,
+  DatasetIssue,
+  DatasetsInfo,
   DemoCheckFailure,
   DemoRunResult,
   DemoStepOutcome,
@@ -24,6 +27,8 @@ import type {
   TransplantMode,
   TransplantRequest,
   TransplantResult,
+  UploadOutcome,
+  UploadReport,
   ValidationError,
 } from "./types";
 
@@ -143,3 +148,23 @@ export async function stepDemo(): Promise<DemoStepOutcome> {
   throw new ApiError(res.status, body);
 }
 export const getExamples = () => json<Examples>("/comparison/examples");
+
+export const getDatasets = () => json<DatasetsInfo>("/scenario/datasets");
+export const resetDefaultDataset = () => json<{ active: ActiveDataset }>("/scenario/reset-default", post());
+/** Multipart upload. 422 and 413 carry `errors`; 409 (run in progress) becomes `busy`. Without `send`, so the browser sets the multipart boundary. */
+export async function uploadDataset(file: File, opts: { label_column?: string; preset?: string }): Promise<UploadOutcome> {
+  const form = new FormData();
+  form.append("file", file);
+  // With a preset the backend ignores label_column, so send only one of them.
+  if (opts.preset) form.append("preset", opts.preset);
+  else if (opts.label_column) form.append("label_column", opts.label_column);
+  const res = await fetch(`${API_URL}/scenario/upload`, { method: "POST", body: form });
+  const body: unknown = await res.json().catch(() => null);
+  if (res.ok) return { ok: true, report: body as UploadReport };
+  if (res.status === 409) return { ok: false, busy: true, errors: [], warnings: [] };
+  if (res.status === 422 || res.status === 413) {
+    const { errors = [], warnings = [] } = (body ?? {}) as { errors?: DatasetIssue[]; warnings?: DatasetIssue[] };
+    return { ok: false, busy: false, errors, warnings };
+  }
+  throw new ApiError(res.status, body);
+}

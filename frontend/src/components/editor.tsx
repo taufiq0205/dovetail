@@ -12,6 +12,7 @@ import { Inspector } from "@/components/panels/inspector";
 import { ReconstructControls } from "@/components/panels/reconstruct-controls";
 import { TransplantControls } from "@/components/panels/transplant-controls";
 import { OrganLibrary } from "@/components/panels/organ-library";
+import { DatasetPanel } from "@/components/panels/dataset-panel";
 import { FirstRunCard } from "@/components/panels/first-run-card";
 import { TopBar } from "@/components/panels/top-bar";
 import { useEventStream } from "@/hooks/use-event-stream";
@@ -20,9 +21,9 @@ import { ApiError, getActiveGraph, getComparison, getExamples, getGraph, listOrg
 import { useGraphStore } from "@/lib/store";
 import type { NodeKind, OrganMetadata } from "@/lib/types";
 
-// 404 means "nothing yet" (no active revision, no comparison), which is a normal start state.
+// 404 or 409 (no scenario loaded yet) means "nothing yet", which is a normal start state.
 const unlessMissing = (what: string) => (err: unknown) => {
-  if (!(err instanceof ApiError && err.status === 404)) console.warn(`editor: failed to load ${what}`, err);
+  if (!(err instanceof ApiError && (err.status === 404 || err.status === 409))) console.warn(`editor: failed to load ${what}`, err);
 };
 
 const refreshComparison = () =>
@@ -35,7 +36,15 @@ const refreshExamples = () =>
     .then((e) => useGraphStore.getState().setExamples(e))
     .catch(unlessMissing("examples"));
 
-function EditorTopBar() {
+const refreshActiveGraph = () =>
+  getActiveGraph()
+    .then((rev) => {
+      const { setRevisionIds, loadRevision } = useGraphStore.getState();
+      setRevisionIds({ active: rev.revision_id });
+      loadRevision(rev);
+    })
+    .catch(unlessMissing("active revision"));
+function EditorTopBar({ onOpenDatasets }: { onOpenDatasets: () => void }) {
   const demoCompleted = useGraphStore((s) => s.demoCompleted);
   const activeRevisionId = useGraphStore((s) => s.activeRevisionId);
   const lastWorkingRevisionId = useGraphStore((s) => s.lastWorkingRevisionId);
@@ -103,6 +112,7 @@ function EditorTopBar() {
       onRollback={() => void onRollback()}
       onRunDemo={() => void onRunDemo()}
       onResetDemo={() => void onResetDemo()}
+      onOpenDatasets={onOpenDatasets}
       onAddNode={onAddNode}
       demoRunning={demoRunning}
       demoCompleted={demoCompleted}
@@ -174,6 +184,16 @@ export function Editor() {
     setCandidates((prev) => [...prev, c]);
     setCandidate(c);
   }, []);
+  const [datasetOpen, setDatasetOpen] = useState(false);
+  // The backend wiped everything on a dataset swap: drop client state, then refetch what exists.
+  const onDatasetChanged = useCallback(() => {
+    useGraphStore.getState().resetSession();
+    setCandidates([]);
+    setCandidate(undefined);
+    listOrgans().then(setOrgans).catch(unlessMissing("organs"));
+    void refreshActiveGraph();
+    void refreshComparison();
+  }, []);
   useEventStream();
   // Failure injection flips an organ's availability; refetch so the Inspector enables Reconstruct.
   const injections = useGraphStore((s) => s.events.filter((e) => e.event_type === "injection").length);
@@ -186,14 +206,7 @@ export function Editor() {
     listOrgans()
       .then((o) => { if (!disposed) setOrgans(o); })
       .catch(unlessMissing("organs"));
-    getActiveGraph()
-      .then((rev) => {
-        if (disposed) return;
-        const { setRevisionIds, loadRevision } = useGraphStore.getState();
-        setRevisionIds({ active: rev.revision_id });
-        loadRevision(rev);
-      })
-      .catch(unlessMissing("active revision"));
+    void refreshActiveGraph();
     void refreshComparison();
     return () => { disposed = true; };
   }, []);
@@ -201,12 +214,13 @@ export function Editor() {
   return (
     <ReactFlowProvider>
       <AppShell
-        topBar={<EditorTopBar />}
+        topBar={<EditorTopBar onOpenDatasets={() => setDatasetOpen(true)} />}
         organLibrary={<OrganLibrary organs={organs} candidates={candidates} selectedCandidate={candidate} onSelectCandidate={setCandidate} />}
         canvas={<Canvas />}
         inspector={<EditorInspector organs={organs} candidate={candidate} onTrained={onTrained} />}
         eventLog={<EditorEventLog />}
         recovery={<EditorRecovery />}
+        datasetPanel={datasetOpen ? <DatasetPanel onClose={() => setDatasetOpen(false)} onChanged={onDatasetChanged} /> : null}
       />
     </ReactFlowProvider>
   );
