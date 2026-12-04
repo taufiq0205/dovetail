@@ -7,6 +7,7 @@ import {
   type OnNodesChange,
 } from "@xyflow/react";
 import { create } from "zustand";
+import { layoutSpec } from "./graph-spec";
 
 import type {
   Comparison,
@@ -81,7 +82,6 @@ interface GraphStore {
   selectNode: (nodeId: string | null) => void;
 }
 
-const COLUMN_WIDTH = 240;
 const NODE_STATES: readonly NodeState[] = ["Idle", "Running", "Healthy", "Degraded", "Failed", "Recovering"];
 const isNodeState = (v: unknown): v is NodeState => NODE_STATES.includes(v as NodeState);
 const str = (v: unknown) => (typeof v === "string" && v ? v : null);
@@ -186,13 +186,14 @@ export const useGraphStore = create<GraphStore>()((set) => ({
   loadRevision: ({ revision_id, spec }) =>
     set((s) => {
       const previous = new Map(s.nodes.map((n) => [n.id, n]));
+      const layout = layoutSpec(spec);
       return {
         displayedRevisionId: revision_id,
         highlights: { nodeIds: [], edgeIds: [] },
-        nodes: spec.nodes.map((contract, i) => ({
+        nodes: spec.nodes.map((contract) => ({
           id: contract.node_id,
           type: contract.kind,
-          position: previous.get(contract.node_id)?.position ?? { x: i * COLUMN_WIDTH, y: 0 },
+          position: previous.get(contract.node_id)?.position ?? layout.get(contract.node_id)!,
           data: {
             contract,
             modelFamily: previous.get(contract.node_id)?.data.modelFamily,

@@ -1,7 +1,32 @@
 import type { GraphEdge, GraphNode, ValidationHighlights } from "./store";
 import type { GraphSpec, SchemaViolation, ValidationError } from "./types";
 
-const COLUMN_WIDTH = 240;
+const COLUMN_WIDTH = 300;
+const ROW_HEIGHT = 140;
+
+/**
+ * Left-to-right layers (longest path from a source) with parallel nodes stacked and centred on y=0.
+ * Within a layer, ids sort descending so the demo reads student/logreg, randforest, histgb top to bottom.
+ */
+export function layoutSpec(spec: GraphSpec): Map<string, { x: number; y: number }> {
+  const layer = new Map(spec.nodes.map((n) => [n.node_id, 0]));
+  // n passes settle any DAG; the cap also stops a cyclic spec from looping forever.
+  for (let pass = 0; pass < spec.nodes.length; pass++) {
+    for (const e of spec.edges) {
+      const next = (layer.get(e.source_node) ?? 0) + 1;
+      if (layer.has(e.target_node) && next > layer.get(e.target_node)!) layer.set(e.target_node, next);
+    }
+  }
+  const columns = new Map<number, string[]>();
+  for (const [id, l] of layer) columns.set(l, [...(columns.get(l) ?? []), id]);
+  const positions = new Map<string, { x: number; y: number }>();
+  for (const [l, ids] of columns) {
+    ids.sort().reverse().forEach((id, row) =>
+      positions.set(id, { x: l * COLUMN_WIDTH, y: (row - (ids.length - 1) / 2) * ROW_HEIGHT }),
+    );
+  }
+  return positions;
+}
 
 /** Canvas -> Graph_Spec. Handles carry port names; node id is the contract's node_id. */
 export function toGraphSpec(nodes: GraphNode[], edges: GraphEdge[]): GraphSpec {
@@ -20,11 +45,12 @@ export function toGraphSpec(nodes: GraphNode[], edges: GraphEdge[]): GraphSpec {
 
 /** Graph_Spec -> canvas, mirroring store.loadRevision (which also keeps prior positions and states). */
 export function fromGraphSpec(spec: GraphSpec): { nodes: GraphNode[]; edges: GraphEdge[] } {
+  const positions = layoutSpec(spec);
   return {
-    nodes: spec.nodes.map((contract, i) => ({
+    nodes: spec.nodes.map((contract) => ({
       id: contract.node_id,
       type: contract.kind,
-      position: { x: i * COLUMN_WIDTH, y: 0 },
+      position: positions.get(contract.node_id)!,
       data: { contract, state: "Idle", failureReason: null },
     })),
     edges: spec.edges.map((e) => ({
