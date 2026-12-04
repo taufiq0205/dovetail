@@ -72,3 +72,17 @@ describe("TopBar", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 });
+describe("TopBar step demo button", () => {
+  it("names the next stage and pulses only when a step is available and idle", () => {
+    const { rerender } = render(<TopBar {...props} onStepDemo={() => {}} />);
+    expect(screen.getByRole("button", { name: "Start: Baseline" })).toHaveClass("animate-cue-ring", "motion-reduce:animate-none");
+    rerender(<TopBar {...props} onStepDemo={() => {}} demoCompleted={["baseline"]} />);
+    expect(screen.getByRole("button", { name: "Next: Failure" })).toHaveClass("animate-cue-ring");
+    rerender(<TopBar {...props} onStepDemo={() => {}} demoCompleted={["baseline"]} pending />);
+    expect(screen.getByRole("button", { name: "Next: Failure" })).not.toHaveClass("animate-cue-ring");
+    rerender(<TopBar {...props} onStepDemo={() => {}} demoCompleted={["baseline"]} demoRunning />);
+    expect(screen.getByRole("button", { name: "Next: Failure" })).not.toHaveClass("animate-cue-ring");
+    rerender(<TopBar {...props} onStepDemo={() => {}} demoCompleted={["baseline", "failure", "fallback", "transplant", "reconstruction"]} />);
+    expect(screen.getByRole("button", { name: "Done" })).not.toHaveClass("animate-cue-ring");
+  });
+});

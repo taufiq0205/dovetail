@@ -6,7 +6,7 @@ import { CommandPalette, type PaletteAction } from "@/components/panels/command-
 import { NODE_TYPES } from "@/components/panels/organ-library";
 import { Button } from "@/components/ui/button";
 import type { ConnectionStatus } from "@/lib/store";
-import { DEMO_STAGES, stageCaption } from "@/lib/guide";
+import { DEMO_STAGES, nextStepLabel, stageCaption } from "@/lib/guide";
 import type { NodeKind, SchemaViolation, ValidationError } from "@/lib/types";
 
 const PLACEHOLDER = "—";
@@ -88,6 +88,8 @@ export function TopBar({
     ...NODE_TYPES.map((t) => ({ label: `Add ${t.label}`, onSelect: () => onAddNode(t.kind) })),
   ];
   const caption = guideDismissed ? null : stageCaption(demoCompleted);
+  const allDone = DEMO_STAGES.every((s) => demoCompleted.includes(s));
+  const cueStep = !allDone && !pending && !demoRunning && !!onStepDemo;
   const hasMessage = requestError != null || validationErrors.length > 0;
 
   return (
@@ -117,9 +119,10 @@ export function TopBar({
         <Button
           variant="outline"
           onClick={onStepDemo}
-          disabled={pending || !onStepDemo || DEMO_STAGES.every((s) => demoCompleted.includes(s))}
+          disabled={pending || !onStepDemo || allDone}
+          className={cn(cueStep && "animate-cue-ring motion-reduce:animate-none")}
         >
-          Step demo
+          {nextStepLabel(demoCompleted)}
         </Button>
         <Button variant="outline" onClick={() => setOpen(true)}>
           Actions <kbd className="font-mono text-xs text-muted-foreground">⌘K</kbd>
