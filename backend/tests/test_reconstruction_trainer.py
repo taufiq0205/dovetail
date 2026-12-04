@@ -94,6 +94,21 @@ def test_hard_labels_flag_forces_hard_distillation(registry):
     assert out.distillation == "hard"  # R10.1
 
 
+def test_soft_and_hard_students_use_same_train_rows(registry, monkeypatch):
+    import dovetail.services.reconstruction as rec
+    reg, meta = registry
+    seen = []
+    real = rec.build_training_set
+    monkeypatch.setattr(rec, "build_training_set", lambda train, *a: (
+        seen.append([r.row_index for r in train]), real(train, *a))[1])
+    trainer = _trainer(reg, _records(), [])
+    soft = trainer.reconstruct(FAILED, meta.version, _scenario())
+    hard = trainer.reconstruct(FAILED, meta.version, _scenario(), hard_labels=True)
+    assert (soft.distillation, hard.distillation) == ("soft", "hard")
+    assert len(seen) == 2 and seen[0] == seen[1]  # R10.1
+    assert soft.train_records == hard.train_records and soft.holdout_records == hard.holdout_records
+
+
 def test_build_training_set_modes():
     soft_X, soft_y, w, mode = build_training_set(_records(5), FEATURES, ORDER)
     assert mode == "soft" and len(soft_y) == 15 and len(w) == 15 and len(soft_X) == 15
