@@ -197,10 +197,10 @@ describe("RecoveryCard expanded layout (bug condition)", () => {
     ].forEach((text) => expect(list.getByText(text)).toBeInTheDocument());
   });
 
-  it("sizes the sparkline to the expanded inner width, not 296 (2.4)", async () => {
+  it("sizes the sparkline to its container with CSS, not a measured pixel width (2.4)", async () => {
     await renderExpanded();
     const svg = screen.getByRole("img", { name: "Primary metric by stage" }).querySelector("svg")!;
-    expect(svg.getAttribute("width")).toBe("456"); // 480px card - 2 * 12px padding
+    expect(svg.closest(".recharts-wrapper")).toHaveStyle({ width: "100%" });
   });
   it("describes the card with the run's recovery target, not a hardcoded one", () => {
     const { rerender } = render(<RecoveryCard comparison={comparison} vitalSigns={vitals} />);
