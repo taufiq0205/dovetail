@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Area, AreaChart } from "recharts";
 import { RunComparison, STAGES, formatMetric } from "@/components/panels/event-panel";
 import { Button } from "@/components/ui/button";
+import { recoveryGuide } from "@/lib/guide";
 import { theme } from "@/lib/theme";
 import type { Comparison, VitalSigns } from "@/lib/types";
 
@@ -111,6 +112,7 @@ export function RecoveryCard({
           </Button>
         </div>
       </div>
+      <p className="mt-1 text-xs text-muted-foreground">{recoveryGuide(comparison?.recovery_threshold)}</p>
       {points.length > 0 ? (
         <div className="mt-2">
           <div ref={sparkRef} role="img" aria-label="Primary metric by stage">

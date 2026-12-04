@@ -3,6 +3,7 @@
 import { useReactFlow } from "@xyflow/react";
 import { History, Maximize, Plus, type LucideIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { EVENT_LOG_GUIDE, ORGAN_LIBRARY_GUIDE } from "@/lib/guide";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface AppShellProps {
@@ -16,7 +17,7 @@ interface AppShellProps {
 
 type Tool = "library" | "history" | null;
 
-function ToolButton({ label, icon: Icon, active, onClick }: { label: string; icon: LucideIcon; active?: boolean; onClick: () => void }) {
+function ToolButton({ label, hint, icon: Icon, active, onClick }: { label: string; hint?: string; icon: LucideIcon; active?: boolean; onClick: () => void }) {
   return (
     <Tooltip>
       <TooltipTrigger
@@ -32,7 +33,7 @@ function ToolButton({ label, icon: Icon, active, onClick }: { label: string; ico
           </button>
         }
       />
-      <TooltipContent side="right">{label}</TooltipContent>
+      <TooltipContent side="right" className="max-w-56 whitespace-normal">{hint ? `${label}: ${hint}` : label}</TooltipContent>
     </Tooltip>
   );
 }
@@ -49,8 +50,8 @@ export function AppShell({ topBar, organLibrary, canvas, inspector, eventLog, re
       </main>
       {topBar}
       <nav data-region="toolbar" aria-label="Canvas tools" className="surface-float absolute left-4 top-1/2 flex -translate-y-1/2 flex-col gap-1 p-1">
-        <ToolButton label="Add node" icon={Plus} active={tool === "library"} onClick={() => toggle("library")} />
-        <ToolButton label="Event history" icon={History} active={tool === "history"} onClick={() => toggle("history")} />
+        <ToolButton label="Add node" hint={ORGAN_LIBRARY_GUIDE} icon={Plus} active={tool === "library"} onClick={() => toggle("library")} />
+        <ToolButton label="Event history" hint={EVENT_LOG_GUIDE} icon={History} active={tool === "history"} onClick={() => toggle("history")} />
         <ToolButton label="Fit view" icon={Maximize} onClick={() => void fitView()} />
       </nav>
       {tool && (

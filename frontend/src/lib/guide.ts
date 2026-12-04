@@ -16,3 +16,12 @@ export function stageCaption(completed: readonly string[]): string | null {
   const latest = [...DEMO_STAGES].reverse().find((s) => completed.includes(s));
   return latest ? CAPTIONS[latest] : null;
 }
+
+// First-run panel descriptions. Wording lives here; the recovery target comes from the run, not from here.
+export const ORGAN_LIBRARY_GUIDE =
+  "Trained models you can drag onto the canvas. Each one is an interchangeable 'organ' in the classifier.";
+export const EVENT_LOG_GUIDE = "A timeline of everything that happens: runs, failures, repairs. Newest first.";
+export function recoveryGuide(threshold?: number | null): string {
+  const target = threshold == null ? "" : `, compared with the ${parseFloat((threshold * 100).toFixed(1))}% target`;
+  return `Shows how much accuracy each repair wins back after a model fails${target}.`;
+}
