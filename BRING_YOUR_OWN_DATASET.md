@@ -2,6 +2,7 @@
 
 Run the Dovetail demo on your own CSV instead of Dry Bean. Time: about 10 minutes.
 
+Ready-made datasets that work: see [Datasets that fit Dovetail](#datasets-that-fit-dovetail).
 Everything below was tested on the wine dataset (178 rows, 13 features, 3 classes) and a synthetic one (2,000 rows, 5 classes).
 
 ## 1. Prepare your CSV
@@ -99,6 +100,48 @@ Or click **Run demo** in the UI (`cd frontend && pnpm dev`, then open http://loc
 Success: `/demo/run` returns HTTP 200 with five steps (baseline, failure, fallback, transplant, reconstruction).
 
 To try another dataset, stop the backend and use a new data directory. The API keeps the first scenario it loads until restart.
+
+## Datasets that fit Dovetail
+Four public datasets, each run through `/demo/run` and `/comparison` on its own data directory (seed 42, default splits, backend on port 8012). All are UCI, license CC BY 4.0. Features are numeric, no empty cells, every class appears in every split (the split is a seeded shuffle, not stratified, so this is checked by the run, not guaranteed).
+
+| Dataset | Domain | Rows x features | Classes | Download | Label column | Result |
+|---|---|---|---|---|---|---|
+| Statlog (Heart) | Medicine | 270 x 13 | 2 | [zip](https://archive.ics.uci.edu/static/public/145/statlog+heart.zip) | `disease` | HTTP 200, macro-F1 0.792 |
+| Yeast | Biology | 1,484 x 8 | 10 | [zip](https://archive.ics.uci.edu/static/public/110/yeast.zip) | `site` | HTTP 200, macro-F1 0.586 |
+| Rice (Cammeo, Osmancik) | Agriculture | 3,810 x 7 | 2 | [zip](https://archive.ics.uci.edu/static/public/545/rice+cammeo+and+osmancik.zip) | `Class` | HTTP 200, macro-F1 0.926 |
+| Wine Quality (red) | Food chemistry | 1,599 x 11 | 6 | [zip](https://archive.ics.uci.edu/static/public/186/wine+quality.zip) | `quality` | HTTP 200, accuracy 0.634 |
+
+Result is the baseline score. The five steps all passed, and `/comparison` returned 200. Wine Quality (white, 4,898 x 11, 7 classes) also passed with the same settings as red, but its smallest class has 5 rows, so another seed can drop a class from a split.
+
+Conversion (run in the folder holding the unzipped files; it writes the four CSVs used above):
+```python
+import io, pandas as pd
+d = pd.read_csv("heart.dat", sep=" ", header=None)  # statlog heart
+d.columns = ["age","sex","chest_pain","resting_bp","cholesterol","fasting_sugar","rest_ecg","max_hr","exang","oldpeak","slope","vessels","thal","disease"]
+d.to_csv("heart.csv", index=False)
+d = pd.read_csv("yeast.data", sep=r"\s+", header=None).drop(columns=0)  # drop the protein name
+d.columns = ["mcg","gvh","alm","mit","erl","pox","vac","nuc","site"]
+d.to_csv("yeast.csv", index=False)
+t = open("Rice_Cammeo_Osmancik.arff").read().split("@DATA")[1]
+d = pd.read_csv(io.StringIO(t.strip()), header=None, names=["Area","Perimeter","Major_Axis_Length","Minor_Axis_Length","Eccentricity","Convex_Area","Extent","Class"])
+d.to_csv("rice.csv", index=False)
+d = pd.read_csv("winequality-red.csv", sep=";")  # semicolon separated
+d.columns = [c.replace(" ", "_") for c in d.columns]
+d.to_csv("wine_red.csv", index=False)
+```
+Then use the CSV as in steps 2 to 5, with `feature_columns` set to every column except the label.
+
+**How to use**
+- Heart: `"label_column": "disease"`, `"min_history_records": 27`, `"primary_metric": "macro_f1"`, `"transplant_threshold": 0.8` (default).
+- Yeast: `"label_column": "site"`, `"min_history_records": 148`, `"primary_metric": "macro_f1"`, `"transplant_threshold": 0.3`. The default 0.8 would reject the replacement model.
+- Rice: `"label_column": "Class"`, `"min_history_records": 381`, `"primary_metric": "macro_f1"`, `"transplant_threshold": 0.8` (default).
+- Wine red: `"label_column": "quality"`, `"min_history_records": 159`, `"primary_metric": "accuracy"`, `"transplant_threshold": 0.5`. With macro-F1 the score is about 0.30 and the demo needs a threshold of 0.3.
+
+`min_history_records` is half of the history split (20% of rows). Reconstruction gap recovery (reported, not a pass condition): Heart 2.02, Rice 1.16, Yeast 0.02 and Wine red 0.0, so only Heart and Rice meet the 0.7 `recovery_threshold`.
+
+**Many datasets fail the demo, even clean ones.** The demo needs two things beyond a valid file: the score must drop when `logreg` is removed, and the transplanted model must score strictly above the degraded one. Datasets where the tree models already beat `logreg`, or where every model scores about the same, fail with a tie or a rise. Each failed with both macro-F1 and accuracy (threshold 0.8) on Breast Cancer Wisconsin (`transplant`, tie), Banknote Authentication (`fallback`, tie), Seeds (`transplant`), Letter Recognition, Optical Digits, Satimage, Spambase, MAGIC Telescope, HTRU2, Pima Diabetes, Ionosphere, Glass, Raisin (`fallback`), Vehicle (`transplant`) and Blood Transfusion (`baseline` or `transplant`). Do not expect a file to work only because it passes the checklist in step 1.
+
+These datasets were chosen for the current limits (three fixed models, one scenario). Larger and different datasets will fit as Dovetail grows.
 
 ## If something goes wrong
 
