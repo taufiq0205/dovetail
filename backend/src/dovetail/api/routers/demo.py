@@ -31,11 +31,29 @@ def _emit_step(state: AppState, r: StepResult) -> None:
                          {**_step_dict(r), "detail": r.detail}))
 
 
+_HINTS = {
+    "baseline": "The three models must beat always guessing the most common class, and here they did not.",
+    "fallback": "With the logreg model disabled the score must drop. Here it did not, "
+                "so the demo cannot show the damage.",
+    "transplant": "The replacement model must pass the score threshold and beat the damaged system. "
+                  "Here it did not.",
+    "reconstruction": "Rebuilding the lost model needs enough recorded predictions and a visible "
+                      "score gap to win back. Here that was not met.",
+}
+
+
+def _hint(step: str) -> str:
+    """Plain-language reason shown to the user; the check itself is unchanged."""
+    return ("The demo's own check stopped here; your file is not broken. "
+            + _HINTS.get(step, "The demo could not show this step on this data.")
+            + " Some valid datasets cannot pass every check. Try one of the ready-made datasets.")
+
+
 def _check_failed(state: AppState, exc: DemoCheckFailure) -> JSONResponse:
     body = {"step": exc.step, "measured": exc.measured, "threshold": exc.threshold}
     state.bus(make_event("demo_check_failed", state.active_revision_id or "", None, [], body))
     log.warning("demo check failed", extra=body)
-    return JSONResponse({"detail": str(exc), **body}, status_code=409)
+    return JSONResponse({"detail": str(exc), **body, "hint": _hint(exc.step)}, status_code=409)
 
 
 @router.post("/demo/run")
