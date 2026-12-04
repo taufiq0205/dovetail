@@ -167,6 +167,17 @@ export interface Repair {
   includes_transplant: boolean;
 }
 
+export interface StudentMetrics {
+  agreement: number;
+  macro_f1: number;
+}
+
+/** Both distilled students from GET /comparison; null unless distillation ran. */
+export interface Distillation {
+  soft: StudentMetrics;
+  hard: StudentMetrics;
+}
+
 export interface Comparison {
   rows: RunComparisonRow[];
   test_rows: number;
@@ -182,6 +193,7 @@ export interface Comparison {
   gap_recovery_undefined?: boolean;
   gap_recovery_note?: string | null;
   meets_recovery_threshold?: boolean | null;
+  distillation?: Distillation | null;
 }
 
 /** Graph validation error (POST /graph 422, semantic validation). */
