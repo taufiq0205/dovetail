@@ -41,6 +41,8 @@ pnpm dev
 
 Set `DOVETAIL_DATA_DIR` to change the backend data directory and `NEXT_PUBLIC_API_URL` to point the frontend at a different API URL.
 
+To run the demo on your own CSV, follow [BRING_YOUR_OWN_DATASET.md](BRING_YOUR_OWN_DATASET.md).
+
 ## Running locally
 Same commands on macOS, Linux, and Windows. The API binds to `127.0.0.1` by default.
 ```sh
