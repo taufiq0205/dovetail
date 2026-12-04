@@ -11,7 +11,7 @@ export function PresenterBadge({ onExit }: { onExit: () => void }) {
     >
       <span aria-hidden className="size-2 animate-pulse rounded-full bg-primary motion-reduce:animate-none" />
       <span className="font-medium">Presenter mode</span>
-      <span className="text-muted-foreground">Space next · ← reset</span>
+      <span className="text-muted-foreground">→ next · ← reset</span>
       <button
         type="button"
         onClick={onExit}

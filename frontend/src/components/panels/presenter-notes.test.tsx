@@ -16,7 +16,7 @@ describe("PresenterNotes", () => {
     const btn = screen.getByRole("button", { name: "Show notes" });
     expect(btn).toHaveAttribute("aria-expanded", "false");
     expect(btn).toHaveAttribute("aria-controls", "presenter-notes-body");
-    expect(screen.getByRole("region", { name: "Presenter notes" })).toHaveTextContent("Space: Next: Baseline");
+    expect(screen.getByRole("region", { name: "Presenter notes" })).toHaveTextContent("→ Next: Baseline");
     await userEvent.click(btn);
     expect(screen.getByRole("button", { name: "Hide notes" })).toHaveAttribute("aria-expanded", "true");
   });
@@ -36,7 +36,7 @@ describe("PresenterNotes", () => {
     expect(screen.queryByText(PRESENTER_NOTES.baseline, { exact: false })).toBeNull();
     expect(screen.queryByText(PRESENTER_INTRO)).toBeNull();
     expect(screen.queryByText(/Next,/)).toBeNull();
-    expect(screen.getByRole("region")).toHaveTextContent("Space: Next: Fallback");
+    expect(screen.getByRole("region")).toHaveTextContent("→ Next: Fallback");
   });
 
   it("shows only the current stage score with four decimals", async () => {
@@ -56,7 +56,7 @@ describe("PresenterNotes", () => {
 
   it("has no next stage after the last one", () => {
     render(<PresenterNotes demoCompleted={["baseline", "failure", "fallback", "transplant", "reconstruction"]} comparison={null} />);
-    expect(screen.getByRole("region")).toHaveTextContent("Space: Start again");
+    expect(screen.getByRole("region")).toHaveTextContent("→ Start again");
   });
   it("shows a Start again button only at the end, and it restarts", async () => {
     const onRestart = vi.fn();

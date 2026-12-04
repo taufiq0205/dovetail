@@ -56,7 +56,6 @@ function EditorTopBar({ onOpenDatasets }: { onOpenDatasets: () => void }) {
   const activeRevisionId = useGraphStore((s) => s.activeRevisionId);
   const lastWorkingRevisionId = useGraphStore((s) => s.lastWorkingRevisionId);
   const connection = useGraphStore((s) => s.connection);
-  const hasGraph = useGraphStore((s) => s.nodes.length > 0);
   const guideDismissed = useGraphStore((s) => s.guideDismissed);
   const setGuideDismissed = useGraphStore((s) => s.setGuideDismissed);
   const presenterMode = useGraphStore((s) => s.presenterMode);
@@ -100,7 +99,8 @@ function EditorTopBar({ onOpenDatasets }: { onOpenDatasets: () => void }) {
   return (
     <>
     <FirstRunCard
-      hasGraph={hasGraph}
+      started={demoCompleted.length > 0}
+      presenterMode={presenterMode}
       dismissed={guideDismissed}
       pending={pending || demoRunning}
       onStepDemo={() => void onStepDemo()}

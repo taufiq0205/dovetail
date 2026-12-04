@@ -49,7 +49,7 @@ export function PresenterNotes({
   const scoreStage = current && current in STAGE_SCORE ? STAGE_SCORE[current as keyof typeof STAGE_SCORE] : undefined;
   const score = comparison?.rows.find((r) => r.stage === scoreStage)?.primary_metric;
   const over = elapsed > TIMER_BUDGET_S;
-  const hint = next ? `Space: Next: ${cap(next)}` : "Space: Start again";
+  const hint = next ? `→ Next: ${cap(next)}` : "→ Start again";
 
   return (
     <section role="region" aria-label="Presenter notes" className="surface-float text-sm">
@@ -84,7 +84,7 @@ export function PresenterNotes({
       </div>
       <div id="presenter-notes-body" hidden={!open} className="space-y-2 border-t border-border px-3 py-2 motion-safe:animate-in motion-safe:fade-in">
         <p className="text-xs text-muted-foreground">
-          Keys: Space or → next step (start again at the end), ← or R reset. Shortcuts pause while you type or the command palette is open.
+          Keys: → next step (start again at the end), ← or R reset. Shortcuts pause while you type or the command palette is open.
         </p>
         <p className="max-w-prose text-base leading-relaxed">{current ? PRESENTER_NOTES[current] : PRESENTER_INTRO}</p>
         {scoreStage && score != null && (

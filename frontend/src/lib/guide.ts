@@ -51,7 +51,7 @@ export const STAGE_EXPLAINERS: Record<DemoStepName, StageExplainer> = {
 
 // Spoken storytelling beats, one per stage (hook, what happens, why it matters, bridge). No scores: the notes strip shows the live ones.
 export const PRESENTER_INTRO =
-  "Picture a small team of three models. Each was trained on its own, and together they vote on every answer. Over the next few steps we will break one of them and then repair the team. Press Space and meet the healthy team.";
+  "Picture a small team of three models. Each was trained on its own, and together they vote on every answer. Over the next few steps we will break one of them and then repair the team. Press the right arrow key and meet the healthy team.";
 
 export const PRESENTER_NOTES: Record<DemoStepName, string> = {
   baseline:
