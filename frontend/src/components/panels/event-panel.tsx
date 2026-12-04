@@ -20,7 +20,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { stateColors, theme } from "@/lib/theme";
 import { useGraphStore } from "@/lib/store";
-import type { Comparison, Examples, Repair, RunComparisonRow, RunEvent } from "@/lib/types";
+import type { Comparison, Distillation, Examples, Repair, RunComparisonRow, RunEvent } from "@/lib/types";
 
 export const STAGES = ["baseline", "degraded", "transplanted", "reconstructed"] as const;
 
@@ -167,6 +167,7 @@ export function RunComparison({ comparison }: { comparison: Comparison | null })
           </tbody>
         </table>
         <ReconstructionMetrics comparison={comparison} />
+        <DistillationComparison distillation={comparison?.distillation} />
         <RepairComparison repairs={comparison?.repairs ?? []} />
         <HeldOutExamples />
         {chartData.length > 0 ? (
@@ -303,6 +304,20 @@ function ReconstructionMetrics({ comparison }: { comparison: Comparison | null }
   );
 }
 
+export function DistillationComparison({ distillation }: { distillation?: Distillation | null }) {
+  if (!distillation) return null;
+  return (
+    <div aria-label="Distillation comparison" className="grid grid-cols-2 gap-3 text-sm">
+      {(["soft", "hard"] as const).map((mode) => (
+        <dl key={mode}>
+          <dt className="text-xs font-medium capitalize text-muted-foreground">{mode} student</dt>
+          <dd className="font-mono tabular-nums">Agreement {distillation[mode].agreement.toFixed(4)}</dd>
+          <dd className="font-mono tabular-nums">Macro-F1 {distillation[mode].macro_f1.toFixed(4)}</dd>
+        </dl>
+      ))}
+    </div>
+  );
+}
 function RepairComparison({ repairs }: { repairs: Repair[] }) {
   if (repairs.length === 0) return null;
   return (
