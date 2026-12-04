@@ -19,14 +19,15 @@ import {
 } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { stateColors, theme } from "@/lib/theme";
-import type { Comparison, RunComparisonRow, RunEvent } from "@/lib/types";
+import { useGraphStore } from "@/lib/store";
+import type { Comparison, Examples, Repair, RunComparisonRow, RunEvent } from "@/lib/types";
 
 export const STAGES = ["baseline", "degraded", "transplanted", "reconstructed"] as const;
 
 const CHART_WIDTH = 440;
 const CHART_HEIGHT = 176;
 
-export const formatMetric = (value: number) => value.toFixed(3);
+export const formatMetric = (value: number) => value.toFixed(4);
 
 function formatTime(timestamp: string) {
   const date = new Date(timestamp);
@@ -34,6 +35,8 @@ function formatTime(timestamp: string) {
     ? timestamp
     : date.toLocaleTimeString("en-GB", { hour12: false });
 }
+
+const pct = (v: number) => `${parseFloat((v * 100).toFixed(1))}%`;
 
 const num = (v: unknown) => (typeof v === "number" ? formatMetric(v) : "—");
 
@@ -159,11 +162,13 @@ export function RunComparison({ comparison }: { comparison: Comparison | null })
           </thead>
           <tbody>
             {STAGES.map((stage) => (
-              <ComparisonRow key={stage} stage={stage} row={byStage.get(stage)} />
+              <ComparisonRow key={stage} stage={stage} row={byStage.get(stage)} testRows={comparison?.test_rows} />
             ))}
           </tbody>
         </table>
         <ReconstructionMetrics comparison={comparison} />
+        <RepairComparison repairs={comparison?.repairs ?? []} />
+        <HeldOutExamples />
         {chartData.length > 0 ? (
           <div
             role="img"
@@ -227,7 +232,7 @@ export function RunComparison({ comparison }: { comparison: Comparison | null })
   );
 }
 
-function ComparisonRow({ stage, row }: { stage: string; row?: RunComparisonRow }) {
+function ComparisonRow({ stage, row, testRows }: { stage: string; row?: RunComparisonRow; testRows?: number }) {
   return (
     <tr data-stage={stage} className="border-t border-border">
       <th scope="row" className="py-1 font-medium capitalize">{stage}</th>
@@ -241,7 +246,7 @@ function ComparisonRow({ stage, row }: { stage: string; row?: RunComparisonRow }
             {row.total_latency_ms.toFixed(1)}
           </td>
           <td className="py-1 text-right font-mono tabular-nums">
-            {row.completed_predictions}
+            {testRows == null ? row.completed_predictions : `${row.completed_predictions} / ${testRows}`}
           </td>
         </>
       ) : (
@@ -255,6 +260,8 @@ function ReconstructionMetrics({ comparison }: { comparison: Comparison | null }
   const c = comparison;
   if (c?.agreement == null && c?.majority_prediction_agreement == null && c?.gap_recovery == null && !c?.gap_recovery_undefined) return null;
   const show = (v: number | null | undefined) => (v == null ? "n/a" : formatMetric(v));
+  const belowTarget =
+    c.gap_recovery != null && c.recovery_threshold != null && c.gap_recovery < c.recovery_threshold;
   return (
     <dl aria-label="Reconstruction metrics" className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-2 text-sm">
       <div>
@@ -276,11 +283,87 @@ function ReconstructionMetrics({ comparison }: { comparison: Comparison | null }
           )}
         </dd>
       </div>
+      {belowTarget ? (
+        <div className="col-span-full flex flex-wrap items-center gap-2 text-sm">
+          <Badge variant="destructive">below target</Badge>
+          <span className="font-mono tabular-nums">
+            {pct(c.gap_recovery!)} of {pct(c.recovery_threshold)} target
+          </span>
+          <span className="text-xs text-muted-foreground">
+            Holdout agreement <span className="font-mono tabular-nums">{show(c.agreement)}</span>
+          </span>
+        </div>
+      ) : null}
       {c.gap_recovery_undefined ? (
         <p className="col-span-full text-xs text-muted-foreground">
           No baseline-to-degraded gap, so Gap recovery is undefined.
         </p>
       ) : null}
     </dl>
+  );
+}
+
+function RepairComparison({ repairs }: { repairs: Repair[] }) {
+  if (repairs.length === 0) return null;
+  return (
+    <div aria-label="Repair comparison" className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-3 text-sm">
+      {repairs.map((r) => (
+        <dl key={r.stage} data-repair={r.stage} className="flex flex-col gap-1">
+          <dt className="font-medium capitalize">{r.stage}</dt>
+          <dd className="text-xs text-muted-foreground">
+            Start revision <span className="font-mono">{r.started_from_revision_id ?? "n/a"}</span>
+          </dd>
+          <dd className="text-xs text-muted-foreground">
+            Evaluated rows <span className="font-mono tabular-nums">{r.evaluated_rows}</span>
+          </dd>
+          <dd className="text-xs text-muted-foreground">
+            Time to recover (injection → run_completed){" "}
+            <span className="font-mono tabular-nums">
+              {r.time_to_recover_s == null ? "n/a" : `${r.time_to_recover_s.toFixed(1)} s`}
+            </span>
+          </dd>
+          {r.includes_transplant ? <dd className="text-xs">includes transplant stage</dd> : null}
+        </dl>
+      ))}
+    </div>
+  );
+}
+
+function HeldOutExamples() {
+  const ex: Examples | null = useGraphStore((s) => s.examples);
+  if (!ex || ex.examples.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="text-xs text-muted-foreground">
+        Held-out examples: seed <span className="font-mono">{ex.seed}</span>, holdout fraction{" "}
+        <span className="font-mono">{ex.holdout_fraction}</span>, holdout rows{" "}
+        <span className="font-mono">{ex.holdout_rows}</span>, student{" "}
+        <span className="font-mono">{ex.student.organ_id} v{ex.student.version}</span>
+      </p>
+      <table aria-label="Held-out examples" className="w-full text-left text-xs">
+        <thead className="text-muted-foreground">
+          <tr>
+            <th scope="col" className="py-1 font-normal">Rule</th>
+            <th scope="col" className="py-1 font-normal">Row</th>
+            <th scope="col" className="py-1 font-normal">Class</th>
+            <th scope="col" className="py-1 text-right font-normal">Original</th>
+            <th scope="col" className="py-1 text-right font-normal">Student</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ex.examples.flatMap((e) =>
+            ex.class_order.map((cls, i) => (
+              <tr key={`${e.rule}-${e.row_index}-${cls}`} className="border-t border-border">
+                <td className="py-0.5">{i === 0 ? e.rule : ""}</td>
+                <td className="py-0.5 font-mono">{i === 0 ? e.row_index : ""}</td>
+                <td className="py-0.5">{cls}</td>
+                <td className="py-0.5 text-right font-mono tabular-nums">{formatMetric(e.original_proba[i])}</td>
+                <td className="py-0.5 text-right font-mono tabular-nums">{formatMetric(e.student_proba[i])}</td>
+              </tr>
+            )),
+          )}
+        </tbody>
+      </table>
+    </div>
   );
 }

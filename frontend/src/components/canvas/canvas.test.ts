@@ -37,6 +37,18 @@ describe("canvas helpers", () => {
     expect(d.style?.strokeWidth).toBe(3);
   });
 
+  it("styles an edge failed when its target is Failed", () => {
+    const edges: GraphEdge[] = [
+      { id: "a", source: "ok", target: "dead" },
+      { id: "b", source: "ok", target: "ok2" },
+    ];
+    const states: Record<string, NodeState> = { ok: "Healthy", ok2: "Healthy", dead: "Failed" };
+    const [a, b] = styleEdges(edges, (id) => states[id], new Set());
+    expect(a).toMatchObject({ label: "✕", style: { strokeDasharray: "6 4" } });
+    expect(b.label).toBeUndefined();
+    expect(b.style?.strokeDasharray).toBeUndefined();
+  });
+
   it("round-trips drag payloads and rejects foreign data", () => {
     const organ = {
       organ_id: "lr", version: 2, model_family: "logreg", feature_schema: [], class_ordering: [],

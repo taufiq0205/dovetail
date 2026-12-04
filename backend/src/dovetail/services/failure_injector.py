@@ -3,7 +3,7 @@ import shutil
 from collections.abc import Callable
 from pathlib import Path
 
-from dovetail.domain.events import make_event
+from dovetail.domain.events import RunEvent, make_event
 from dovetail.domain.run import EventEmitter
 from dovetail.services.registry import ModelRegistry
 
@@ -23,9 +23,9 @@ class FailureInjector:
     def disabled_nodes(self) -> frozenset[str]:
         return frozenset(self._disabled)
 
-    def disable_node(self, node_id: str, organ_id: str | None = None) -> None:
+    def disable_node(self, node_id: str, organ_id: str | None = None) -> str:
         self._disabled.add(node_id)
-        self._announce("disable_node", [node_id], organ_id, None)
+        return self._announce("disable_node", [node_id], organ_id, None).timestamp
 
     def restore_node(self, node_id: str, organ_id: str | None = None) -> None:
         self._disabled.discard(node_id)
@@ -59,8 +59,10 @@ class FailureInjector:
         return self._data_dir / "quarantine" / organ_id / str(version) / "model.joblib"
 
     def _announce(self, action: str, node_ids: list[str], organ_id: str | None,
-                  version: int | None) -> None:
-        self._emit(make_event(
+                  version: int | None) -> RunEvent:
+        event = make_event(
             "injection", self._revision_id(), None, node_ids,
             {"action": action, "organ_id": organ_id, "organ_version": version},
-        ))
+        )
+        self._emit(event)
+        return event

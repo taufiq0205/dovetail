@@ -1,8 +1,9 @@
 """DemoRunner: baseline -> failure -> fallback -> transplant -> reconstruction (R19.1, R19.3, R19.4)."""
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from dovetail.api.state import StoredReconstruction
 from dovetail.domain.events import make_event
 from dovetail.domain.graph import parse_graph_spec
 from dovetail.domain.metrics import majority_class_baseline
@@ -22,6 +23,15 @@ STEPS = ("baseline", "failure", "fallback", "transplant", "reconstruction")
 FAILED_NODE = "logreg"  # the organ the demo damages
 
 
+class DemoSequenceComplete(Exception):
+    """All five stages are already done; reset before stepping again."""
+
+
+def next_stage(completed: Sequence[str]) -> str | None:
+    """The stage after the completed prefix, or None once all five are done."""
+    return STEPS[len(completed)] if len(completed) < len(STEPS) else None
+
+
 class DemoCheckFailure(Exception):
     """A step's acceptance check failed; the sequence stops (R19.3)."""
 
@@ -38,6 +48,7 @@ class StepResult:
     revision_id: str
     primary_metric: float | None  # None for `failure`: it injects damage and runs no test pass
     detail: dict | None = None
+    completed_predictions: int | None = None  # None for `failure`: no test pass
 
 
 def _port(name: str, port_type: str) -> dict:
@@ -87,18 +98,25 @@ class DemoRunner:
         """Run every step from a reset state; raises DemoCheckFailure at the first failed check."""
         self._prepare()
         self.reset()
-        results: list[StepResult] = []
-        for name, step in zip(STEPS, (self._baseline, self._failure, self._fallback,
-                                      self._transplant, self._reconstruction), strict=True):
-            result = step()
-            assert result.step == name
-            results.append(result)
-            self._on_step(result)
-        return results
+        return [self._advance() for _ in STEPS]
+
+    def step(self) -> StepResult:
+        """Run the next stage; the first call prepares and resets (R1.1, R1.9)."""
+        s = self._s
+        if not s.demo_completed:
+            self._prepare()
+            self.reset()
+        if next_stage(s.demo_completed) is None:
+            raise DemoSequenceComplete
+        return self._advance()
 
     def reset(self) -> None:
         """Restore base organs and artifacts, re-enable nodes, reactivate the baseline revision."""
         s = self._s
+        s.demo_completed.clear()
+        s.failure_injected_at = None
+        s.repair_started_from.clear()
+        s.distillation = None
         if s.demo_revision_id is None:  # nothing has run yet
             return
         spec = s.revisions.get(s.demo_revision_id)
@@ -116,6 +134,18 @@ class DemoRunner:
         s.reconstructed_revision_id = s.reconstructed_run_id = None
         s.last_working_revision_id = s.demo_revision_id
         self._activate(s.demo_revision_id, "demo_reset")
+
+    def _advance(self) -> StepResult:
+        """Run the next stage; record it only on success, so a failed check leaves state as is."""
+        s = self._s
+        name = next_stage(s.demo_completed)
+        if name is None:
+            raise DemoSequenceComplete
+        result = getattr(self, f"_{name}")()
+        assert result.step == name
+        s.demo_completed.append(name)
+        self._on_step(result)
+        return result
 
     # -- setup ----------------------------------------------------------------------------
 
@@ -148,14 +178,15 @@ class DemoRunner:
             cfg.primary_metric)
         metric = self._metric(result)
         self._check("baseline", metric > majority, metric, majority)  # R6.4
-        return StepResult("baseline", result.revision_id, metric, {"majority_class": majority})
+        return StepResult("baseline", result.revision_id, metric, {"majority_class": majority},
+                          result.vital_signs.completed_predictions)
 
     def _failure(self) -> StepResult:
         s = self._s
         # History is recorded while every organ still works; reconstruction needs it later.
         self._run("history")
         organ_id, version = s.organ_for_node(FAILED_NODE)
-        s.injector.disable_node(FAILED_NODE, organ_id=organ_id)
+        s.failure_injected_at = s.injector.disable_node(FAILED_NODE, organ_id=organ_id)
         s.injector.make_artifact_unavailable(organ_id, version, node_id=FAILED_NODE)
         return StepResult("failure", s.active_revision_id, None, {"node_id": FAILED_NODE})
 
@@ -172,7 +203,8 @@ class DemoRunner:
                     result.vital_signs.completed_predictions, rows)  # R9.4
         self._check("fallback", metric < baseline, metric, baseline)  # the metric drops
         return StepResult("fallback", result.revision_id, metric,
-                          {"failed_node_ids": result.failed_node_ids})
+                          {"failed_node_ids": result.failed_node_ids},
+                          result.vital_signs.completed_predictions)
 
     def _transplant(self) -> StepResult:
         s, scenario = self._s, self._s.scenario
@@ -185,6 +217,7 @@ class DemoRunner:
         out = svc.transplant(candidate, FAILED_NODE, degraded, scenario)
         self._check("transplant", out.activated, out.score, out.threshold)  # R12.2, R12.3
         s.injector.restore_node(FAILED_NODE)  # the failed organ is replaced
+        s.repair_started_from["transplanted"] = s.degraded_revision_id
         s.transplanted_revision_id, s.recovering_node_id = out.revision_id, FAILED_NODE
         result = self._test_run()
         s.transplanted_run_id = result.run_id
@@ -193,7 +226,8 @@ class DemoRunner:
         result.metric_diff_vs_degraded = metric - degraded_metric
         self._mark_recovered(result)
         self._check("transplant", metric > degraded_metric, metric, degraded_metric)  # R12.4
-        return StepResult("transplant", result.revision_id, metric, {"score": out.score})
+        return StepResult("transplant", result.revision_id, metric, {"score": out.score},
+                          result.vital_signs.completed_predictions)
 
     def _reconstruction(self) -> StepResult:
         s, scenario = self._s, self._s.scenario
@@ -208,6 +242,10 @@ class DemoRunner:
             self._check("reconstruction", False, float(exc.available or 0),
                         float(exc.required or 0))
             raise  # unreachable: _check raised
+        # Stored before the check so /comparison shows agreement even if the check fails.
+        recon_id = f"recon-{len(s.reconstructions) + 1:04d}"
+        s.reconstructions[recon_id] = StoredReconstruction(out, node.organ_id, node.organ_version)
+        s.last_reconstruction_id = recon_id
         self._check("reconstruction", out.eligible, out.agreement, out.majority_agreement)  # R14.2
         spec = degraded_spec.model_copy(update={"nodes": [
             n.model_copy(update={"organ_id": out.organ_id, "organ_version": out.organ_version})
@@ -215,6 +253,7 @@ class DemoRunner:
         checked = validate_graph(spec, s.registry.snapshot(), list(scenario.config.feature_columns))
         self._check("reconstruction", checked.accepted, float(len(checked.errors)), 0.0)  # R14.4
         new_id = s.revisions.add(spec)
+        s.repair_started_from["reconstructed"] = s.degraded_revision_id
         self._activate(new_id, "reconstruction")
         s.reconstructed_revision_id, s.recovering_node_id = new_id, FAILED_NODE
         result = self._test_run()
@@ -227,7 +266,8 @@ class DemoRunner:
         return StepResult("reconstruction", new_id, scores[2], {
             "gap_recovery": gap, "agreement": out.agreement,
             "majority_agreement": out.majority_agreement,
-            "meets_recovery_threshold": gap >= scenario.config.recovery_threshold})
+            "meets_recovery_threshold": gap >= scenario.config.recovery_threshold},
+            result.vital_signs.completed_predictions)
 
     # -- helpers --------------------------------------------------------------------------
 

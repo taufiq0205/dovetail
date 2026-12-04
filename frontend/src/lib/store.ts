@@ -10,6 +10,7 @@ import { create } from "zustand";
 
 import type {
   Comparison,
+  Examples,
   GraphRevision,
   NodeContract,
   NodeState,
@@ -47,6 +48,8 @@ interface GraphStore {
   failureReasons: Record<string, string>;
   vitalSigns: VitalSigns | null;
   comparison: Comparison | null;
+  demoCompleted: string[];
+  examples: Examples | null;
   events: RunEvent[];
   connection: ConnectionStatus;
   highlights: ValidationHighlights;
@@ -65,6 +68,8 @@ interface GraphStore {
   }) => void;
   setVitalSigns: (vitals: VitalSigns | null) => void;
   setComparison: (comparison: Comparison | null) => void;
+  setDemoCompleted: (steps: string[]) => void;
+  setExamples: (examples: Examples | null) => void;
   appendEvent: (event: RunEvent) => void;
   /** Apply one Event_Stream event: log it and update states, ids and vitals it carries. */
   applyRunEvent: (event: RunEvent) => void;
@@ -97,7 +102,7 @@ function patchStates(s: GraphStore, nodeIds: readonly string[], state: NodeState
   };
 }
 
-function runEventPatch(s: GraphStore, e: RunEvent): Partial<GraphStore> {
+export function runEventPatch(s: GraphStore, e: RunEvent): Partial<GraphStore> {
   const p = e.payload ?? {};
   // R16.2: every event carries the Active_Revision id.
   const patch: Partial<GraphStore> = { events: [...s.events, e] };
@@ -114,6 +119,10 @@ function runEventPatch(s: GraphStore, e: RunEvent): Partial<GraphStore> {
       failureReasons: {},
       nodes: s.nodes.map((n) => ({ ...n, data: { ...n.data, state: "Idle", failureReason: null, liveInputs: undefined } })),
     };
+  }
+  if (e.event_type === "injection" && p.action === "disable_node" && e.node_ids.length > 0) {
+    // The failure step shows the dead node now; HealthMonitor only reports Failed on the next run.
+    return { ...patch, ...patchStates(s, e.node_ids, "Failed", "disabled") };
   }
   if (e.event_type === "health" && p.kind === "fallback") {
     // R9.3: the Combiner averaged only the surviving organs, so "k of n in" is their count.
@@ -155,6 +164,8 @@ export const useGraphStore = create<GraphStore>()((set) => ({
   failureReasons: {},
   vitalSigns: null,
   comparison: null,
+  demoCompleted: [],
+  examples: null,
   events: [],
   connection: "connecting",
   highlights: { nodeIds: [], edgeIds: [] },
@@ -205,6 +216,8 @@ export const useGraphStore = create<GraphStore>()((set) => ({
     })),
   setVitalSigns: (vitalSigns) => set({ vitalSigns }),
   setComparison: (comparison) => set({ comparison }),
+  setDemoCompleted: (demoCompleted) => set({ demoCompleted }),
+  setExamples: (examples) => set({ examples }),
   appendEvent: (event) => set((s) => ({ events: [...s.events, event] })),
   applyRunEvent: (event) => set((s) => runEventPatch(s, event)),
   setConnection: (connection) => set({ connection }),

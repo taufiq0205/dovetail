@@ -15,7 +15,7 @@ import { OrganLibrary } from "@/components/panels/organ-library";
 import { TopBar } from "@/components/panels/top-bar";
 import { useEventStream } from "@/hooks/use-event-stream";
 import { useGraphActions } from "@/hooks/use-graph-actions";
-import { ApiError, getActiveGraph, getComparison, getGraph, listOrgans } from "@/lib/api";
+import { ApiError, getActiveGraph, getComparison, getExamples, getGraph, listOrgans } from "@/lib/api";
 import { useGraphStore } from "@/lib/store";
 import type { NodeKind, OrganMetadata } from "@/lib/types";
 
@@ -29,11 +29,17 @@ const refreshComparison = () =>
     .then((c) => useGraphStore.getState().setComparison(c))
     .catch(unlessMissing("comparison"));
 
+const refreshExamples = () =>
+  getExamples()
+    .then((e) => useGraphStore.getState().setExamples(e))
+    .catch(unlessMissing("examples"));
+
 function EditorTopBar() {
+  const demoCompleted = useGraphStore((s) => s.demoCompleted);
   const activeRevisionId = useGraphStore((s) => s.activeRevisionId);
   const lastWorkingRevisionId = useGraphStore((s) => s.lastWorkingRevisionId);
   const connection = useGraphStore((s) => s.connection);
-  const { submit, activate, run, rollback, demoRun, demoReset, demoRunning, validationErrors, requestError, pending } = useGraphActions();
+  const { submit, activate, run, rollback, demoRun, demoReset, demoStep, demoRunning, validationErrors, requestError, pending } = useGraphActions();
 
   // Top_Bar has no Activate button and Run needs an Active_Revision, so Submit activates on success.
   const onSubmit = useCallback(async () => {
@@ -58,8 +64,16 @@ function EditorTopBar() {
     await refreshComparison();
   }, []);
   const onRunDemo = useCallback(async () => {
-    if (await demoRun()) await showActive(useGraphStore.getState().activeRevisionId);
+    if (!(await demoRun())) return;
+    await showActive(useGraphStore.getState().activeRevisionId);
+    await refreshExamples();
   }, [demoRun, showActive]);
+  const onStepDemo = useCallback(async () => {
+    const result = await demoStep();
+    if (!result) return;
+    await showActive(useGraphStore.getState().activeRevisionId);
+    if (result.step === "reconstruction") await refreshExamples();
+  }, [demoStep, showActive]);
   const { screenToFlowPosition } = useReactFlow();
   const onAddNode = useCallback((kind: NodeKind) => {
     const { nodes, addNode } = useGraphStore.getState();
@@ -78,6 +92,8 @@ function EditorTopBar() {
       onResetDemo={() => void onResetDemo()}
       onAddNode={onAddNode}
       demoRunning={demoRunning}
+      demoCompleted={demoCompleted}
+      onStepDemo={() => void onStepDemo()}
       pending={pending}
       validationErrors={validationErrors}
       requestError={requestError}

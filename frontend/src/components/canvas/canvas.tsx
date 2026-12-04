@@ -81,7 +81,8 @@ export function styleEdges(
 ): Edge[] {
   return edges.map((e) => {
     const source = stateOf(e.source);
-    const route = source && ROUTE[source];
+    // A Failed endpoint on either side kills the route.
+    const route = stateOf(e.target) === "Failed" ? "failed" : source && ROUTE[source];
     const isHighlighted = highlighted.has(e.id);
     const strokeWidth = isHighlighted ? 3 : 2;
     if (!route) {
@@ -94,7 +95,7 @@ export function styleEdges(
       return {
         ...routed,
         label: "✕",
-        ariaLabel: `Failed route from ${e.source}`,
+        ariaLabel: `Failed route from ${e.source} to ${e.target}`,
         labelStyle: { fill: FAILED_COLOR, fontWeight: 700 },
         labelBgStyle: { fill: "var(--background)" },
         markerEnd: { type: MarkerType.ArrowClosed, color: FAILED_COLOR },

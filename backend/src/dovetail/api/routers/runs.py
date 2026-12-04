@@ -1,7 +1,9 @@
 """Run and comparison routes (R5.2, R6, R15.1, R15.2)."""
 import logging
+from datetime import datetime
 from typing import Annotated, Literal
 
+import pandas as pd
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
@@ -9,7 +11,10 @@ from pydantic import BaseModel
 from dovetail.api.state import AppState, get_state
 from dovetail.domain.events import make_event
 from dovetail.domain.metrics import majority_class_baseline
-from dovetail.domain.reconstruction import gap_recovery, meets_recovery_threshold
+from dovetail.domain.reconstruction import (
+    ExampleRow, align_proba, gap_recovery, meets_recovery_threshold, partition_history,
+    select_examples)
+from dovetail.services.reconstruction import HOLDOUT_FRACTION
 from dovetail.domain.organs import ArtifactUnavailableError
 from dovetail.services.health import NoSurvivingOrganError
 from dovetail.domain.revisions import is_clean_run, next_last_working
@@ -137,4 +142,68 @@ async def comparison(state: State) -> dict:
     if state.transplanted_run_id is not None:
         tdiff = state.run_results[state.transplanted_run_id].metric_diff_vs_degraded
     return {**_reconstruction_metrics(state, cfg.recovery_threshold), "rows": rows, "transplanted_vs_degraded": tdiff, "majority_class_baseline": majority, "beats_majority": beats,
-            "degraded_vs_baseline": diff}
+            "degraded_vs_baseline": diff, "test_rows": len(splits["test"]),
+            "recovery_threshold": cfg.recovery_threshold, "repairs": _repairs(state)}
+
+
+@router.get("/comparison/examples")
+async def comparison_examples(state: State) -> dict:
+    """Held-out rows where the original and student probabilities are compared (R7)."""
+    cfg = state.require_scenario().config
+    stored = state.reconstructions.get(state.last_reconstruction_id or "")
+    if stored is None:
+        raise HTTPException(409, "No reconstruction yet")
+    failed = state.registry.get_meta(stored.failed_organ_id, stored.failed_version)  # metadata only
+    out = stored.outcome
+    records = state.history.read_for_organ(stored.failed_organ_id, stored.failed_version)
+    _, holdout = partition_history(records, cfg.random_seed, HOLDOUT_FRACTION)
+    holdout = [r for r in holdout if r.proba is not None]  # hard-label history has no vectors
+    try:
+        student = state.registry.load_estimator(out.organ_id, out.organ_version)
+    except ArtifactUnavailableError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    order = list(failed.class_ordering)
+    rows = []
+    if holdout:
+        X = pd.DataFrame([[r.inputs[f] for f in failed.feature_schema] for r in holdout],
+                         columns=failed.feature_schema)
+        sproba = await run_in_threadpool(student.predict_proba, X)  # columns follow class_order
+        rows = [ExampleRow(r.row_index, r.predicted_class,
+                           align_proba(r.proba, r.class_ordering or order, order), sproba[i].tolist())
+                for i, r in enumerate(holdout)]
+    examples, missing = select_examples(rows, order)
+    return {"seed": cfg.random_seed, "holdout_fraction": HOLDOUT_FRACTION,
+            "holdout_rows": len(holdout),
+            "student": {"organ_id": out.organ_id, "version": out.organ_version},
+            "failed": {"organ_id": stored.failed_organ_id, "version": stored.failed_version},
+            "class_order": order, "examples": examples, "missing_rules": missing}
+
+
+def _seconds_between(start: str | None, end: str | None) -> float | None:
+    if start is None or end is None:
+        return None
+    parse = lambda t: datetime.fromisoformat(t.replace("Z", "+00:00"))  # noqa: E731
+    return (parse(end) - parse(start)).total_seconds()
+
+
+def _repairs(state: AppState) -> list[dict]:
+    """Per-repair comparison data for the transplanted and reconstructed stages (R4, R6, R8.2)."""
+    runs = {s: state.run_results[i] for s, i in (("transplanted", state.transplanted_run_id),
+                                                  ("reconstructed", state.reconstructed_run_id))
+            if i is not None}
+    out = []
+    for stage, r in runs.items():
+        t = runs.get("transplanted")
+        out.append({
+            "stage": stage,
+            "started_from_revision_id": state.repair_started_from.get(stage),
+            "evaluated_rows": r.vital_signs.completed_predictions,
+            "failure_injected_at": state.failure_injected_at,
+            "recovered_at": r.completed_at,
+            "time_to_recover_s": _seconds_between(state.failure_injected_at, r.completed_at),
+            # reconstruction ran after the transplant stage finished (R8.2)
+            "includes_transplant": (stage == "reconstructed" and t is not None
+                                    and t.completed_at is not None and r.completed_at is not None
+                                    and t.completed_at < r.completed_at),
+        })
+    return out

@@ -68,6 +68,26 @@ def test_full_reconstruction_path(failed):
         assert cmp["gap_recovery"] is None and cmp["gap_recovery_undefined"]
 
 
+def test_examples_409_before_reconstruction(failed):
+    client, _, _ = failed
+    assert client.get("/comparison/examples").status_code == 409
+
+
+def test_examples_after_reconstruction(failed):
+    client, _, ver = failed
+    body = client.post("/reconstruct", json={"organ_id": "logreg", "version": ver}).json()
+    r = client.get("/comparison/examples")
+    assert r.status_code == 200
+    ex = r.json()
+    assert ex["student"] == {"organ_id": body["organ_id"], "version": body["organ_version"]}
+    assert ex["failed"] == {"organ_id": "logreg", "version": ver}
+    assert ex["holdout_rows"] == body["holdout_records"] and ex["holdout_fraction"] == 0.2
+    assert sorted([e["rule"] for e in ex["examples"]] + ex["missing_rules"]) == [
+        "confident_agreement", "disagreement", "uncertain"]
+    for e in ex["examples"]:
+        assert len(e["original_proba"]) == len(e["student_proba"]) == len(ex["class_order"])
+
+
 def test_rejected_student_cannot_be_activated(failed):
     client, _, ver = failed
     body = client.post("/reconstruct", json={"organ_id": "logreg", "version": ver}).json()

@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 
-import { activateGraph, resetDemo, rollback as rollbackRequest, runDemo, startRun, submitGraph } from "@/lib/api";
+import { activateGraph, resetDemo, rollback as rollbackRequest, runDemo, startRun, stepDemo, submitGraph } from "@/lib/api";
 import { highlightsFrom, toGraphSpec } from "@/lib/graph-spec";
 import { useGraphStore } from "@/lib/store";
 import type { RunResult, SchemaViolation, Split, SubmitGraphResult, ValidationError } from "@/lib/types";
@@ -90,6 +90,7 @@ export function useGraphActions() {
           const { step, measured, threshold, detail } = result.failure;
           throw new Error(`Demo check failed at ${step}: measured ${measured}, threshold ${threshold}. ${detail}`);
         }
+        useGraphStore.getState().setDemoCompleted(result.steps.map((s) => s.step));
         return result;
       });
     } finally {
@@ -100,10 +101,32 @@ export function useGraphActions() {
     () =>
       guard(async () => {
         const { active_revision_id } = await resetDemo();
-        useGraphStore.getState().setRevisionIds({ active: active_revision_id });
+        const { setRevisionIds, setDemoCompleted, setExamples } = useGraphStore.getState();
+        setRevisionIds({ active: active_revision_id });
+        setDemoCompleted([]);
+        setExamples(null);
         return active_revision_id;
       }),
     [guard],
   );
-  return { demoRun, demoReset, demoRunning, submit, activate, run, rollback, validationErrors, requestError, pending };
+  /** Advance one stage; a 409 is shown as the request error. Returns the step response. */
+  const demoStep = useCallback(
+    () =>
+      guard(async () => {
+        const result = await stepDemo();
+        if (!result.ok) {
+          const { step, measured, threshold, detail } = result.failure;
+          throw new Error(
+            step === undefined
+              ? detail
+              : `Demo check failed at ${step}: measured ${measured}, threshold ${threshold}. ${detail}`,
+          );
+        }
+        const { demoCompleted, setDemoCompleted } = useGraphStore.getState();
+        setDemoCompleted([...demoCompleted, result.result.step]);
+        return result.result;
+      }),
+    [guard],
+  );
+  return { demoRun, demoReset, demoStep, demoRunning, submit, activate, run, rollback, validationErrors, requestError, pending };
 }

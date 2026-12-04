@@ -24,6 +24,9 @@ const row = (stage: string, primary_metric: number) => ({
 // Baseline, degraded and transplanted ran; reconstructed did not. Delta = 0.8 - 0.9.
 const comparison: Comparison = {
   rows: [row("baseline", 0.9), row("degraded", 0.5), row("transplanted", 0.8)],
+  test_rows: 30,
+  recovery_threshold: 0.7,
+  repairs: [],
   majority_class_baseline: 0.3333,
   beats_majority: true,
 };
@@ -53,17 +56,17 @@ describe("RecoveryCard details", () => {
     expect(screen.getByText("Not run yet")).toBeInTheDocument();
     expect(screen.getByText("Baseline beats majority class")).toBeInTheDocument();
     // Majority baseline appears in the comparison header and the vitals label.
-    expect(screen.getAllByText("0.333").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("0.3333").length).toBeGreaterThan(0);
   });
 
   it("shows every Vital_Signs field (R7.7)", async () => {
     render(<RecoveryCard comparison={comparison} vitalSigns={vitals} />);
     await userEvent.click(screen.getByRole("button", { name: "Details" }));
     const list = within(screen.getByLabelText("Vital signs"));
-    expect(list.getByText("Primary metric (majority 0.333)")).toBeInTheDocument();
-    expect(list.getByText("0.912")).toBeInTheDocument();
+    expect(list.getByText("Primary metric (majority 0.3333)")).toBeInTheDocument();
+    expect(list.getByText("0.9123")).toBeInTheDocument();
     expect(list.getByText("Mean confidence")).toBeInTheDocument();
-    expect(list.getByText("0.846")).toBeInTheDocument();
+    expect(list.getByText("0.8456")).toBeInTheDocument();
     expect(list.getByText("Total latency")).toBeInTheDocument();
     expect(list.getByText("12.3 ms")).toBeInTheDocument();
     expect(list.getByText("Rows completed")).toBeInTheDocument();
@@ -91,8 +94,8 @@ describe("RecoveryCard motion", () => {
   it("shows final text at once and never calls requestAnimationFrame under reduced motion (R11.10)", () => {
     const raf = vi.spyOn(window, "requestAnimationFrame");
     const { container } = render(<RecoveryCard comparison={comparison} vitalSigns={vitals} />);
-    expect(stageItem(container, "transplanted")).toHaveTextContent("0.800");
-    expect(screen.getByText(/vs baseline/)).toHaveTextContent("−0.100 vs baseline");
+    expect(stageItem(container, "transplanted")).toHaveTextContent("0.8000");
+    expect(screen.getByText(/vs baseline/)).toHaveTextContent("−0.1000 vs baseline");
     // Recharts schedules its own frames; only CountUp's `tick` callback matters here.
     expect(raf.mock.calls.filter(([cb]) => cb.name === "tick")).toHaveLength(0);
   });
@@ -106,8 +109,8 @@ describe("RecoveryCard motion", () => {
     })) as unknown as typeof window.matchMedia;
     const { container } = render(<RecoveryCard comparison={comparison} vitalSigns={vitals} />);
     const item = stageItem(container, "transplanted");
-    expect(item).toHaveTextContent("0.000");
-    await waitFor(() => expect(item).toHaveTextContent("0.800"), { timeout: 3000 });
+    expect(item).toHaveTextContent("0.0000");
+    await waitFor(() => expect(item).toHaveTextContent("0.8000"), { timeout: 3000 });
   });
 
   it("draws staggered fills only for ran stages, primary on the latest (R11.9)", () => {
@@ -140,6 +143,9 @@ describe("RecoveryCard expanded layout (bug condition)", () => {
       run("transplanted", "rev-t", 0.93),
       run("reconstructed", "rev-r", 0.93),
     ],
+    test_rows: 30,
+    recovery_threshold: 0.7,
+    repairs: [],
     majority_class_baseline: 0.058,
     beats_majority: true,
     agreement: 0.97,
@@ -164,7 +170,7 @@ describe("RecoveryCard expanded layout (bug condition)", () => {
 
   it("does not place the Majority reference label at insideTopRight (2.2)", async () => {
     const { container } = await renderExpanded();
-    const label = Array.from(container.querySelectorAll("text")).find((t) => t.textContent === "Majority 0.058");
+    const label = Array.from(container.querySelectorAll("text")).find((t) => t.textContent === "Majority 0.0580");
     expect(label).toBeDefined();
     // insideTopRight right-aligns the text against the line, over the y-axis category labels.
     expect(label!.getAttribute("text-anchor")).not.toBe("end");
@@ -177,13 +183,13 @@ describe("RecoveryCard expanded layout (bug condition)", () => {
     expect(cls.includes("flex") && !cls.includes("flex-wrap")).toBe(false);
     const list = within(dl);
     [
-      "Primary metric (majority 0.058)",
+      "Primary metric (majority 0.0580)",
       "Mean confidence",
       "Total latency",
       "Rows completed",
       "Peak memory",
-      "0.912",
-      "0.846",
+      "0.9123",
+      "0.8456",
       "12.3 ms",
       "30",
       "5.0 MB",

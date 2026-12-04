@@ -32,10 +32,10 @@ const row = (stage: string, primary_metric: number | null): RunComparisonRow => 
 
 const fullRows = [row("baseline", 0.9), row("degraded", 0.5), row("transplanted", 0.8), row("reconstructed", 0.85)];
 
-const base: Comparison = { rows: fullRows, majority_class_baseline: 0.25, beats_majority: true };
+const base: Comparison = { rows: fullRows, test_rows: 30, recovery_threshold: 0.7, repairs: [], majority_class_baseline: 0.25, beats_majority: true };
 
 const metricDds = () => Array.from(screen.getByLabelText("Reconstruction metrics").querySelectorAll("dd"));
-const show = (v: number | null | undefined) => (v == null ? "n/a" : v.toFixed(3));
+const show = (v: number | null | undefined) => (v == null ? "n/a" : v.toFixed(4));
 
 describe("reconstruction metric values (3.1)", () => {
   const r = rng(1);
@@ -76,7 +76,7 @@ describe("reconstruction metric values (3.1)", () => {
       />,
     );
     const [a, m, g] = metricDds();
-    expect(a).toHaveTextContent("0.500");
+    expect(a).toHaveTextContent("0.5000");
     expect(m).toHaveTextContent("n/a");
     expect(g).toHaveTextContent("undefined");
     expect(within(g).getByText("Below threshold")).toBeInTheDocument();
@@ -174,10 +174,10 @@ describe("RecoveryCard collapsed and empty renders (3.2, 3.3)", () => {
 
   it("collapsed card keeps delta, four stage tiles, and no details", () => {
     const { container } = render(<RecoveryCard comparison={base} vitalSigns={vit} />);
-    expect(screen.getByText(/vs baseline/)).toHaveTextContent("−0.050 vs baseline"); // 0.85 - 0.9
+    expect(screen.getByText(/vs baseline/)).toHaveTextContent("−0.0500 vs baseline"); // 0.85 - 0.9
     const tiles = Array.from(container.querySelectorAll("li[data-stage]"));
     expect(tiles.map((t) => t.getAttribute("data-stage"))).toEqual([...STAGES]);
-    expect(tiles.map((t) => t.querySelector("span.font-mono")?.textContent)).toEqual(["0.900", "0.500", "0.800", "0.850"]);
+    expect(tiles.map((t) => t.querySelector("span.font-mono")?.textContent)).toEqual(["0.9000", "0.5000", "0.8000", "0.8500"]);
     expect(container.querySelector("#recovery-details")).toBeNull();
     expect(screen.queryByLabelText("Vital signs")).not.toBeInTheDocument();
   });
@@ -188,7 +188,7 @@ describe("RecoveryCard collapsed and empty renders (3.2, 3.3)", () => {
     );
     const tile = container.querySelector('li[data-stage="transplanted"] span.font-mono');
     expect(tile).toHaveTextContent("—");
-    expect(screen.getByText(/vs baseline/)).toHaveTextContent("−0.400 vs baseline");
+    expect(screen.getByText(/vs baseline/)).toHaveTextContent("−0.4000 vs baseline");
   });
 
   it("empty state shows the start message and no delta or tiles", () => {
