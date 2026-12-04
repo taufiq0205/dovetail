@@ -14,6 +14,7 @@ import { TransplantControls } from "@/components/panels/transplant-controls";
 import { OrganLibrary } from "@/components/panels/organ-library";
 import { DatasetPanel } from "@/components/panels/dataset-panel";
 import { FirstRunCard } from "@/components/panels/first-run-card";
+import { PresenterBadge } from "@/components/panels/presenter-badge";
 import { PresenterNotes } from "@/components/panels/presenter-notes";
 import { TopBar } from "@/components/panels/top-bar";
 import { useEventStream } from "@/hooks/use-event-stream";
@@ -180,6 +181,12 @@ function EditorRecovery() {
   return <RecoveryCard comparison={comparison} vitalSigns={vitalSigns} />;
 }
 
+export function EditorPresenterBadge() {
+  const presenterMode = useGraphStore((s) => s.presenterMode);
+  const setPresenterMode = useGraphStore((s) => s.setPresenterMode);
+  return presenterMode ? <PresenterBadge onExit={() => setPresenterMode(false)} /> : null;
+}
+
 export function EditorPresenterNotes() {
   const presenterMode = useGraphStore((s) => s.presenterMode);
   const demoCompleted = useGraphStore((s) => s.demoCompleted);
@@ -233,6 +240,7 @@ export function Editor() {
         eventLog={<EditorEventLog />}
         recovery={<EditorRecovery />}
         presenterNotes={<EditorPresenterNotes />}
+        presenterBadge={<EditorPresenterBadge />}
         datasetPanel={datasetOpen ? <DatasetPanel onClose={() => setDatasetOpen(false)} onChanged={onDatasetChanged} /> : null}
       />
     </ReactFlowProvider>

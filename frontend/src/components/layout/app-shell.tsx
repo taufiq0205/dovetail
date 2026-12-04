@@ -17,6 +17,8 @@ interface AppShellProps {
   datasetPanel?: ReactNode;
   /** Presenter notes strip; docked bottom center between the zoom controls and the Recovery card. */
   presenterNotes?: ReactNode;
+  /** Top-center pill shown while presenter mode is on. */
+  presenterBadge?: ReactNode;
 }
 
 type Tool = "library" | "history" | null;
@@ -43,7 +45,7 @@ function ToolButton({ label, hint, icon: Icon, active, onClick }: { label: strin
 }
 
 /** Full-viewport canvas with floating chrome. */
-export function AppShell({ topBar, organLibrary, canvas, inspector, eventLog, recovery, datasetPanel, presenterNotes }: AppShellProps) {
+export function AppShell({ topBar, organLibrary, canvas, inspector, eventLog, recovery, datasetPanel, presenterNotes, presenterBadge }: AppShellProps) {
   const [tool, setTool] = useState<Tool>(null);
   const { fitView } = useReactFlow();
   const toggle = (t: Exclude<Tool, null>) => setTool((cur) => (cur === t ? null : t));
@@ -71,6 +73,7 @@ export function AppShell({ topBar, organLibrary, canvas, inspector, eventLog, re
           {tool === "library" ? organLibrary : eventLog}
         </div>
       )}
+      {presenterBadge}
       {presenterNotes && (
         <div data-region="presenter-notes" className="absolute bottom-4 left-1/2 w-[max(18rem,min(44rem,calc(100vw-40rem)))] -translate-x-1/2">
           {presenterNotes}
