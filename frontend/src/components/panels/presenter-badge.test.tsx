@@ -7,7 +7,7 @@ describe("PresenterBadge", () => {
   it("announces presenter mode and its keys", () => {
     render(<PresenterBadge onExit={() => {}} />);
     expect(screen.getByRole("status", { name: "Presenter mode is on" })).toHaveTextContent("Presenter mode");
-    expect(screen.getByText(/Space next/)).toBeInTheDocument();
+    expect(screen.getByText(/→ next/)).toBeInTheDocument();
   });
 
   it("exits presenter mode from the Exit button", () => {
