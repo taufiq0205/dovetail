@@ -115,4 +115,15 @@ describe("demo events", () => {
     expect(s.activeRevisionId).toBe("r1");
     expect(s.events).toHaveLength(1);
   });
+  it("resetSession returns to the empty start state", () => {
+    const st = useGraphStore.getState();
+    st.loadRevision(revision);
+    st.setDemoCompleted(["baseline"]);
+    st.setGuideDismissed(true);
+    st.setRevisionIds({ active: "r1" });
+    st.resetSession();
+    const s = useGraphStore.getState();
+    expect([s.nodes, s.edges, s.demoCompleted, s.events]).toEqual([[], [], [], []]);
+    expect([s.activeRevisionId, s.comparison, s.guideDismissed]).toEqual([null, null, false]);
+  });
 });

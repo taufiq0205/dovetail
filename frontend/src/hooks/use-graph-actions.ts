@@ -3,8 +3,13 @@ import { useCallback, useState } from "react";
 import { activateGraph, resetDemo, rollback as rollbackRequest, runDemo, startRun, stepDemo, submitGraph } from "@/lib/api";
 import { highlightsFrom, toGraphSpec } from "@/lib/graph-spec";
 import { useGraphStore } from "@/lib/store";
-import type { RunResult, SchemaViolation, Split, SubmitGraphResult, ValidationError } from "@/lib/types";
+import type { DemoStepFailure, RunResult, SchemaViolation, Split, SubmitGraphResult, ValidationError } from "@/lib/types";
 
+/** Existing failure text plus the backend's plain-language hint, when it sends one. */
+function demoFailureMessage({ step, measured, threshold, detail, hint }: DemoStepFailure): string {
+  const base = step === undefined ? detail : `Demo check failed at ${step}: measured ${measured}, threshold ${threshold}. ${detail}`;
+  return hint ? `${base} ${hint}` : base;
+}
 type GraphErrors = (ValidationError | SchemaViolation)[];
 
 /** Submit, activate, and run actions against the API, writing outcomes to the graph store. */
@@ -87,8 +92,7 @@ export function useGraphActions() {
       return await guard(async () => {
         const result = await runDemo();
         if (!result.ok) {
-          const { step, measured, threshold, detail } = result.failure;
-          throw new Error(`Demo check failed at ${step}: measured ${measured}, threshold ${threshold}. ${detail}`);
+          throw new Error(demoFailureMessage(result.failure));
         }
         useGraphStore.getState().setDemoCompleted(result.steps.map((s) => s.step));
         return result;
@@ -115,12 +119,7 @@ export function useGraphActions() {
       guard(async () => {
         const result = await stepDemo();
         if (!result.ok) {
-          const { step, measured, threshold, detail } = result.failure;
-          throw new Error(
-            step === undefined
-              ? detail
-              : `Demo check failed at ${step}: measured ${measured}, threshold ${threshold}. ${detail}`,
-          );
+          throw new Error(demoFailureMessage(result.failure));
         }
         const { demoCompleted, setDemoCompleted } = useGraphStore.getState();
         setDemoCompleted([...demoCompleted, result.result.step]);
