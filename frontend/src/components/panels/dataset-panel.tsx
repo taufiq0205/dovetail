@@ -120,11 +120,15 @@ export function DatasetPanel({ onClose, onChanged }: DatasetPanelProps) {
   const [result, setResult] = useState<Result | null>(null);
   const rootRef = useRef<HTMLElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
-  useEffect(() => rootRef.current?.focus(), []);
+  useEffect(() => {
+    rootRef.current?.focus();
+  }, []);
   useEffect(() => {
     getDatasets().then(setInfo).catch((e) => setLoadError(e instanceof Error ? e.message : String(e)));
   }, []);
-  useEffect(() => resultRef.current?.scrollIntoView?.({ block: "nearest" }), [result]);
+  useEffect(() => {
+    resultRef.current?.scrollIntoView?.({ block: "nearest" });
+  }, [result]);
   const apply = useCallback((outcome: UploadOutcome) => {
     if (outcome.ok) {
       setInfo((cur) => (cur ? { ...cur, active: outcome.report.active } : cur));

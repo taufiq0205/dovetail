@@ -21,9 +21,9 @@ import { ApiError, getActiveGraph, getComparison, getExamples, getGraph, listOrg
 import { useGraphStore } from "@/lib/store";
 import type { NodeKind, OrganMetadata } from "@/lib/types";
 
-// 404 means "nothing yet" (no active revision, no comparison), which is a normal start state.
+// 404 or 409 (no scenario loaded yet) means "nothing yet", which is a normal start state.
 const unlessMissing = (what: string) => (err: unknown) => {
-  if (!(err instanceof ApiError && err.status === 404)) console.warn(`editor: failed to load ${what}`, err);
+  if (!(err instanceof ApiError && (err.status === 404 || err.status === 409))) console.warn(`editor: failed to load ${what}`, err);
 };
 
 const refreshComparison = () =>

@@ -41,7 +41,7 @@ export function useEventStream(url: string = EVENTS_URL) {
 
     // R16.4: show the revision the event refers to when the canvas shows another one.
     const showRevision = (id: string) => {
-      if (id === store().displayedRevisionId || id === fetching) return;
+      if (!id || id === store().displayedRevisionId || id === fetching) return; // reset events carry no revision
       fetching = id;
       getGraph(id)
         .then((rev) => { if (!disposed) store().loadRevision(rev); })
