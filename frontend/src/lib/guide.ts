@@ -2,13 +2,13 @@ import type { DemoStepName } from "@/lib/types";
 
 export const DEMO_STAGES: DemoStepName[] = ["baseline", "failure", "fallback", "transplant", "reconstruction"];
 
-// One sentence per stage, shortened from DEMO_GUIDE.md "What to say". Scores come from the run, not from here.
+// One plain sentence per stage, written for beginners. Scores come from the run, not from here.
 const CAPTIONS: Record<DemoStepName, string> = {
-  baseline: "Baseline: three classifiers combine their predictions on the held-out test split.",
-  failure: "Failure: the logistic regression node is disabled and its saved model is unavailable.",
-  fallback: "Fallback: the remaining classifiers still predict every test row, with lower macro-F1.",
-  transplant: "Transplant: a separately trained model is checked for compatibility and scored before activation.",
-  reconstruction: "Reconstruction: a student model learns from the lost classifier's archived predictions.",
+  baseline: "Baseline: three models vote together. This score is the healthy reference.",
+  failure: "Failure: one of the three models is switched off, as if it broke.",
+  fallback: "Fallback: the other two models keep working, and the score dips a little.",
+  transplant: "Transplant: a new model is tested first, and used only if it passes the checks.",
+  reconstruction: "Reconstruction: a new model learns to copy the lost one from its past answers.",
 };
 
 export interface StageExplainer {
