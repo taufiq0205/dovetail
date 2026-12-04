@@ -3,6 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ConnectionStatus } from "@/lib/store";
 import type { SchemaViolation, ValidationError } from "@/lib/types";
+import { STAGE_EXPLAINERS } from "@/lib/guide";
 import { TopBar, type TopBarProps } from "./top-bar";
 
 const props: TopBarProps = {
@@ -70,5 +71,46 @@ describe("TopBar", () => {
   it("renders no message area without errors", () => {
     render(<TopBar {...props} />);
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
+describe("TopBar step demo button", () => {
+  it("names the next stage and pulses only when a step is available and idle", () => {
+    const { rerender } = render(<TopBar {...props} onStepDemo={() => {}} />);
+    expect(screen.getByRole("button", { name: "Start: Baseline" })).toHaveClass("animate-cue-ring", "motion-reduce:animate-none");
+    rerender(<TopBar {...props} onStepDemo={() => {}} demoCompleted={["baseline"]} />);
+    expect(screen.getByRole("button", { name: "Next: Failure" })).toHaveClass("animate-cue-ring");
+    rerender(<TopBar {...props} onStepDemo={() => {}} demoCompleted={["baseline"]} pending />);
+    expect(screen.getByRole("button", { name: "Next: Failure" })).not.toHaveClass("animate-cue-ring");
+    rerender(<TopBar {...props} onStepDemo={() => {}} demoCompleted={["baseline"]} demoRunning />);
+    expect(screen.getByRole("button", { name: "Next: Failure" })).not.toHaveClass("animate-cue-ring");
+    rerender(<TopBar {...props} onStepDemo={() => {}} demoCompleted={["baseline", "failure", "fallback", "transplant", "reconstruction"]} />);
+    expect(screen.getByRole("button", { name: "Done" })).not.toHaveClass("animate-cue-ring");
+  });
+});
+
+describe("TopBar stage explainer", () => {
+  it("is collapsed by default, expands on click, and follows the stage", async () => {
+    const { rerender } = render(<TopBar {...props} demoCompleted={["baseline"]} />);
+    const btn = screen.getByRole("button", { name: "What's this?" });
+    expect(btn).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText(STAGE_EXPLAINERS.baseline.what)).not.toBeVisible();
+    await userEvent.click(btn);
+    expect(btn).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText(STAGE_EXPLAINERS.baseline.what)).toBeVisible();
+    expect(screen.getByText(STAGE_EXPLAINERS.baseline.why)).toBeVisible();
+    rerender(<TopBar {...props} demoCompleted={["baseline", "failure"]} />);
+    expect(screen.getByRole("button", { name: "What's this?" })).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(screen.getByRole("button", { name: "What's this?" }));
+    expect(screen.getByText(STAGE_EXPLAINERS.failure.what)).toBeVisible();
+  });
+  it("hides the explainer with the caption", () => {
+    render(<TopBar {...props} demoCompleted={["baseline"]} guideDismissed />);
+    expect(screen.queryByRole("button", { name: "What's this?" })).toBeNull();
+  });
+  it("exposes each stage summary on its dot", () => {
+    render(<TopBar {...props} />);
+    for (const s of Object.values(STAGE_EXPLAINERS)) {
+      expect(screen.getByRole("img", { name: new RegExp(s.summary.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) })).toBeInTheDocument();
+    }
   });
 });

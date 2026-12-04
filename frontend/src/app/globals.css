@@ -181,6 +181,18 @@
   animation: edge-march 0.8s linear infinite;
 }
 
+/* Soft ring that cues the next demo step; consumers add motion-reduce:animate-none. */
+@keyframes cue-ring {
+  0%, 100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--ring) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in oklab, var(--ring) 0%, transparent);
+  }
+}
+.animate-cue-ring {
+  animation: cue-ring 1.8s ease-in-out infinite;
+}
 /* Recovery stage bars fill from empty; copied from the prototype MOTION_CSS. */
 @keyframes l-grow {
   from {

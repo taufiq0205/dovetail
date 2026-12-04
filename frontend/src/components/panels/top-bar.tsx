@@ -5,8 +5,9 @@ import { useEffect, useState } from "react";
 import { CommandPalette, type PaletteAction } from "@/components/panels/command-palette";
 import { NODE_TYPES } from "@/components/panels/organ-library";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { ConnectionStatus } from "@/lib/store";
-import { DEMO_STAGES, stageCaption } from "@/lib/guide";
+import { currentExplainer, DEMO_STAGES, nextStepLabel, STAGE_EXPLAINERS, stageCaption } from "@/lib/guide";
 import type { NodeKind, SchemaViolation, ValidationError } from "@/lib/types";
 
 const PLACEHOLDER = "—";
@@ -68,6 +69,8 @@ export function TopBar({
   requestError = null,
 }: TopBarProps) {
   const [open, setOpen] = useState(false);
+  // Stores the caption it was opened for, so it collapses by itself when the stage advances.
+  const [explainedFor, setExplainedFor] = useState<string | null>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -91,6 +94,11 @@ export function TopBar({
     ...NODE_TYPES.map((t) => ({ label: `Add ${t.label}`, onSelect: () => onAddNode(t.kind) })),
   ];
   const caption = guideDismissed ? null : stageCaption(demoCompleted);
+  const explainer = currentExplainer(demoCompleted);
+  const explainKey = demoCompleted.length > 0 ? caption : null;
+  const explainOpen = explainedFor !== null && explainedFor === explainKey;
+  const allDone = DEMO_STAGES.every((s) => demoCompleted.includes(s));
+  const cueStep = !allDone && !pending && !demoRunning && !!onStepDemo;
   const hasMessage = requestError != null || validationErrors.length > 0;
 
   return (
@@ -105,24 +113,36 @@ export function TopBar({
         <div role="group" aria-label="Demo stages" className="surface-float flex items-center gap-1 px-2">
           {DEMO_STAGES.map((s) => {
             const done = demoCompleted.includes(s);
+            const name = s[0].toUpperCase() + s.slice(1);
+            const { summary } = STAGE_EXPLAINERS[s];
             return (
-              <span
-                key={s}
-                role="img"
-                title={s}
-                aria-label={`${s}: ${done ? "done" : "pending"}`}
-                data-done={done}
-                className={cn("size-2 rounded-full", done ? "bg-state-healthy" : "bg-muted-foreground/30")}
-              />
+              <Tooltip key={s}>
+                <TooltipTrigger
+                  render={
+                    <span
+                      role="img"
+                      tabIndex={0}
+                      aria-label={`${name}: ${summary} (${done ? "done" : "pending"})`}
+                      data-done={done}
+                      className={cn(
+                        "size-2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                        done ? "bg-state-healthy" : "bg-muted-foreground/30",
+                      )}
+                    />
+                  }
+                />
+                <TooltipContent side="bottom">{`${name}: ${summary}`}</TooltipContent>
+              </Tooltip>
             );
           })}
         </div>
         <Button
           variant="outline"
           onClick={onStepDemo}
-          disabled={pending || !onStepDemo || DEMO_STAGES.every((s) => demoCompleted.includes(s))}
+          disabled={pending || !onStepDemo || allDone}
+          className={cn(cueStep && "animate-cue-ring motion-reduce:animate-none")}
         >
-          Step demo
+          {nextStepLabel(demoCompleted)}
         </Button>
         <Button variant="outline" onClick={() => setOpen(true)}>
           Actions <kbd className="font-mono text-xs text-muted-foreground">⌘K</kbd>
@@ -133,12 +153,31 @@ export function TopBar({
       </div>
       <div aria-live="polite" className="absolute right-4 top-16 max-w-sm">
         {caption && (
-          <p className="surface-float flex items-start gap-2 px-3 py-2 text-xs text-muted-foreground">
-            <span>{caption}</span>
-            <button type="button" onClick={onHideGuide} className="shrink-0 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring">
-              Hide
-            </button>
-          </p>
+          <div className="surface-float px-3 py-2 text-xs text-muted-foreground">
+            <p className="flex items-start gap-2">
+              <span>{caption}</span>
+              <button type="button" onClick={onHideGuide} className="shrink-0 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring">
+                Hide
+              </button>
+            </p>
+            {explainer && (
+              <>
+                <button
+                  type="button"
+                  aria-expanded={explainOpen}
+                  aria-controls="stage-explainer"
+                  onClick={() => setExplainedFor(explainOpen ? null : explainKey)}
+                  className="mt-1 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  What&apos;s this?
+                </button>
+                <div id="stage-explainer" hidden={!explainOpen} className="mt-1 space-y-1">
+                  <p>{explainer.what}</p>
+                  <p>{explainer.why}</p>
+                </div>
+              </>
+            )}
+          </div>
         )}
       </div>
       {hasMessage ? (
