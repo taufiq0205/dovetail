@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { DND_MIME, encodeDragPayload } from "@/components/canvas/dnd";
 import type { OrganMetadata } from "@/lib/types";
+import { ORGAN_LIBRARY_GUIDE } from "@/lib/guide";
 import { OrganLibrary } from "./organ-library";
 
 const organ: OrganMetadata = {
@@ -40,5 +41,12 @@ describe("OrganLibrary", () => {
 
     fireEvent.dragStart(screen.getByLabelText("Node type Combiner"), { dataTransfer });
     expect(data.get(DND_MIME)).toBe(encodeDragPayload({ kind: "Combiner" }));
+  });
+});
+describe("OrganLibrary description", () => {
+  afterEach(cleanup);
+  it("explains what the library is", () => {
+    render(<OrganLibrary organs={[]} />);
+    expect(screen.getByText(ORGAN_LIBRARY_GUIDE)).toBeInTheDocument();
   });
 });

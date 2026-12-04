@@ -18,6 +18,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { EVENT_LOG_GUIDE } from "@/lib/guide";
 import { stateColors, theme } from "@/lib/theme";
 import { useGraphStore } from "@/lib/store";
 import type { Comparison, Distillation, Examples, Repair, RunComparisonRow, RunEvent } from "@/lib/types";
@@ -71,6 +72,7 @@ export function EventLog({ events }: { events: RunEvent[] }) {
       <CardHeader>
         <CardTitle>Event log</CardTitle>
         <CardDescription>{events.length} events</CardDescription>
+        <CardDescription className="text-xs">{EVENT_LOG_GUIDE}</CardDescription>
       </CardHeader>
       <CardContent className="min-h-0 flex-1">
         {events.length === 0 ? (

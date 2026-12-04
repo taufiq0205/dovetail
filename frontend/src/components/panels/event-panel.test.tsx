@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { useGraphStore } from "@/lib/store";
 import type { Comparison, Examples, RunEvent } from "@/lib/types";
+import { EVENT_LOG_GUIDE } from "@/lib/guide";
 import { EventLog, RunComparison } from "./event-panel";
 
 const comparison: Comparison = {
@@ -42,6 +43,11 @@ const events: RunEvent[] = [
 const row = (stage: string) => document.querySelector(`tr[data-stage="${stage}"]`)!;
 
 describe("EventLog and RunComparison", () => {
+  it("shows the description and keeps the event count", () => {
+    render(<EventLog events={events} />);
+    expect(screen.getByText(EVENT_LOG_GUIDE)).toBeInTheDocument();
+    expect(screen.getByText(`${events.length} events`)).toBeInTheDocument();
+  });
   it("renders comparison rows with numeric values as text (R15.2, R15.3, R15.4)", () => {
     render(<><EventLog events={events} /><RunComparison comparison={comparison} /></>);
     expect(row("baseline")).toHaveTextContent(/rev-1\s*0\.9333\s*4\.6\s*30/);

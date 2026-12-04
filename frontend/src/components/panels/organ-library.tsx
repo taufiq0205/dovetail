@@ -9,6 +9,7 @@ import {
 } from "@/components/canvas/dnd";
 import { StatusBadge } from "@/components/canvas/status-badge";
 import { Separator } from "@/components/ui/separator";
+import { ORGAN_LIBRARY_GUIDE } from "@/lib/guide";
 import type { NodeKind, OrganMetadata, PortType } from "@/lib/types";
 
 export const NODE_TYPES: { kind: NodeKind; label: string }[] = [
@@ -105,7 +106,10 @@ export function OrganLibrary({
 
   return (
     <div className="flex flex-col gap-4 p-3">
-      <h2 className="text-sm font-medium">Organ library</h2>
+      <div className="flex flex-col gap-1">
+        <h2 className="text-sm font-medium">Organ library</h2>
+        <p className="text-xs text-muted-foreground">{ORGAN_LIBRARY_GUIDE}</p>
+      </div>
 
       <Section title="Node types">
         <ul className="flex flex-col gap-1.5">

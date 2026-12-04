@@ -2,6 +2,7 @@ import userEvent from "@testing-library/user-event";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Comparison, VitalSigns } from "@/lib/types";
+import { recoveryGuide } from "@/lib/guide";
 import { RecoveryCard } from "./recovery-card";
 
 const vitals: VitalSigns = {
@@ -196,9 +197,17 @@ describe("RecoveryCard expanded layout (bug condition)", () => {
     ].forEach((text) => expect(list.getByText(text)).toBeInTheDocument());
   });
 
-  it("sizes the sparkline to the expanded inner width, not 296 (2.4)", async () => {
+  it("sizes the sparkline to its container with CSS, not a measured pixel width (2.4)", async () => {
     await renderExpanded();
     const svg = screen.getByRole("img", { name: "Primary metric by stage" }).querySelector("svg")!;
-    expect(svg.getAttribute("width")).toBe("456"); // 480px card - 2 * 12px padding
+    expect(svg.closest(".recharts-wrapper")).toHaveStyle({ width: "100%" });
+  });
+  it("describes the card with the run's recovery target, not a hardcoded one", () => {
+    const { rerender } = render(<RecoveryCard comparison={comparison} vitalSigns={vitals} />);
+    expect(screen.getByText(recoveryGuide(0.7))).toHaveTextContent("70% target");
+    rerender(<RecoveryCard comparison={{ ...comparison, recovery_threshold: 0.85 }} vitalSigns={vitals} />);
+    expect(screen.getByText(recoveryGuide(0.85))).toHaveTextContent("85% target");
+    rerender(<RecoveryCard comparison={null} vitalSigns={null} />);
+    expect(screen.getByText(recoveryGuide(null))).not.toHaveTextContent("target");
   });
 });

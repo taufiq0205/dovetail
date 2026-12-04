@@ -7,6 +7,7 @@ import {
   type OnNodesChange,
 } from "@xyflow/react";
 import { create } from "zustand";
+import { layoutSpec } from "./graph-spec";
 
 import type {
   Comparison,
@@ -49,6 +50,8 @@ interface GraphStore {
   vitalSigns: VitalSigns | null;
   comparison: Comparison | null;
   demoCompleted: string[];
+  /** First-run guide hidden by the user; kept in memory only. */
+  guideDismissed: boolean;
   examples: Examples | null;
   events: RunEvent[];
   connection: ConnectionStatus;
@@ -69,6 +72,7 @@ interface GraphStore {
   setVitalSigns: (vitals: VitalSigns | null) => void;
   setComparison: (comparison: Comparison | null) => void;
   setDemoCompleted: (steps: string[]) => void;
+  setGuideDismissed: (dismissed: boolean) => void;
   setExamples: (examples: Examples | null) => void;
   appendEvent: (event: RunEvent) => void;
   /** Apply one Event_Stream event: log it and update states, ids and vitals it carries. */
@@ -78,7 +82,6 @@ interface GraphStore {
   selectNode: (nodeId: string | null) => void;
 }
 
-const COLUMN_WIDTH = 240;
 const NODE_STATES: readonly NodeState[] = ["Idle", "Running", "Healthy", "Degraded", "Failed", "Recovering"];
 const isNodeState = (v: unknown): v is NodeState => NODE_STATES.includes(v as NodeState);
 const str = (v: unknown) => (typeof v === "string" && v ? v : null);
@@ -165,6 +168,7 @@ export const useGraphStore = create<GraphStore>()((set) => ({
   vitalSigns: null,
   comparison: null,
   demoCompleted: [],
+  guideDismissed: false,
   examples: null,
   events: [],
   connection: "connecting",
@@ -182,13 +186,14 @@ export const useGraphStore = create<GraphStore>()((set) => ({
   loadRevision: ({ revision_id, spec }) =>
     set((s) => {
       const previous = new Map(s.nodes.map((n) => [n.id, n]));
+      const layout = layoutSpec(spec);
       return {
         displayedRevisionId: revision_id,
         highlights: { nodeIds: [], edgeIds: [] },
-        nodes: spec.nodes.map((contract, i) => ({
+        nodes: spec.nodes.map((contract) => ({
           id: contract.node_id,
           type: contract.kind,
-          position: previous.get(contract.node_id)?.position ?? { x: i * COLUMN_WIDTH, y: 0 },
+          position: previous.get(contract.node_id)?.position ?? layout.get(contract.node_id)!,
           data: {
             contract,
             modelFamily: previous.get(contract.node_id)?.data.modelFamily,
@@ -217,6 +222,7 @@ export const useGraphStore = create<GraphStore>()((set) => ({
   setVitalSigns: (vitalSigns) => set({ vitalSigns }),
   setComparison: (comparison) => set({ comparison }),
   setDemoCompleted: (demoCompleted) => set({ demoCompleted }),
+  setGuideDismissed: (guideDismissed) => set({ guideDismissed }),
   setExamples: (examples) => set({ examples }),
   appendEvent: (event) => set((s) => ({ events: [...s.events, event] })),
   applyRunEvent: (event) => set((s) => runEventPatch(s, event)),

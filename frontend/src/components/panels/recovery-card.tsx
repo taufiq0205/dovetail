@@ -1,10 +1,11 @@
 "use client";
 
 import { cn } from "cn";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Area, AreaChart } from "recharts";
 import { RunComparison, STAGES, formatMetric } from "@/components/panels/event-panel";
 import { Button } from "@/components/ui/button";
+import { recoveryGuide } from "@/lib/guide";
 import { theme } from "@/lib/theme";
 import type { Comparison, VitalSigns } from "@/lib/types";
 
@@ -69,21 +70,6 @@ export function RecoveryCard({
   vitalSigns: VitalSigns | null;
 }) {
   const [expanded, setExpanded] = useState(false);
-  const sparkRef = useRef<HTMLDivElement>(null);
-  // Fallbacks match card width minus padding when layout can't be measured (jsdom, SSR).
-  const [measured, setMeasured] = useState<number | null>(null);
-  const sparkWidth = measured ?? (expanded ? 456 : 296);
-  const hasPoints = recoverySummary(comparison).points.length > 0;
-  useEffect(() => {
-    const el = sparkRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(([entry]) => {
-      const w = Math.floor(entry.contentRect.width);
-      if (w > 0) setMeasured(w);
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [hasPoints]);
   const { points, delta } = recoverySummary(comparison);
   const metricOf = new Map(points.map((p) => [p.stage, p.metric]));
   const latestStage = points.at(-1)?.stage;
@@ -111,10 +97,11 @@ export function RecoveryCard({
           </Button>
         </div>
       </div>
+      <p className="mt-1 text-xs text-muted-foreground">{recoveryGuide(comparison?.recovery_threshold)}</p>
       {points.length > 0 ? (
         <div className="mt-2">
-          <div ref={sparkRef} role="img" aria-label="Primary metric by stage">
-            <AreaChart width={sparkWidth} height={40} data={points} margin={{ top: 2, right: 2, bottom: 2, left: 2 }}>
+          <div role="img" aria-label="Primary metric by stage">
+            <AreaChart responsive style={{ width: "100%", height: 40 }} data={points} margin={{ top: 2, right: 2, bottom: 2, left: 2 }}>
               <Area
                 type="monotone"
                 dataKey="metric"
