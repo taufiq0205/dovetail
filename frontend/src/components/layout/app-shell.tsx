@@ -15,6 +15,8 @@ interface AppShellProps {
   recovery: ReactNode;
   /** Floating dataset panel; replaces the library/history panel while present. */
   datasetPanel?: ReactNode;
+  /** Presenter notes strip; docked bottom center between the zoom controls and the Recovery card. */
+  presenterNotes?: ReactNode;
 }
 
 type Tool = "library" | "history" | null;
@@ -41,7 +43,7 @@ function ToolButton({ label, hint, icon: Icon, active, onClick }: { label: strin
 }
 
 /** Full-viewport canvas with floating chrome. */
-export function AppShell({ topBar, organLibrary, canvas, inspector, eventLog, recovery, datasetPanel }: AppShellProps) {
+export function AppShell({ topBar, organLibrary, canvas, inspector, eventLog, recovery, datasetPanel, presenterNotes }: AppShellProps) {
   const [tool, setTool] = useState<Tool>(null);
   const { fitView } = useReactFlow();
   const toggle = (t: Exclude<Tool, null>) => setTool((cur) => (cur === t ? null : t));
@@ -67,6 +69,11 @@ export function AppShell({ topBar, organLibrary, canvas, inspector, eventLog, re
           className="surface-float absolute left-16 top-1/2 max-h-[70vh] w-72 -translate-y-1/2 overflow-y-auto animate-in fade-in slide-in-from-left-2 duration-200"
         >
           {tool === "library" ? organLibrary : eventLog}
+        </div>
+      )}
+      {presenterNotes && (
+        <div data-region="presenter-notes" className="absolute bottom-4 left-1/2 w-[max(18rem,min(44rem,calc(100vw-40rem)))] -translate-x-1/2">
+          {presenterNotes}
         </div>
       )}
       <div className="pointer-events-none absolute bottom-4 right-4 top-16 flex flex-col items-end justify-end gap-4">
