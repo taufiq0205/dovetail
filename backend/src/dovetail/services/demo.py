@@ -1,4 +1,5 @@
 """DemoRunner: baseline -> failure -> fallback -> transplant -> reconstruction (R19.1, R19.3, R19.4)."""
+import os
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -263,11 +264,30 @@ class DemoRunner:
                   (s.baseline_run_id, s.degraded_run_id, s.reconstructed_run_id)]
         gap = gap_recovery(*scores)  # R14.5
         self._check("reconstruction", gap is not None, scores[0] - scores[1], 0.0)  # R14.6
+        if os.environ.get("DOVETAIL_DISTILLATION_COMPARE") == "1":
+            self._compare_distillation(trainer, node, degraded_spec, out, scores[2])
         return StepResult("reconstruction", new_id, scores[2], {
             "gap_recovery": gap, "agreement": out.agreement,
             "majority_agreement": out.majority_agreement,
             "meets_recovery_threshold": gap >= scenario.config.recovery_threshold},
             result.vital_signs.completed_predictions)
+
+    def _compare_distillation(self, trainer: ReconstructionTrainer, node, degraded_spec,
+                              soft, soft_metric: float) -> None:
+        """Train the hard-label student on the same partition and score both (R10.1, R10.2)."""
+        s, scenario = self._s, self._s.scenario
+        hard = trainer.reconstruct(node.organ_id, node.organ_version, scenario, hard_labels=True)
+        spec = degraded_spec.model_copy(update={"nodes": [
+            n.model_copy(update={"organ_id": hard.organ_id, "organ_version": hard.organ_version})
+            if n.node_id == FAILED_NODE else n for n in degraded_spec.nodes]})
+        revision_id = s.revisions.add(spec)
+        run_id = f"run-{len(s.run_results) + 1:04d}"
+        result = s.executor.run(GraphRevision(revision_id=revision_id, spec=spec), scenario,
+                                "test", run_id, s.bus)
+        s.run_results[run_id] = result
+        s.distillation = {
+            "soft": {"agreement": soft.agreement, "macro_f1": soft_metric},
+            "hard": {"agreement": hard.agreement, "macro_f1": self._metric(result)}}
 
     # -- helpers --------------------------------------------------------------------------
 
