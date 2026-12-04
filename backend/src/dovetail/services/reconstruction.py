@@ -112,7 +112,7 @@ class ReconstructionTrainer:
 
         X, y, weight, mode = build_training_set(
             train, failed.feature_schema, failed.class_ordering)
-        forest = RandomForestClassifier(random_state=cfg.random_seed, n_jobs=-1)
+        forest = RandomForestClassifier(random_state=cfg.random_seed, n_jobs=1)  # n_jobs>1 reorders float sums, breaking replay equality
         forest.fit(X, y, sample_weight=weight)
         student = StudentEstimator(forest, failed.class_ordering)
         self._step("train", failed, {"distillation": mode, "examples": len(y)})

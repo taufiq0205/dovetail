@@ -3,7 +3,11 @@ import type {
   Comparison,
   DemoCheckFailure,
   DemoRunResult,
+  DemoStepOutcome,
+  DemoStepResponse,
+  DemoStepFailure,
   DemoStepResult,
+  Examples,
   GraphRevision,
   GraphSpec,
   IncompatibleDetail,
@@ -130,3 +134,12 @@ export async function runDemo(): Promise<DemoRunResult> {
   throw new ApiError(res.status, body);
 }
 export const resetDemo = () => json<{ active_revision_id: string }>("/demo/reset", post());
+/** 409 (sequence complete or failed check) becomes `{ ok: false, failure }`. */
+export async function stepDemo(): Promise<DemoStepOutcome> {
+  const res = await send("/demo/step", post());
+  const body: unknown = await res.json().catch(() => null);
+  if (res.ok) return { ok: true, result: body as DemoStepResponse };
+  if (res.status === 409) return { ok: false, failure: body as DemoStepFailure };
+  throw new ApiError(res.status, body);
+}
+export const getExamples = () => json<Examples>("/comparison/examples");

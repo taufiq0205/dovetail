@@ -6,7 +6,8 @@ import { CommandPalette, type PaletteAction } from "@/components/panels/command-
 import { NODE_TYPES } from "@/components/panels/organ-library";
 import { Button } from "@/components/ui/button";
 import type { ConnectionStatus } from "@/lib/store";
-import type { NodeKind, SchemaViolation, ValidationError } from "@/lib/types";
+import type { DemoStepName, NodeKind, SchemaViolation, ValidationError } from "@/lib/types";
+const DEMO_STAGES: DemoStepName[] = ["baseline", "failure", "fallback", "transplant", "reconstruction"];
 
 const PLACEHOLDER = "—";
 
@@ -29,6 +30,10 @@ export interface TopBarProps {
   onAddNode: (kind: NodeKind) => void;
   /** True while POST /demo/run is in flight. */
   demoRunning?: boolean;
+  /** Stages finished so far (store.demoCompleted). */
+  demoCompleted?: string[];
+  /** Advance the demo by one stage. */
+  onStepDemo?: () => void;
   pending: boolean;
   validationErrors?: (ValidationError | SchemaViolation)[];
   requestError?: string | null;
@@ -47,6 +52,8 @@ export function TopBar({
   onResetDemo,
   onAddNode,
   demoRunning = false,
+  demoCompleted = [],
+  onStepDemo,
   pending,
   validationErrors = [],
   requestError = null,
@@ -83,6 +90,28 @@ export function TopBar({
         <LiveDot status={connection} />
       </div>
       <div className="absolute right-4 top-4 flex gap-2">
+        <div role="group" aria-label="Demo stages" className="surface-float flex items-center gap-1 px-2">
+          {DEMO_STAGES.map((s) => {
+            const done = demoCompleted.includes(s);
+            return (
+              <span
+                key={s}
+                role="img"
+                title={s}
+                aria-label={`${s}: ${done ? "done" : "pending"}`}
+                data-done={done}
+                className={cn("size-2 rounded-full", done ? "bg-state-healthy" : "bg-muted-foreground/30")}
+              />
+            );
+          })}
+        </div>
+        <Button
+          variant="outline"
+          onClick={onStepDemo}
+          disabled={pending || !onStepDemo || DEMO_STAGES.every((s) => demoCompleted.includes(s))}
+        >
+          Step demo
+        </Button>
         <Button variant="outline" onClick={() => setOpen(true)}>
           Actions <kbd className="font-mono text-xs text-muted-foreground">⌘K</kbd>
         </Button>

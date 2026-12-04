@@ -95,6 +95,22 @@ export type DemoRunResult =
   | { ok: true; steps: DemoStepResult[] }
   | { ok: false; failure: DemoCheckFailure };
 
+/** 200 body of POST /demo/step. */
+export interface DemoStepResponse {
+  step: DemoStepName;
+  revision_id: string;
+  primary_metric: number | null;
+  completed_predictions: number;
+  next_step: DemoStepName | null;
+}
+
+/** 409 body of POST /demo/step: a failed check, or just `detail` when the sequence is complete. */
+export type DemoStepFailure = Pick<DemoCheckFailure, "detail"> & Partial<DemoCheckFailure>;
+
+export type DemoStepOutcome =
+  | { ok: true; result: DemoStepResponse }
+  | { ok: false; failure: DemoStepFailure };
+
 export interface RunEvent {
   event_type: EventType;
   revision_id: string;
@@ -140,8 +156,22 @@ export interface RunComparisonRow {
   completed_predictions: number;
 }
 
+/** One repair path in GET /comparison; time and timestamps are null on manual flows. */
+export interface Repair {
+  stage: string;
+  started_from_revision_id: string | null;
+  evaluated_rows: number;
+  failure_injected_at: string | null;
+  recovered_at: string | null;
+  time_to_recover_s: number | null;
+  includes_transplant: boolean;
+}
+
 export interface Comparison {
   rows: RunComparisonRow[];
+  test_rows: number;
+  recovery_threshold: number;
+  repairs: Repair[];
   majority_class_baseline: number;
   beats_majority: boolean | null;
   /** Reconstruction fields; null until a student is reconstructed / the three runs exist. */
@@ -270,4 +300,23 @@ export interface ReconstructionActivation {
   revision_id: string;
   organ_id: string;
   organ_version: number;
+}
+
+/** GET /comparison/examples: held-out archive rows chosen by fixed rules. */
+export interface Examples {
+  seed: number;
+  holdout_fraction: number;
+  holdout_rows: number;
+  student: { organ_id: string; version: number };
+  failed: { organ_id: string; version: number };
+  class_order: string[];
+  examples: {
+    rule: "confident_agreement" | "uncertain" | "disagreement";
+    row_index: number;
+    recorded_class: string;
+    student_class: string;
+    original_proba: number[];
+    student_proba: number[];
+  }[];
+  missing_rules: string[];
 }

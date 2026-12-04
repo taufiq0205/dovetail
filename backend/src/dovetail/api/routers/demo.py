@@ -8,7 +8,13 @@ from fastapi.responses import JSONResponse
 
 from dovetail.api.state import AppState, get_state
 from dovetail.domain.events import make_event
-from dovetail.services.demo import DemoCheckFailure, DemoRunner, StepResult
+from dovetail.services.demo import (
+    DemoCheckFailure,
+    DemoRunner,
+    DemoSequenceComplete,
+    StepResult,
+    next_stage,
+)
 
 log = logging.getLogger(__name__)
 router = APIRouter()
@@ -19,22 +25,43 @@ def _step_dict(r: StepResult) -> dict:
     return {"step": r.step, "revision_id": r.revision_id, "primary_metric": r.primary_metric}
 
 
+def _emit_step(state: AppState, r: StepResult) -> None:
+    """Runs in the worker thread; the bus is thread-safe. One event per completed stage."""
+    state.bus(make_event("demo_step", r.revision_id, None, [],
+                         {**_step_dict(r), "detail": r.detail}))
+
+
+def _check_failed(state: AppState, exc: DemoCheckFailure) -> JSONResponse:
+    body = {"step": exc.step, "measured": exc.measured, "threshold": exc.threshold}
+    state.bus(make_event("demo_check_failed", state.active_revision_id or "", None, [], body))
+    log.warning("demo check failed", extra=body)
+    return JSONResponse({"detail": str(exc), **body}, status_code=409)
+
+
 @router.post("/demo/run")
 async def run_demo(state: State):
-    def on_step(r: StepResult) -> None:  # runs in the worker thread; the bus is thread-safe
-        state.bus(make_event("demo_step", r.revision_id, None, [],
-                             {**_step_dict(r), "detail": r.detail}))
-
     async with state.run_lock:  # shares the one-run-at-a-time lock with POST /runs
         try:
-            results = await run_in_threadpool(DemoRunner(state, on_step).run)
+            results = await run_in_threadpool(
+                DemoRunner(state, lambda r: _emit_step(state, r)).run)
         except DemoCheckFailure as exc:
-            body = {"step": exc.step, "measured": exc.measured, "threshold": exc.threshold}
-            state.bus(make_event("demo_check_failed", state.active_revision_id or "", None, [],
-                                 body))
-            log.warning("demo check failed", extra=body)
-            return JSONResponse({"detail": str(exc), **body}, status_code=409)
+            return _check_failed(state, exc)
     return {"steps": [_step_dict(r) for r in results]}
+
+
+@router.post("/demo/step")
+async def step_demo(state: State):
+    async with state.run_lock:  # whole body, so the complete-check and the run cannot race
+        try:
+            r = await run_in_threadpool(DemoRunner(state, lambda r: _emit_step(state, r)).step)
+        except DemoSequenceComplete:
+            return JSONResponse(
+                {"detail": "Demo sequence complete; POST /demo/reset to replay"},
+                status_code=409)
+        except DemoCheckFailure as exc:
+            return _check_failed(state, exc)
+        return {**_step_dict(r), "completed_predictions": r.completed_predictions,
+                "next_step": next_stage(state.demo_completed)}
 
 
 @router.post("/demo/reset")
