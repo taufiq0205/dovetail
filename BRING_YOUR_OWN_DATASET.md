@@ -4,19 +4,53 @@ Run the Dovetail demo on your own CSV instead of Dry Bean. Time: about 10 minute
 
 Everything below was tested on the wine dataset (178 rows, 13 features, 3 classes) and a synthetic one (2,000 rows, 5 classes).
 
-## 1. Check your CSV
+## 1. Prepare your CSV
+
+Your file must meet this checklist:
 
 - One header row, one row per example.
 - One label column (text or numbers both work, any number of classes).
 - Every other column you use as a feature is a number. No text, no empty cells.
 - At least a few hundred rows. The CSV is cut into four parts (train 50%, validation 10%, test 20%, history 20%). The smallest file verified to work has 178 rows.
 
+**Not sure it does?** Save this as `prep.py` next to your raw file, edit the three names on the first line, and run `python3 prep.py` (needs pandas). It cleans the file and prints the two config lines you need in step 3.
+
+```python
+import json, re
+import pandas as pd
+
+RAW, LABEL, OUT = "raw.csv", "Kind", "my_data.csv"   # <- edit these three
+
+df = pd.read_csv(RAW)
+df.columns = [re.sub(r"\W+", "_", c.strip()) for c in df.columns]  # no spaces or symbols
+label = re.sub(r"\W+", "_", LABEL.strip())
+df = df.dropna(subset=[label])                                     # every row needs a label
+X = df.drop(columns=[label])
+text = X.select_dtypes(exclude="number").columns
+X = pd.get_dummies(X, columns=list(text), dummy_na=False, dtype=float)  # text -> 0/1 columns
+X = X.fillna(X.median())                                           # empty numbers -> median
+out = pd.concat([X, df[label]], axis=1)
+out.to_csv(OUT, index=False)
+
+print(f"{len(out)} rows, {X.shape[1]} features")
+print(out[label].value_counts().to_string())
+if len(out) < 178: print("WARNING: fewer than 178 rows; the demo may fail")
+if out[label].value_counts().min() < 10: print("WARNING: a class has under 10 rows")
+print("Paste into scenario_config.json:")
+print(f'"label_column": {json.dumps(label)},')
+print(f'"feature_columns": {json.dumps(list(X.columns))},')
+```
+
+What it does, in order: renames columns to plain names, drops rows with no label, turns text columns into 0/1 columns, fills empty numbers with the column median, and saves `my_data.csv`. It was run on a messy sample (text columns, empty cells, a column named `Size cm`). I have not run it through the demo itself.
+
+Then use `my_data.csv` as the file in step 2. The column names in step 3 are the ones the script printed, not your original ones.
+
 ## 2. Copy the scenario folder
 
 ```sh
 mkdir -p ~/my-data
 cp -r data/scenario ~/my-data/scenario
-cp /path/to/your.csv ~/my-data/scenario/my_data.csv
+cp /path/to/my_data.csv ~/my-data/scenario/my_data.csv
 rm ~/my-data/scenario/dry_bean.csv
 ```
 
