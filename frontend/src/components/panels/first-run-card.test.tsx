@@ -5,7 +5,7 @@ import { DEMO_STAGES, stageCaption } from "@/lib/guide";
 import { FirstRunCard, type FirstRunCardProps } from "./first-run-card";
 
 const props: FirstRunCardProps = {
-  hasGraph: false,
+  started: false,
   dismissed: false,
   pending: false,
   onStepDemo: () => {},
@@ -14,12 +14,14 @@ const props: FirstRunCardProps = {
 };
 
 describe("FirstRunCard", () => {
-  it("is shown only without a graph", () => {
+  it("is hidden once the demo has started", () => {
     const { rerender } = render(<FirstRunCard {...props} />);
     expect(screen.getByRole("heading", { name: "Break a model. Watch the system recover." })).toBeInTheDocument();
-    rerender(<FirstRunCard {...props} hasGraph />);
+    rerender(<FirstRunCard {...props} started />);
     expect(screen.queryByRole("heading")).toBeNull();
     rerender(<FirstRunCard {...props} dismissed />);
+    expect(screen.queryByRole("heading")).toBeNull();
+    rerender(<FirstRunCard {...props} presenterMode />);
     expect(screen.queryByRole("heading")).toBeNull();
   });
 
