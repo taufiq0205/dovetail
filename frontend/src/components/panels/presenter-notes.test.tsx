@@ -1,0 +1,98 @@
+import { act, render, renderHook, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { EditorPresenterNotes } from "@/components/editor";
+import { PRESENTER_NOTES } from "@/lib/guide";
+import { useGraphStore } from "@/lib/store";
+import type { Comparison } from "@/lib/types";
+import { PresenterNotes, usePresenterTimer } from "./presenter-notes";
+
+const comparison = (rows: [string, number | null][]) =>
+  ({ rows: rows.map(([stage, primary_metric]) => ({ stage, revision_id: "r", primary_metric })) }) as unknown as Comparison;
+
+describe("PresenterNotes", () => {
+  it("is collapsed by default and expands with aria wiring", async () => {
+    render(<PresenterNotes demoCompleted={[]} comparison={null} />);
+    const btn = screen.getByRole("button", { name: "Show notes" });
+    expect(btn).toHaveAttribute("aria-expanded", "false");
+    expect(btn).toHaveAttribute("aria-controls", "presenter-notes-body");
+    expect(screen.getByRole("region", { name: "Presenter notes" })).toHaveTextContent("Space: Next: Baseline");
+    await userEvent.click(btn);
+    expect(screen.getByRole("button", { name: "Hide notes" })).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("shows current and next talking points", async () => {
+    render(<PresenterNotes demoCompleted={["baseline", "failure"]} comparison={null} />);
+    await userEvent.click(screen.getByRole("button", { name: "Show notes" }));
+    expect(screen.getByText(PRESENTER_NOTES.failure, { exact: false })).toBeInTheDocument();
+    expect(screen.getByText(PRESENTER_NOTES.fallback, { exact: false })).toBeInTheDocument();
+    expect(screen.queryByText(PRESENTER_NOTES.baseline, { exact: false })).toBeNull();
+  });
+
+  it("shows only available scores with four decimals", async () => {
+    render(<PresenterNotes demoCompleted={["baseline"]} comparison={comparison([["baseline", 0.91234], ["degraded", null]])} />);
+    await userEvent.click(screen.getByRole("button", { name: "Show notes" }));
+    const scores = screen.getByLabelText("Live scores");
+    expect(scores).toHaveTextContent("Baseline0.9123");
+    expect(scores).not.toHaveTextContent("Degraded");
+  });
+
+  it("has no next stage after the last one", () => {
+    render(<PresenterNotes demoCompleted={["baseline", "failure", "fallback", "transplant", "reconstruction"]} comparison={null} />);
+    expect(screen.getByRole("region")).toHaveTextContent("Demo finished");
+  });
+});
+
+describe("usePresenterTimer", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+  const tick = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
+
+  it("starts at the first stage, stops at the last, resets on reset", () => {
+    const { result, rerender } = renderHook(({ n }) => usePresenterTimer(n, 5), { initialProps: { n: 0 } });
+    tick(5000);
+    expect(result.current).toBe(0);
+    rerender({ n: 1 });
+    tick(3000);
+    expect(result.current).toBe(3);
+    rerender({ n: 5 });
+    tick(10000);
+    expect(result.current).toBe(3);
+    expect(vi.getTimerCount()).toBe(0);
+    rerender({ n: 0 });
+    expect(result.current).toBe(0);
+  });
+
+  it("clears its interval on unmount", () => {
+    const { unmount } = renderHook(() => usePresenterTimer(1, 5));
+    expect(vi.getTimerCount()).toBe(1);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe("timer display", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+  it("turns to the warning color past 2:00", () => {
+    render(<PresenterNotes demoCompleted={["baseline"]} comparison={null} />);
+    const timer = screen.getByRole("timer");
+    expect(timer).toHaveTextContent("00:00 / 02:00");
+    expect(timer).not.toHaveClass("text-state-degraded");
+    act(() => void vi.advanceTimersByTime(121_000));
+    expect(timer).toHaveTextContent("02:01 / 02:00");
+    expect(timer).toHaveClass("text-state-degraded");
+  });
+});
+
+describe("EditorPresenterNotes", () => {
+  it("renders nothing while presenter mode is off, and the strip when on", () => {
+    useGraphStore.setState({ presenterMode: false });
+    const { rerender } = render(<EditorPresenterNotes />);
+    expect(screen.queryByRole("region", { name: "Presenter notes" })).toBeNull();
+    act(() => useGraphStore.getState().setPresenterMode(true));
+    rerender(<EditorPresenterNotes />);
+    expect(screen.getByRole("region", { name: "Presenter notes" })).toBeInTheDocument();
+    act(() => useGraphStore.getState().setPresenterMode(false));
+  });
+});

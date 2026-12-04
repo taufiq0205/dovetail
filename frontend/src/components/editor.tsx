@@ -14,6 +14,7 @@ import { TransplantControls } from "@/components/panels/transplant-controls";
 import { OrganLibrary } from "@/components/panels/organ-library";
 import { DatasetPanel } from "@/components/panels/dataset-panel";
 import { FirstRunCard } from "@/components/panels/first-run-card";
+import { PresenterNotes } from "@/components/panels/presenter-notes";
 import { TopBar } from "@/components/panels/top-bar";
 import { useEventStream } from "@/hooks/use-event-stream";
 import { useGraphActions } from "@/hooks/use-graph-actions";
@@ -52,6 +53,8 @@ function EditorTopBar({ onOpenDatasets }: { onOpenDatasets: () => void }) {
   const hasGraph = useGraphStore((s) => s.nodes.length > 0);
   const guideDismissed = useGraphStore((s) => s.guideDismissed);
   const setGuideDismissed = useGraphStore((s) => s.setGuideDismissed);
+  const presenterMode = useGraphStore((s) => s.presenterMode);
+  const setPresenterMode = useGraphStore((s) => s.setPresenterMode);
   const { submit, activate, run, rollback, demoRun, demoReset, demoStep, demoRunning, validationErrors, requestError, pending } = useGraphActions();
 
   // Top_Bar has no Activate button and Run needs an Active_Revision, so Submit activates on success.
@@ -120,6 +123,8 @@ function EditorTopBar({ onOpenDatasets }: { onOpenDatasets: () => void }) {
       onHideGuide={() => setGuideDismissed(true)}
       onShowGuide={() => setGuideDismissed(false)}
       guideDismissed={guideDismissed}
+      presenterMode={presenterMode}
+      onTogglePresenter={() => setPresenterMode(!presenterMode)}
       pending={pending}
       validationErrors={validationErrors}
       requestError={requestError}
@@ -175,6 +180,13 @@ function EditorRecovery() {
   return <RecoveryCard comparison={comparison} vitalSigns={vitalSigns} />;
 }
 
+export function EditorPresenterNotes() {
+  const presenterMode = useGraphStore((s) => s.presenterMode);
+  const demoCompleted = useGraphStore((s) => s.demoCompleted);
+  const comparison = useGraphStore((s) => s.comparison);
+  return presenterMode ? <PresenterNotes demoCompleted={demoCompleted} comparison={comparison} /> : null;
+}
+
 /** The Editor page: all panels bound to the graph store and the Event_Stream (R18.1, R18.2, R16.3). */
 export function Editor() {
   const [organs, setOrgans] = useState<OrganMetadata[]>([]);
@@ -220,6 +232,7 @@ export function Editor() {
         inspector={<EditorInspector organs={organs} candidate={candidate} onTrained={onTrained} />}
         eventLog={<EditorEventLog />}
         recovery={<EditorRecovery />}
+        presenterNotes={<EditorPresenterNotes />}
         datasetPanel={datasetOpen ? <DatasetPanel onClose={() => setDatasetOpen(false)} onChanged={onDatasetChanged} /> : null}
       />
     </ReactFlowProvider>
