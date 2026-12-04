@@ -10,7 +10,7 @@ The digits dataset is expected to be recorded as `stopped` in every Run: it has 
 
 ## Tasks
 
-- [ ] 1. Benchmark CLI and its tests (branch `feat/benchmark-cli`)
+- [x] 1. Benchmark CLI and its tests (branch `feat/benchmark-cli`)
   - [x] 1.1 Create `backend/src/dovetail/benchmark/__init__.py` and `benchmark/datasets.py`
     - Define `LABEL = "label"`, the frozen `BenchmarkDataset` dataclass, `DATASETS` (`dry_bean`, `wine`, `breast_cancer`, `digits`) and `DEFAULT_SEEDS = tuple(range(10))`
     - sklearn loaders call `load_*(as_frame=True).frame` and rename the target column to `LABEL`; no network access
@@ -76,7 +76,7 @@ The digits dataset is expected to be recorded as `stopped` in every Run: it has 
     - Tag: `Feature: portfolio-launch, Property 5`
     - **Validates: Requirements 5.1**
 
-  - [-] 1.11 Checkpoint: benchmark branch ready
+  - [x] 1.11 Checkpoint: benchmark branch ready
     - Run `cd backend && uv run pytest tests/test_benchmark_*.py`, then the full `uv run pytest`
     - Confirm `git status` shows only `benchmark/`, the new tests, `pyproject.toml` and `uv.lock`; commit on `feat/benchmark-cli`
     - Ensure all tests pass, ask the user if questions arise. The user pushes and opens the PR.
