@@ -1,0 +1,282 @@
+{
+  "command": "dovetail-bench --out ../docs",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "versions": {
+    "python": "3.13.14",
+    "scikit_learn": "1.9.1"
+  },
+  "runs": [
+    {
+      "dataset": "dry_bean",
+      "seed": 0,
+      "status": "stopped",
+      "reason": "fallback: measured 0.9416550395626474 vs threshold 0.9416105029878235"
+    },
+    {
+      "dataset": "dry_bean",
+      "seed": 1,
+      "status": "stopped",
+      "reason": "transplant: measured 0.9419589163943198 vs threshold 0.9433770965134355"
+    },
+    {
+      "dataset": "dry_bean",
+      "seed": 2,
+      "status": "stopped",
+      "reason": "transplant: measured 0.9367329124406877 vs threshold 0.9387929567428376"
+    },
+    {
+      "dataset": "dry_bean",
+      "seed": 3,
+      "status": "stopped",
+      "reason": "fallback: measured 0.9296685006214412 vs threshold 0.9294475905613406"
+    },
+    {
+      "dataset": "dry_bean",
+      "seed": 4,
+      "status": "stopped",
+      "reason": "transplant: measured 0.9410201407044252 vs threshold 0.9413789918511564"
+    },
+    {
+      "dataset": "dry_bean",
+      "seed": 5,
+      "status": "stopped",
+      "reason": "transplant: measured 0.9344406960692874 vs threshold 0.9350847169071346"
+    },
+    {
+      "dataset": "dry_bean",
+      "seed": 6,
+      "status": "stopped",
+      "reason": "fallback: measured 0.9376997368894241 vs threshold 0.9370016899328891"
+    },
+    {
+      "dataset": "dry_bean",
+      "seed": 7,
+      "status": "stopped",
+      "reason": "transplant: measured 0.9398745759207925 vs threshold 0.9399707976582363"
+    },
+    {
+      "dataset": "dry_bean",
+      "seed": 8,
+      "status": "stopped",
+      "reason": "transplant: measured 0.931886407028626 vs threshold 0.9328665037311437"
+    },
+    {
+      "dataset": "dry_bean",
+      "seed": 9,
+      "status": "completed",
+      "metric": "macro_f1",
+      "scores": {
+        "baseline": 0.9308583229040285,
+        "degraded": 0.9298377975356827,
+        "transplant": 0.9308425318637479,
+        "reconstruction": 0.9303521191861058,
+        "gap_recovery": 0.5039773300851889
+      }
+    },
+    {
+      "dataset": "wine",
+      "seed": 0,
+      "status": "stopped",
+      "reason": "fallback: measured 0.9458333333333333 vs threshold 0.9458333333333333"
+    },
+    {
+      "dataset": "wine",
+      "seed": 1,
+      "status": "stopped",
+      "reason": "fallback: measured 1.0 vs threshold 1.0"
+    },
+    {
+      "dataset": "wine",
+      "seed": 2,
+      "status": "stopped",
+      "reason": "fallback: measured 0.9424054522093739 vs threshold 0.9424054522093739"
+    },
+    {
+      "dataset": "wine",
+      "seed": 3,
+      "status": "stopped",
+      "reason": "fallback: measured 1.0 vs threshold 1.0"
+    },
+    {
+      "dataset": "wine",
+      "seed": 4,
+      "status": "stopped",
+      "reason": "fallback: measured 0.90678955453149 vs threshold 0.90678955453149"
+    },
+    {
+      "dataset": "wine",
+      "seed": 5,
+      "status": "stopped",
+      "reason": "transplant: measured 0.9487179487179488 vs threshold 0.9487179487179488"
+    },
+    {
+      "dataset": "wine",
+      "seed": 6,
+      "status": "stopped",
+      "reason": "fallback: measured 1.0 vs threshold 1.0"
+    },
+    {
+      "dataset": "wine",
+      "seed": 7,
+      "status": "stopped",
+      "reason": "fallback: measured 0.9717813051146384 vs threshold 0.9717813051146384"
+    },
+    {
+      "dataset": "wine",
+      "seed": 8,
+      "status": "stopped",
+      "reason": "transplant: measured 0.9165826330532214 vs threshold 0.9165826330532214"
+    },
+    {
+      "dataset": "wine",
+      "seed": 9,
+      "status": "stopped",
+      "reason": "fallback: measured 0.9754062362758015 vs threshold 0.9754062362758015"
+    },
+    {
+      "dataset": "breast_cancer",
+      "seed": 0,
+      "status": "stopped",
+      "reason": "transplant: measured 0.9802631578947368 vs threshold 0.9802631578947368"
+    },
+    {
+      "dataset": "breast_cancer",
+      "seed": 1,
+      "status": "stopped",
+      "reason": "transplant: measured 0.9725675784069945 vs threshold 0.9725675784069945"
+    },
+    {
+      "dataset": "breast_cancer",
+      "seed": 2,
+      "status": "stopped",
+      "reason": "transplant: measured 0.9629870129870131 vs threshold 0.9629870129870131"
+    },
+    {
+      "dataset": "breast_cancer",
+      "seed": 3,
+      "status": "completed",
+      "metric": "macro_f1",
+      "scores": {
+        "baseline": 0.9304575163398693,
+        "degraded": 0.8921475875118259,
+        "transplant": 0.9105882352941177,
+        "reconstruction": 0.9105882352941177,
+        "gap_recovery": 0.4813542688910716
+      }
+    },
+    {
+      "dataset": "breast_cancer",
+      "seed": 4,
+      "status": "stopped",
+      "reason": "fallback: measured 0.9824507389162561 vs threshold 0.9824507389162561"
+    },
+    {
+      "dataset": "breast_cancer",
+      "seed": 5,
+      "status": "stopped",
+      "reason": "fallback: measured 0.9553676297862345 vs threshold 0.9553676297862345"
+    },
+    {
+      "dataset": "breast_cancer",
+      "seed": 6,
+      "status": "stopped",
+      "reason": "fallback: measured 0.9605263157894737 vs threshold 0.9605263157894737"
+    },
+    {
+      "dataset": "breast_cancer",
+      "seed": 7,
+      "status": "stopped",
+      "reason": "fallback: measured 0.9629870129870131 vs threshold 0.9629870129870131"
+    },
+    {
+      "dataset": "breast_cancer",
+      "seed": 8,
+      "status": "completed",
+      "metric": "macro_f1",
+      "scores": {
+        "baseline": 0.9905276277523889,
+        "degraded": 0.9715828832571666,
+        "transplant": 0.9905276277523889,
+        "reconstruction": 0.9809555629802873,
+        "gap_recovery": 0.4947377213498141
+      }
+    },
+    {
+      "dataset": "breast_cancer",
+      "seed": 9,
+      "status": "stopped",
+      "reason": "transplant: measured 0.942866688940862 vs threshold 0.942866688940862"
+    },
+    {
+      "dataset": "digits",
+      "seed": 0,
+      "status": "stopped",
+      "reason": "64 features; the limit is 60. This is a CPU-friendly limit for the demo."
+    },
+    {
+      "dataset": "digits",
+      "seed": 1,
+      "status": "stopped",
+      "reason": "64 features; the limit is 60. This is a CPU-friendly limit for the demo."
+    },
+    {
+      "dataset": "digits",
+      "seed": 2,
+      "status": "stopped",
+      "reason": "64 features; the limit is 60. This is a CPU-friendly limit for the demo."
+    },
+    {
+      "dataset": "digits",
+      "seed": 3,
+      "status": "stopped",
+      "reason": "64 features; the limit is 60. This is a CPU-friendly limit for the demo."
+    },
+    {
+      "dataset": "digits",
+      "seed": 4,
+      "status": "stopped",
+      "reason": "64 features; the limit is 60. This is a CPU-friendly limit for the demo."
+    },
+    {
+      "dataset": "digits",
+      "seed": 5,
+      "status": "stopped",
+      "reason": "64 features; the limit is 60. This is a CPU-friendly limit for the demo."
+    },
+    {
+      "dataset": "digits",
+      "seed": 6,
+      "status": "stopped",
+      "reason": "64 features; the limit is 60. This is a CPU-friendly limit for the demo."
+    },
+    {
+      "dataset": "digits",
+      "seed": 7,
+      "status": "stopped",
+      "reason": "64 features; the limit is 60. This is a CPU-friendly limit for the demo."
+    },
+    {
+      "dataset": "digits",
+      "seed": 8,
+      "status": "stopped",
+      "reason": "64 features; the limit is 60. This is a CPU-friendly limit for the demo."
+    },
+    {
+      "dataset": "digits",
+      "seed": 9,
+      "status": "stopped",
+      "reason": "64 features; the limit is 60. This is a CPU-friendly limit for the demo."
+    }
+  ]
+}
