@@ -20,6 +20,7 @@ dev = ["pytest", "hypothesis", "httpx"]
 
 [project.scripts]
 dovetail-api = "dovetail.api.main:run"
+dovetail-bench = "dovetail.benchmark.cli:main"
 
 [build-system]
 requires = ["hatchling"]
