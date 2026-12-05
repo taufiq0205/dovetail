@@ -24,6 +24,8 @@ Dovetail is a local machine learning workbench where independently trained model
 - `backend/src/dovetail/`: FastAPI app. `domain/` holds pure logic (graph, combiner, adapter, dataset checks and presets), `services/` the use cases (demo runner, trainer, transplant, reconstruction, scenario swap), `infra/` the SQLite and file stores, `api/` the routers and event stream. Keep dependencies pointing inward: `api` and `infra` depend on `services` and `domain`, never the reverse.
 - `frontend/src/`: Next.js app. `components/` (canvas, panels, layout, ui), `hooks/`, and `lib/` (API client, Zustand store, guide copy in `lib/guide.ts`). `frontend/AGENTS.md` has Next.js rules that apply to all frontend work.
 - `data/scenario/`: the bundled Dry Bean scenario. Never write to it. Uploaded datasets go to `data/custom/`, which is gitignored.
+- `backend/src/dovetail/benchmark/`: the `dovetail-bench` CLI. It calls `DemoRunner` over four datasets and seeds 0 to 9.
+- `docs/`: `benchmark_results.md` and `.json` (generated, quote numbers from them), `images/` (generated screenshots), `archive/` (old handoff notes).
 - `.kiro/specs/`: requirements, design and task lists per feature. Update task status there when a task is done.
 
 ## Commands
@@ -34,6 +36,8 @@ cd backend && uv run pytest                        # full suite, about 5 to 9 mi
 cd backend && uv run pytest -m smoke               # full demo through the API
 cd frontend && pnpm install && pnpm dev            # UI on http://localhost:3000
 cd frontend && pnpm test && pnpm lint && pnpm typecheck
+cd backend && uv run dovetail-bench --out ../docs   # regenerate docs/benchmark_results.*
+cd frontend && pnpm screenshots                    # regenerate docs/images/*.png (Playwright)
 ```
 
 - Run the app against a throwaway data directory: `DOVETAIL_DATA_DIR=$(mktemp -d) uv run dovetail-api`. Copy `data/scenario` into it first. Uploading a dataset wipes models, revisions and history in the active data directory.
