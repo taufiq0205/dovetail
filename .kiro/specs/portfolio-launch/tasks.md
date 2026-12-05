@@ -81,13 +81,13 @@ The digits dataset is expected to be recorded as `stopped` in every Run: it has 
     - Confirm `git status` shows only `benchmark/`, the new tests, `pyproject.toml` and `uv.lock`; commit on `feat/benchmark-cli`
     - Ensure all tests pass, ask the user if questions arise. The user pushes and opens the PR.
 
-- [ ] 2. Run the default benchmark and commit results (branch `docs/benchmark-results`)
-  - [~] 2.1 Generate the Committed_Results
+- [x] 2. Run the default benchmark and commit results (branch `docs/benchmark-results`)
+  - [x] 2.1 Generate the Committed_Results
     - From `backend/`, run `uv run dovetail-bench --out ../docs` (all 4 datasets × 10 seeds, CPU only)
     - Writes `docs/benchmark_results.json` and `docs/benchmark_results.md`
     - _Requirements: 6.1, 4.5_
 
-  - [~] 2.2 Verify the Committed_Results before committing
+  - [x] 2.2 Verify the Committed_Results before committing
     - Every row shows completed/total counts, and stopped Runs list their reason. Expected from the earlier scan: digits `0/10` with the "64 features; the limit is 60." reason, wine `0/10`, breast_cancer `2/10` completed (seeds 3 and 8; 8 stopped), dry_bean `1/10` completed (seed 9; 9 stopped). All other stops are Demo_Check ties or near-misses
     - Report these outcomes to the user; they are not failures of this task
     - Combined size of the two files is under 200 KB
@@ -97,35 +97,35 @@ The digits dataset is expected to be recorded as `stopped` in every Run: it has 
     - Ensure all tests pass, ask the user if questions arise. The user pushes and opens the PR.
     - _Requirements: 3.1, 3.6, 6.2, 6.5, 11.1_
 
-- [ ] 3. Playwright screenshot script and images (branch `docs/screenshots`)
-  - [~] 3.1 Add the screenshot config and script entry
+- [x] 3. Playwright screenshot script and images (branch `docs/screenshots`)
+  - [x] 3.1 Add the screenshot config and script entry
     - Create `frontend/playwright.screenshots.config.ts` that spreads `playwright.config.ts` and sets `testMatch: /e2e\/screenshots\.ts$/`
     - Add `"screenshots": "playwright test --config playwright.screenshots.config.ts"` to `frontend/package.json` scripts
     - Revert any `packageManager` or `pnpm-lock.yaml` rewrite that `pnpm` makes
     - _Requirements: 7.1, 7.5_
 
-  - [~] 3.2 Write `frontend/e2e/screenshots.ts`
+  - [x] 3.2 Write `frontend/e2e/screenshots.ts`
     - Reuse `Backend` and `seed` from `frontend/e2e/backend.ts` (its own temp data dir and port 8765; the config's `webServer` starts the frontend on 3100)
     - Drive the demo stages and save `canvas.png`, `failure.png`, `transplant.png` and `recovery.png` to `docs/images/` (resolve the path from the repo root)
     - _Requirements: 7.1, 7.2_
 
-  - [~] 3.3 Generate the images and confirm separation from `pnpm e2e`
+  - [x] 3.3 Generate the images and confirm separation from `pnpm e2e`
     - Run `cd frontend && pnpm screenshots`; check the four PNGs exist and are readable
     - Run `pnpm exec playwright test --list` and confirm `screenshots.ts` is not listed
     - _Requirements: 7.2, 7.5_
 
-  - [~] 3.4 Checkpoint: screenshots branch ready
+  - [x] 3.4 Checkpoint: screenshots branch ready
     - Run `pnpm test`, `pnpm lint` and `pnpm typecheck` in `frontend/`
     - Commit the config, script, `package.json` change and the four PNGs on `docs/screenshots`
     - Ensure all tests pass, ask the user if questions arise. The user pushes and opens the PR.
 
-- [ ] 4. README rewrite and handoff archive (branch `docs/portfolio-readme`, after PRs 2 and 3 are merged)
-  - [~] 4.1 Archive `HACKATHON_HANDOFF.md`
+- [x] 4. README rewrite and handoff archive (branch `docs/portfolio-readme`, after PRs 2 and 3 are merged)
+  - [x] 4.1 Archive `HACKATHON_HANDOFF.md`
     - `git mv HACKATHON_HANDOFF.md docs/archive/HACKATHON_HANDOFF.md`
     - Grep for links to `HACKATHON_HANDOFF.md` and update or remove them
     - _Requirements: 8.6_
 
-  - [~] 4.2 Rewrite `README.md` structure and commands
+  - [x] 4.2 Rewrite `README.md` structure and commands
     - Sections: overview, screenshots, architecture, quick start, reproducing experiments, results, limitations, future research directions, tests, data attribution
     - Remove the Kiroween line and every other hackathon reference
     - One deduplicated command set taken from `AGENTS.md` (setup, run, tests)
@@ -134,23 +134,23 @@ The digits dataset is expected to be recorded as `stopped` in every Run: it has 
     - Keep the Dry Bean CC BY 4.0 attribution and the `data/scenario/README.md` link; link `DEMO_GUIDE.md`, `BRING_YOUR_OWN_DATASET.md`, `DOVETAIL.md`
     - _Requirements: 6.3, 6.4, 7.3, 7.4, 8.1, 8.2, 8.3, 8.4, 8.5_
 
-  - [~] 4.3 Add the Mermaid Architecture_Diagram to the architecture section
+  - [x] 4.3 Add the Mermaid Architecture_Diagram to the architecture section
     - `flowchart` with frontend (canvas, panels, Zustand store, API client), `api/` and event stream, `services/`, `domain/`, `infra/` (SQLite and file stores), data directory, and `dovetail-bench` calling `DemoRunner`
     - Arrows from `api/` and `infra/` point toward `services/` and `domain/`
     - _Requirements: 9.1, 9.2, 9.3, 9.4_
 
-  - [~] 4.4 Write the limitations and future research sections
+  - [x] 4.4 Write the limitations and future research sections
     - Limitations name the fixed model set (`logreg`, `randforest`, `histgb`), tabular-classification-only scope, CPU-only small-dataset scale, the four Benchmark_Datasets, and the Demo_Check thresholds and dataset caps that can stop a valid dataset (digits, 64 > 60 features), and note that wine completed 0/10 Runs because of Demo_Check stops
     - Quote stopped and errored Run counts and every other number from `docs/benchmark_results.json`
     - At least 3 future research directions, one or two sentences each; include one on tie-handling in the fallback and transplant Demo_Checks (ties and near-misses stop otherwise valid Runs)
     - _Requirements: 10.1, 10.2, 10.3, 10.4_
 
-  - [~] 4.5 Checkpoint: README branch ready
+  - [x] 4.5 Checkpoint: README branch ready
     - Grep `README.md` for "hackathon" and "Kiroween" (expect none); check every relative link resolves to an existing file
     - Commit on `docs/portfolio-readme`
     - Ensure all tests pass, ask the user if questions arise. The user pushes and opens the PR.
 
-- [~] 5. Final validation on `main` (after all four PRs are merged)
+- [x] 5. Final validation on `main` (after all four PRs are merged)
   - Run `cd backend && uv run pytest`
   - Run `cd frontend && pnpm test && pnpm lint && pnpm typecheck`
   - Confirm `git diff` against the pre-feature commit shows no change to `frontend/src/lib/guide.ts`, `backend/src/dovetail/domain/dataset_presets.py`, `backend/src/dovetail/domain/dataset_check.py`, `backend/src/dovetail/services/demo.py`, or Presenter mode files
