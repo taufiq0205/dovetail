@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "vitest --run",
     "e2e": "playwright test",
+    "screenshots": "playwright test --config playwright.screenshots.config.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
